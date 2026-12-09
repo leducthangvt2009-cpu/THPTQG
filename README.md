@@ -1,6 +1,6 @@
 # Ôn tập THPT (Cờ Tỷ Phú Edition)
 
-Ứng dụng web hỗ trợ ôn tập THPT môn Tiếng Anh và Hóa học với giao diện lấy cảm hứng từ bàn cờ Tỷ Phú (Monopoly).
+Ứng dụng web hỗ trợ ôn tập THPT môn Tiếng Anh, Từ vựng, Hóa học và Lịch sử với giao diện lấy cảm hứng từ bàn cờ Tỷ Phú (Monopoly).
 
 ## Tính năng
 - **Đăng nhập / Đăng ký**: hỗ trợ Firebase Authentication (email/mật khẩu + Google) khi đã cấu hình; tự động quay về đăng nhập cục bộ SHA-256 khi chưa có Firebase. Hướng dẫn bật Firebase nằm trong `SETUP.md`.
@@ -19,6 +19,7 @@
   - Bộ **Từ vựng** gồm 2.220 mục: 20 mục từ đề thi, các chủ đề do quản trị viên tạo và **11 chủ đề ForumFlash** (2.200 mục) nhập từ `sources/forumflash-*.csv`, giữ nguyên tên tiếng Anh theo cột `Topic` của file; bộ **Idioms** gồm 302 thành ngữ chia 6 phụ lục (1–54, 55–109, …, 260–302).
   - Đã bỏ hoàn toàn khung **Thử thách phản xạ nhanh**.
 - **Môn Hóa học**: Lý thuyết Ester – Lipid, Carbohydrate, mô phỏng phản ứng, **10 bộ bài tập/đề kiểm tra** (280 câu) dạng PDF + DOCX và **11 đề thi tương tác** (308 câu) có chấm điểm, đếm giờ, lời giải chi tiết, lưu tiến trình/lịch sử và **bảng xếp hạng riêng từng đề**.
+- **Lịch sử 12 — Hành trình Lịch sử 12**: `lich-su.html` là game bàn cờ 24 ô theo dòng thời gian 1945 → nay, thay cho giao diện trắc nghiệm thông thường. Người chơi tung xúc xắc, vượt **3 kiểu thử thách** (sắp xếp mốc thời gian, ghép cặp, đúng – sai), nhận điểm theo chuỗi, giữ 3 trái tim, mở **sổ tay tra cứu** bất cứ lúc nào và lưu kỷ lục trên thiết bị. Nội dung bám theo **Đề cương ôn tập HK1 môn Lịch sử – Khối 12, năm học 2026–2027** (THPT Chuyên Lê Quý Đôn) và bảng đáp án chính thức; dữ liệu ở `js/lich-su-data.js`, logic ở `js/lich-su.js`, giao diện ở `css/lich-su.css`.
 
 ## Giao diện quản trị
 - Trang quản trị riêng: `admin.html`, chỉ mở được khi đăng nhập Google bằng **leducthangvt2009@gmail.com** (tài khoản email/mật khẩu cùng email cũng bị chặn). Người dùng thường không thấy link quản trị và không ghi được nội dung.
@@ -37,4 +38,4 @@
 - Điểm xếp hạng hiện được gửi từ trình duyệt, phù hợp cho lớp học/tự ôn; nếu cần chống gian lận tuyệt đối hãy chuyển chấm điểm sang Cloud Functions.
 - Không dùng mật khẩu quan trọng và không đặt khóa bí mật trong mã nguồn công khai.
 
-> Cập nhật: đã sửa lỗi hiển thị công thức Hóa học, bổ sung 10 bộ bài tập/đề kiểm tra (280 câu) tại trang Bài tập Hóa học 12 và 11 đề thi tương tác (308 câu) tại trang Đề thi Hóa 12. Đã thêm Firebase Auth, đồng bộ tiến trình và bảng xếp hạng riêng từng đề (11 đề Hóa + 6 đề Tiếng Anh), cùng nền tương tác "Bàn cờ sống" có thể bật/tắt. Giao diện Tiếng Anh đã chuyển sang kiểu Hóa: gộp 6 đề vào mục **Giữa HKI** và bổ sung trang tải PDF/DOCX.
+> Cập nhật: đã sửa lỗi hiển thị công thức Hóa học, bổ sung 10 bộ bài tập/đề kiểm tra (280 câu) tại trang Bài tập Hóa học 12 và 11 đề thi tương tác (308 câu) tại trang Đề thi Hóa 12. Đã thêm Firebase Auth, đồng bộ tiến trình và bảng xếp hạng riêng từng đề (11 đề Hóa + 6 đề Tiếng Anh), cùng nền tương tác "Bàn cờ sống" có thể bật/tắt. Giao diện Tiếng Anh đã chuyển sang kiểu Hóa: gộp 6 đề vào mục **Giữa HKI** và bổ sung trang tải PDF/DOCX. Ngày 09/12/2026, bổ sung **Hành trình Lịch sử 12** — game bàn cờ 24 ô, 3 kiểu thử thách, sổ tay và kỷ lục cục bộ — cùng thẻ môn Lịch sử trên trang chủ.

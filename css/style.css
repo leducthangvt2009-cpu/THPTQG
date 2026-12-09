@@ -220,7 +220,7 @@ h2.sec { margin: 2.5rem 0 1rem; font-size: 1.15rem; font-weight: 800; letter-spa
 
 .subjects { scroll-margin-top: var(--header-h, 64px); padding: clamp(3rem, 7vw, 5.5rem) clamp(1.25rem, 4vw, 3rem); }
 .subjects-in { max-width: 1280px; margin: 0 auto; }
-.subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.75rem; }
+.subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.75rem; }
 .scard {
   display: flex; flex-direction: column; text-decoration: none; color: var(--text);
   background: var(--white); border: 3px solid var(--line); padding: .55rem;

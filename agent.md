@@ -2,7 +2,7 @@
 
 Tài liệu bàn giao cho model AI/người tiếp nhận dự án **Ôn tập THPT (Cờ Tỷ Phú Edition)**.
 
-- Cập nhật lần cuối: **2026-11-06**
+- Cập nhật lần cuối: **2026-12-09**
 - Ngôn ngữ giao diện: Tiếng Việt; nội dung đề Tiếng Anh dùng tiếng Anh.
 - Trạng thái: website tĩnh, chạy trực tiếp trên GitHub Pages, không có bước build.
 
@@ -12,7 +12,7 @@ Tài liệu bàn giao cho model AI/người tiếp nhận dự án **Ôn tập T
 
 **Tên dự án:** Ôn tập THPT — Cờ Tỷ Phú Edition.
 
-**Mục đích:** website hỗ trợ học sinh lớp 12 ôn thi THPT môn **Tiếng Anh** và **Hóa học**, kết hợp lý thuyết, luyện đề tương tác, lưu tiến trình, bảng xếp hạng và tài liệu PDF/DOCX.
+**Mục đích:** website hỗ trợ học sinh lớp 12 ôn thi THPT môn **Tiếng Anh**, **Từ vựng**, **Hóa học** và **Lịch sử**, kết hợp lý thuyết, luyện đề tương tác, game ôn tập, lưu tiến trình, bảng xếp hạng và tài liệu PDF/DOCX.
 
 **Thông tin vận hành:**
 
@@ -29,11 +29,12 @@ Tài liệu bàn giao cho model AI/người tiếp nhận dự án **Ôn tập T
 
 **Điểm nhấn:**
 
-- Landing `index.html` dạng bàn cờ với 3 thẻ môn: Đề Tiếng Anh, Từ vựng, Hóa học.
+- Landing `index.html` dạng bàn cờ với 4 thẻ môn: Đề Tiếng Anh, Từ vựng & Idioms, Hóa học, Lịch sử 12.
 - Nền tương tác "Bàn cờ sống": aurora, hạt sáng, token pixel; có nút bật/tắt, lưu lựa chọn trong `localStorage`, tự giảm tải trên mobile và tôn trọng `prefers-reduced-motion`.
 - Tiếng Anh: 6 đề **Giữa HKI** (290 câu) gộp trong một mục duy nhất, thi thử/luyện tập, bảng xếp hạng riêng từng đề/chế độ, kèm PDF + DOCX.
 - Hóa học: lý thuyết Ester–Lipid, Carbohydrate; 11 đề tương tác (308 câu); 10 bộ tài liệu PDF/DOCX (280 câu); mô phỏng phản ứng.
 - Từ vựng: tách 2 bộ **Từ vựng** và **Idioms**; mỗi bộ có flashcard, phát âm, cột phụ lục riêng và đánh dấu tiến trình; đã bỏ khung quiz "Thử thách phản xạ nhanh".
+- Lịch sử: **Hành trình Lịch sử 12** — game bàn cờ 24 ô từ 1945 đến nay, 3 kiểu thử thách (sắp xếp mốc, ghép cặp, đúng – sai), ô may mắn, sổ tay tra cứu, 3 trái tim và kỷ lục cục bộ; nội dung bám đề cương HK1 và đáp án chính thức.
 - Quản trị: dashboard riêng, soạn nội dung động, đăng lên GitHub, Quản lí Users chỉ đọc từ dữ liệu công khai của bảng xếp hạng.
 
 ---
@@ -115,7 +116,23 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 - Mỗi mục có trường `type` (`vocab` hoặc `idiom`); mục admin tạo có mã từ **1000** trở lên và lưu trong `content/vocab.json`. Mục ForumFlash có thêm trường `pattern` (cấu trúc ngữ pháp), hiển thị ở mặt sau flashcard và danh sách tra cứu.
 - Trang học có cột phụ lục bên trái (mỗi bộ chỉ hiện phụ lục của bộ đó; bộ Từ vựng có 12 phụ lục), flashcard, phát âm, xáo trộn, đã thuộc/chưa thuộc kèm lặp lại ngắt quãng, danh sách tra cứu + tìm kiếm. Không còn quiz.
 
-### 2.5. Xác thực, tiến trình và bảng xếp hạng
+### 2.5. Lịch sử 12 — Hành trình Lịch sử 12
+
+| Thành phần | Vai trò |
+|---|---|
+| `lich-su.html` | Trang game: hero tím, bảng điểm/nhật ký, bàn cờ 24 ô, sổ tay, trợ giúp, kết quả và chơi lại |
+| `js/lich-su-data.js` | Toàn bộ nội dung: 24 ô, 4 thời kỳ, 10 thử thách sắp xếp, 9 thử thách ghép cặp, 28 câu đúng/sai, 6 lá may mắn, 8 mục sổ tay |
+| `js/lich-su.js` | Xúc xắc, di chuyển, 3 luồng thử thách, điểm/chuỗi/3 trái tim, buff, kết quả, lưu kỷ lục, sổ tay |
+| `css/lich-su.css` | Bàn cờ 7×7 kiểu Monopoly, hub trung tâm, dialog, layout tablet/mobile, reduced motion |
+
+- Nguồn nội dung: **Đề cương ôn tập HK1 môn Lịch sử – Khối 12, năm học 2026–2027** (THPT Chuyên Lê Quý Đôn) và bảng đáp án chính thức. Mọi câu đúng/sai phải khớp đáp án; sự kiện ngoài đề cương chỉ dùng kiến thức SGK chuẩn.
+- Bàn cờ đi theo trình tự thời gian 1945 → nay; mỗi ô có `kind`: `start`, `finish`, `timeline`, `match`, `tf`, `lucky`.
+- Điểm: sắp xếp đúng **+130**, ghép cặp **+30/cặp** và **+40** nếu không sai lần nào, đúng/sai **+110**, về đích **+300**; chuỗi đúng cộng tối đa **+75**; ô may mắn cho điểm, ×2, lá chắn hoặc hồi tim.
+- Kỷ lục lưu ở `localStorage` (`ontap:ls-best`), âm thanh ở `ontap:ls-sound`; game **không** ghi Firestore/leaderboard và không cần đăng nhập.
+- Debug khi cần: mở `lich-su.html?debug=1` để dùng `window.__lsDebug` (`open(kind)`, `lucky()`, `finish(true)`, `restart()`, `state()`).
+- Không dùng renderer Tiếng Anh/Hóa cho trang này; đây là game riêng, không phải giao diện trắc nghiệm thông thường.
+
+### 2.6. Xác thực, tiến trình và bảng xếp hạng
 
 - Cấu hình Firebase Web App: `js/firebase-config.js` (project `nham-19561`).
 - Logic xác thực, đồng bộ, leaderboard: `js/cloud.js`.
@@ -126,7 +143,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
   - Category leaderboard được tạo từ ID đề + chế độ, ví dụ `anh-test-02::exam`, `hoa-de10::practice`.
 - Không đọc `collectionGroup('entries')`; Quản lí Users lấy dữ liệu theo từng category đã biết.
 
-### 2.6. Nội dung động và quản trị
+### 2.7. Nội dung động và quản trị
 
 - Trang người dùng tải `content/english.json`, `content/hoa.json`, `content/vocab.json` qua `js/content.js`; ưu tiên GitHub Raw, fallback bản local và cache `localStorage`.
 - Dữ liệu tĩnh (`js/data-anh.js`, `js/exams-hoa/*`) không bị ghi đè; nội dung động được hợp nhất khi tải.
@@ -134,7 +151,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 - Token GitHub fine-grained chỉ lưu trong trình duyệt admin, không nằm trong mã nguồn.
 - Khi bấm **Đăng lên website**, admin tạo commit mới trên `main` qua GitHub REST API; GitHub Pages cần 1–2 phút để cập nhật.
 
-### 2.7. Ràng buộc môi trường hiện tại
+### 2.8. Ràng buộc môi trường hiện tại
 
 - Không có `node`, `npm`, `git`, `python` ổn định trong môi trường phát triển; thao tác repo dùng PowerShell + GitHub REST API.
 - Có thể kiểm thử local bằng một HTTP server tĩnh (ví dụ Live Server của VS Code) tại thư mục gốc; cần MIME đúng cho `.pdf` và `.docx`.
@@ -145,7 +162,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 
 ## 3. About us
 
-**Ôn tập THPT** là dự án website học tập phi thương mại, được xây dựng và vận hành bởi **leducthangvt2009-cpu** nhằm giúp học sinh lớp 12 ôn tập Tiếng Anh và Hóa học thuận tiện hơn.
+**Ôn tập THPT** là dự án website học tập phi thương mại, được xây dựng và vận hành bởi **leducthangvt2009-cpu** nhằm giúp học sinh lớp 12 ôn tập Tiếng Anh, Từ vựng, Hóa học và Lịch sử thuận tiện hơn.
 
 - Định hướng: nội dung bám sát cấu trúc THPT, dễ dùng trên điện thoại, miễn phí và không cần cài đặt.
 - Không thu thập email/số điện thoại của người học; tên hiển thị trên bảng xếp hạng là nickname do người dùng đặt.
@@ -174,6 +191,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 13. **Kiểm tra mobile:** breakpoint chung `max-width: 959px`; không để tràn ngang; thanh làm bài mobile chỉ hiện lại khi ở đầu trang.
 14. **Không đổi URL live** của các trang hiện có; có thể thêm query/hash nhưng phải giữ đường dẫn cũ hoạt động.
 15. **Tôn trọng dữ liệu người dùng:** không xóa tiến trình/lịch sử/điểm của người khác; thao tác xóa chỉ dành cho chủ tài khoản hoặc admin đúng phạm vi đã định.
+16. **Giữ Hành trình Lịch sử 12 là game riêng:** duy trì bàn cờ 24 ô, 3 kiểu thử thách và sổ tay; không thay bằng giao diện trắc nghiệm thông thường. Mọi câu hỏi phải khớp đề cương HK1 và bảng đáp án chính thức; không route Lịch sử qua renderer Tiếng Anh/Hóa. Kỷ lục chỉ lưu cục bộ, không ghi Firestore.
 
 ### 4.2. Quy ước khi sửa Tiếng Anh
 
@@ -195,7 +213,9 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 6. Kiểm tra 6 PDF và 6 DOCX trả về HTTP 200, đúng MIME; DOCX mở được và có đáp án.
 7. Kiểm tra mobile 390px: không tràn ngang, thẻ đề/hero/leaderboard/runner hiển thị được.
 8. Kiểm tra console không có lỗi; kiểm tra `localStorage`/Firestore không bị mất tiến trình cũ.
-9. Chạy `agent.md` này như checklist bàn giao trước khi push.
+9. Lịch sử: mở `lich-su.html`; đủ 24 ô, đúng thứ tự thời gian, bàn cờ 7×7 trên desktop và 3 cột trên mobile. Tung xúc xắc, thử cả 3 kiểu thử thách, ô may mắn, sổ tay (mở được từ hub/trong thử thách), kết quả, chơi lại và kỷ lục.
+10. Kiểm tra trang chủ có 4 thẻ môn, mọi trang công khai có link **Lịch sử**, không có link admin; kiểm tra 390px không tràn ngang.
+11. Chạy `agent.md` này như checklist bàn giao trước khi push.
 
 ### 4.4. Quy trình phát hành
 
@@ -214,12 +234,13 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 
 ```text
 THPTQG-main/
-├─ index.html                  # Landing bàn cờ, 3 thẻ môn
+├─ index.html                  # Landing bàn cờ, 4 thẻ môn
 ├─ anh.html                    # Cổng Tiếng Anh 12 (tĩnh, kiểu Hóa)
 ├─ anh-de-thi.html             # Luyện 6 đề Giữa HKI (tương tác)
 ├─ anh-bai-tap.html            # Tải PDF + DOCX 6 đề Tiếng Anh
 ├─ tu-vung.html                # Cổng chọn 2 bộ Từ vựng / Idioms
 ├─ tu-vung-hoc.html            # Học flashcard + phụ lục (?type=vocab|idiom)
+├─ lich-su.html                # Game Hành trình Lịch sử 12 (bàn cờ 24 ô)
 ├─ hoa.html                    # Cổng Hóa học 12
 ├─ hoa-de-thi.html             # 11 đề Hóa tương tác
 ├─ hoa-bai-tap.html            # 10 bộ tài liệu Hóa PDF/DOCX
@@ -251,6 +272,7 @@ THPTQG-main/
 │  ├─ background.css           # Nền "Bàn cờ sống", token, aurora
 │  ├─ hoa-exam.css             # Hero/card/leaderboard kiểu Hóa; dùng lại cho Tiếng Anh
 │  ├─ vocab.css                # Cổng + trang học Từ vựng/Idioms (phụ lục, flashcard)
+│  ├─ lich-su.css              # Game Lịch sử: bàn cờ, hub, dialog, sổ tay, responsive
 │  ├─ ly-thuyet.css            # Trang lý thuyết Hóa
 │  └─ admin.css                # Dashboard quản trị
 │
@@ -268,6 +290,8 @@ THPTQG-main/
 │  ├─ vocab-data.js            # 302 Idioms + 20 từ vựng đề thi + metadata 11 chủ đề
 │  ├─ vocab-forum-data.js      # 2.200 mục ForumFlash (11 chủ đề, mã 10001–12200)
 │  ├─ vocab.js                 # Cổng + logic flashcard/phụ lục Từ vựng & Idioms
+│  ├─ lich-su-data.js          # 24 ô, 10 timeline, 9 match, 28 đúng/sai, 6 may mắn, sổ tay
+│  ├─ lich-su.js               # Logic game Lịch sử: xúc xắc, thử thách, điểm, kỷ lục
 │  ├─ admin.js                 # Toàn bộ dashboard quản trị + GitHub publish
 │  └─ background.js            # Nền tương tác, token, reduced motion, toggle
 │
