@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Hành trình Lịch sử 12 — game ôn tập HK1 bằng xúc xắc, 24 ô đất từ 1945 đến nay, thử thách sắp xếp, ghép cặp, đúng/sai và sổ tay tra cứu nhanh.">
+  <title>Hành trình Lịch sử 12 · Game ôn tập · Ôn tập THPT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261209b">
+  <link rel="stylesheet" href="css/lich-su.css?v=20261210b">
+  <link rel="stylesheet" href="css/background.css?v=20261102c">
+  <link rel="stylesheet" href="css/subject-theme.css?v=20261210a">
+  <script>
+    (function () {
+      try {
+        var k = localStorage.getItem('ontap:bg');
+        if (k === 'off' || (!k && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          document.documentElement.setAttribute('data-bg', 'off');
+        }
+      } catch (e) { /* bo qua */ }
+    })();
+  </script>
+</head>
+<body class="ls-page" data-bg-theme="board">
+  <div id="bg-scene" aria-hidden="true">
+    <div class="bg-aurora bg-aurora-a"></div>
+    <div class="bg-aurora bg-aurora-b"></div>
+    <div class="bg-aurora bg-aurora-c"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-grid"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <a class="logo" href="lich-su.html" aria-label="Về trang Lịch sử">
+      <svg class="logo-icon" viewBox="0 0 9 9" width="20" height="20" aria-hidden="true">
+        <rect width="9" height="9" fill="#ffffff" stroke="#111613" stroke-width="1"/>
+        <rect x="2" y="2" width="1.5" height="1.5" fill="#111613"/>
+        <rect x="5.5" y="2" width="1.5" height="1.5" fill="#111613"/>
+        <rect x="3.75" y="3.75" width="1.5" height="1.5" fill="#d9232a"/>
+        <rect x="2" y="5.5" width="1.5" height="1.5" fill="#111613"/>
+        <rect x="5.5" y="5.5" width="1.5" height="1.5" fill="#111613"/>
+      </svg>
+      <span>Lịch sử</span>
+    </a>
+    <nav class="nav" aria-label="Menu chính">
+      <a href="index.html">Bàn cờ</a>
+      <a href="anh.html">Tiếng Anh</a>
+      <a href="tu-vung.html">Từ vựng</a>
+      <a href="hoa.html">Hóa học</a>
+      <a href="lich-su.html" aria-current="page">Lịch sử</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head ls-head">
+    <div class="page-head-in">
+      <a class="crumb" href="lich-su.html">← Quay lại Lịch sử 12</a>
+      <span class="ls-head-badge">GAME ÔN TẬP · HK1 2026–2027</span>
+      <h1>Hành trình <span class="ls-head-accent">Lịch sử 12</span></h1>
+      <p>Tung xúc xắc, đi qua 24 ô đất từ mùa thu 1945 đến hôm nay. Mỗi ô là một thử thách nhỏ: sắp xếp mốc thời gian, ghép cặp, phán đoán đúng – sai. Sai không sao, vì lời giải hiện ra ngay và sổ tay luôn mở sẵn.</p>
+      <div class="ls-head-chips" aria-label="Thông tin trò chơi">
+        <span>🎲 24 ô đất</span>
+        <span>🧩 3 kiểu thử thách</span>
+        <span>📖 Sổ tay trong game</span>
+        <span>🏅 Lưu kỷ lục</span>
+      </div>
+      <a class="ls-head-link" href="lich-su-trac-nghiem.html">📝 Chuyển sang trắc nghiệm ABCD →</a>
+    </div>
+  </section>
+
+  <div class="page-body ls-page-body">
+    <div class="ls-game">
+      <aside class="ls-side" aria-label="Bảng điểm và nhật ký">
+        <section class="ls-panel ls-score-panel">
+          <div class="ls-panel-head">
+            <h2>Bảng điểm</h2>
+            <span class="ls-sound-wrap">
+              <button type="button" class="ls-icon-btn ls-sound" id="ls-sound" aria-pressed="true" aria-label="Tắt âm thanh" title="Bật/tắt âm thanh">🔊</button>
+            </span>
+          </div>
+          <div class="ls-score-line">
+            <strong id="ls-score">0</strong>
+            <span>điểm</span>
+          </div>
+          <div class="ls-mini-stats">
+            <div>
+              <b id="ls-streak">0</b>
+              <span>chuỗi đúng</span>
+            </div>
+            <div>
+              <b id="ls-hearts" class="ls-hearts" aria-label="3 trái tim">❤❤❤</b>
+              <span>trái tim</span>
+            </div>
+          </div>
+          <div class="ls-progress-line">
+            <div class="ls-progress-track" aria-hidden="true"><i id="ls-progress"></i></div>
+            <span id="ls-pos">Ô 1/24</span>
+          </div>
+          <div class="ls-best-line">🏅 Kỷ lục: <b id="ls-best">0</b> điểm</div>
+          <div class="ls-buffs" id="ls-buffs" hidden></div>
+          <div class="ls-side-actions">
+            <button type="button" class="ls-mini" id="ls-side-notebook">📖 Sổ tay</button>
+            <button type="button" class="ls-mini" id="ls-side-help">❔ Cách chơi</button>
+            <button type="button" class="ls-mini ls-mini--danger" id="ls-restart">↺ Chơi lại</button>
+          </div>
+        </section>
+
+        <section class="ls-panel ls-log-panel">
+          <h2>Nhật ký hành trình</h2>
+          <ul class="ls-log" id="ls-log">
+            <li class="ls-log-empty">Chưa có gì. Tung xúc xắc để bắt đầu!</li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="ls-board-wrap" aria-label="Bàn cờ hành trình lịch sử">
+        <div class="ls-board" id="ls-board">
+          <div class="ls-hub" id="ls-hub">
+            <div class="ls-hub-brand">
+              <span class="ls-hub-kicker">HÀNH TRÌNH LỊCH SỬ 12</span>
+              <span class="ls-hub-star" aria-hidden="true">✦</span>
+            </div>
+            <div class="ls-hub-current">
+              <span class="ls-hub-icon" id="ls-tile-icon" aria-hidden="true">🚩</span>
+              <div class="ls-hub-meta">
+                <strong id="ls-tile-name">Khởi hành</strong>
+                <span id="ls-tile-year">1945</span>
+              </div>
+            </div>
+            <p class="ls-hub-hint" id="ls-tile-hint">Mùa thu lịch sử. Tung xúc xắc để bắt đầu.</p>
+            <div class="ls-die-stage">
+              <div class="ls-die" id="ls-die" role="img" aria-label="Xúc xắc">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="ls-die-side">
+                <span class="ls-die-label">XÚC XẮC</span>
+                <span class="ls-die-value" id="ls-die-value">—</span>
+              </div>
+            </div>
+            <button type="button" class="ls-roll" id="ls-roll">🎲 Tung xúc xắc</button>
+            <div class="ls-hub-actions">
+              <button type="button" class="ls-mini" id="ls-hub-notebook">📖 Sổ tay</button>
+              <button type="button" class="ls-mini" id="ls-hub-help">❔ Cách chơi</button>
+            </div>
+            <p class="ls-hub-foot">24 ô đất · 3 kiểu thử thách · 3 trái tim</p>
+          </div>
+        </div>
+        <div class="ls-board-caption">
+          <span><i class="ls-era-dot ls-era-dot--phap"></i>1945–1954</span>
+          <span><i class="ls-era-dot ls-era-dot--my"></i>1954–1975</span>
+          <span><i class="ls-era-dot ls-era-dot--xay-dung"></i>1975–1986</span>
+          <span><i class="ls-era-dot ls-era-dot--doi-moi"></i>1986–nay</span>
+          <span class="ls-caption-note">Ô viền vàng = vị trí hiện tại</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="ls-steps" aria-label="Cách chơi nhanh">
+      <article class="ls-step">
+        <span class="ls-step-no">01</span>
+        <h2>Tung xúc xắc</h2>
+        <p>Mỗi lượt đi 1–6 ô. Ô đất càng về cuối càng gần hiện đại.</p>
+      </article>
+      <article class="ls-step">
+        <span class="ls-step-no">02</span>
+        <h2>Vượt thử thách</h2>
+        <p>Sắp xếp mốc, ghép cặp hoặc phán đoán đúng – sai để nhận điểm và giữ chuỗi.</p>
+      </article>
+      <article class="ls-step">
+        <span class="ls-step-no">03</span>
+        <h2>Về đích</h2>
+        <p>Giữ 3 trái tim, đi hết 24 ô, nhận thêm 300 điểm và lưu kỷ lục.</p>
+      </article>
+    </section>
+
+    <p class="ls-source">Nội dung bám theo <b>Đề cương ôn tập HK1 môn Lịch sử – Khối 12, năm học 2026–2027</b> (THPT Chuyên Lê Quý Đôn) và bảng đáp án chính thức. Game dùng để ôn tập, không thay thế việc đọc đề cương gốc.</p>
+  </div>
+</main>
+
+<div class="ls-mobile-bar" id="ls-mobile-bar">
+  <div class="ls-mobile-stats">
+    <b id="ls-m-score">0</b><span>điểm</span>
+    <span class="ls-mobile-hearts" id="ls-m-hearts" aria-hidden="true">❤❤❤</span>
+  </div>
+  <div class="ls-mobile-actions">
+    <button type="button" class="ls-mobile-note" id="ls-m-note" aria-label="Mở sổ tay">📖</button>
+    <button type="button" class="ls-mobile-note" id="ls-m-restart" aria-label="Chơi lại">↺</button>
+    <button type="button" class="ls-mobile-roll" id="ls-m-roll">🎲 Tung</button>
+  </div>
+</div>
+
+<div class="sr" id="ls-live" role="status" aria-live="polite"></div>
+
+<!-- ================= THỬ THÁCH ================= -->
+<dialog id="ls-challenge" class="ls-dialog ls-challenge" aria-labelledby="ls-ch-title">
+  <div class="ls-dialog-inner">
+    <header class="ls-ch-head" id="ls-ch-head">
+      <div class="ls-ch-head-text">
+        <span class="ls-ch-kicker" id="ls-ch-kicker">THỬ THÁCH</span>
+        <h2 id="ls-ch-title">Sắp xếp mốc thời gian</h2>
+      </div>
+      <div class="ls-ch-head-actions">
+        <button type="button" class="ls-icon-btn" id="ls-ch-note" title="Mở sổ tay" aria-label="Mở sổ tay">📖</button>
+      </div>
+    </header>
+    <div class="ls-dialog-body" id="ls-ch-body">
+      <p class="ls-ch-prompt" id="ls-ch-prompt"></p>
+      <div id="ls-ch-stage"></div>
+      <div class="ls-feedback" id="ls-ch-feedback" hidden></div>
+    </div>
+    <footer class="ls-dialog-foot">
+      <span class="ls-ch-foot-note" id="ls-ch-foot-note">Chọn đáp án để tiếp tục</span>
+      <button type="button" class="ls-btn" id="ls-ch-continue" hidden>Tiếp tục →</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ================= KẾT QUẢ ================= -->
+<dialog id="ls-result" class="ls-dialog ls-result" aria-labelledby="ls-result-title">
+  <div class="ls-dialog-inner">
+    <div class="ls-confetti" id="ls-confetti" aria-hidden="true"></div>
+    <header class="ls-result-head">
+      <span class="ls-result-kicker" id="ls-result-kicker">HÀNH TRÌNH HOÀN THÀNH</span>
+      <h2 id="ls-result-title">Về đích!</h2>
+      <p id="ls-result-sub">Bạn đã đi hết 24 ô đất lịch sử.</p>
+    </header>
+    <div class="ls-dialog-body">
+      <div class="ls-result-score"><span id="ls-result-score">0</span><small>điểm</small></div>
+      <div class="ls-result-rank" id="ls-result-rank">NHÀ SỬ HỌC TRẺ</div>
+      <div class="ls-result-stats" id="ls-result-stats"></div>
+      <div class="ls-result-missed" id="ls-result-missed" hidden>
+        <h3>📌 Cần ôn lại</h3>
+        <ul id="ls-result-missed-list"></ul>
+      </div>
+    </div>
+    <footer class="ls-dialog-foot ls-result-actions">
+      <button type="button" class="ls-btn" id="ls-result-restart">↺ Chơi lại</button>
+      <button type="button" class="ls-btn ghost" id="ls-result-note">📖 Sổ tay</button>
+      <a href="index.html" class="ls-btn ghost">Về bàn cờ</a>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ================= SỔ TAY ================= -->
+<dialog id="ls-notebook" class="ls-dialog ls-notebook" aria-labelledby="ls-nb-title">
+  <div class="ls-dialog-inner">
+    <header class="ls-nb-head">
+      <div>
+        <span class="ls-ch-kicker">TRA CỨU NHANH</span>
+        <h2 id="ls-nb-title">Sổ tay Lịch sử 12</h2>
+      </div>
+      <button type="button" class="ls-icon-btn" data-close="ls-notebook" aria-label="Đóng sổ tay">✕</button>
+    </header>
+    <div class="ls-nb-layout">
+      <nav class="ls-nb-tabs" id="ls-nb-tabs" role="tablist" aria-label="Mục sổ tay"></nav>
+      <div class="ls-nb-panels" id="ls-nb-panels"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= CÁCH CHƠI ================= -->
+<dialog id="ls-help" class="ls-dialog ls-help" aria-labelledby="ls-help-title">
+  <div class="ls-dialog-inner">
+    <header class="ls-nb-head">
+      <div>
+        <span class="ls-ch-kicker">LUẬT CHƠI</span>
+        <h2 id="ls-help-title">Cách chơi</h2>
+      </div>
+      <button type="button" class="ls-icon-btn" data-close="ls-help" aria-label="Đóng hướng dẫn">✕</button>
+    </header>
+    <div class="ls-dialog-body">
+      <ol class="ls-help-steps">
+        <li><b>Tung xúc xắc</b> để di chuyển trên 24 ô đất. Mỗi ô gắn với một mốc lịch sử.</li>
+        <li><b>Vượt thử thách</b> tương ứng: sắp xếp mốc thời gian, ghép cặp hoặc chọn Đúng/Sai.</li>
+        <li><b>Giữ 3 trái tim.</b> Trả lời sai mất 1 trái tim; hết tim, hành trình dừng.</li>
+        <li><b>Về đích</b> ở ô 24 để nhận 300 điểm thưởng và lưu kỷ lục trên thiết bị.</li>
+      </ol>
+      <div class="ls-help-grid">
+        <div><b>+130</b><span>Sắp xếp đúng</span></div>
+        <div><b>+30/cặp</b><span>Ghép cặp đúng</span></div>
+        <div><b>+110</b><span>Đúng/Sai chính xác</span></div>
+        <div><b>+300</b><span>Về đích</span></div>
+      </div>
+      <p class="ls-help-tip"><b>Chuỗi đúng</b> tăng thêm điểm cho mỗi thử thách. Các ô 🎁 cho bạn thẻ may mắn: điểm thưởng, nhân đôi điểm, lá chắn hoặc hồi tim. Sổ tay 📖 mở được bất cứ lúc nào, kể cả khi đang làm thử thách.</p>
+      <p class="ls-help-source">Mẹo: đề cương có nhiều câu “không phải”, “không đúng”, “duy nhất”, “hoàn toàn”. Đọc kỹ từ phủ định và từ chỉ mức độ tuyệt đối trước khi chọn.</p>
+    </div>
+    <footer class="ls-dialog-foot">
+      <button type="button" class="ls-btn" data-close="ls-help">Đã hiểu, vào game →</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- ================= XÁC NHẬN CHƠI LẠI ================= -->
+<dialog id="ls-confirm" class="ls-dialog ls-confirm" aria-labelledby="ls-confirm-title">
+  <div class="ls-dialog-inner">
+    <header class="ls-nb-head">
+      <div>
+        <span class="ls-ch-kicker">BẮT ĐẦU LẠI</span>
+        <h2 id="ls-confirm-title">Chơi lại từ đầu?</h2>
+      </div>
+    </header>
+    <div class="ls-dialog-body">
+      <p class="ls-confirm-text">Điểm và chuỗi hiện tại sẽ bị xoá. Kỷ lục trên thiết bị vẫn được giữ.</p>
+    </div>
+    <footer class="ls-dialog-foot ls-confirm-actions">
+      <button type="button" class="ls-btn ghost" data-close="ls-confirm">Tiếp tục hành trình</button>
+      <button type="button" class="ls-btn" id="ls-confirm-yes">↺ Chơi lại</button>
+    </footer>
+  </div>
+</dialog>
+
+<script src="js/firebase-config.js?v=20261102a"></script>
+<script src="js/cloud.js?v=20261104c"></script>
+<script src="js/app.js?v=20261106b"></script>
+<script src="js/lich-su-data.js?v=20261209b"></script>
+<script src="js/lich-su.js?v=20261209b"></script>
+<script src="js/background.js?v=20261102c"></script>
+</body>
+</html>

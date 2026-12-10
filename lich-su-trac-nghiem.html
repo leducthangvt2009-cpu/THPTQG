@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Trắc nghiệm Lịch sử 12 HK1 — 40 câu hỏi ABCD, 45 phút, chấm điểm tự động, xem lại đáp án và lời giải chi tiết.">
+  <title>Trắc nghiệm Lịch sử 12 · Ôn tập THPT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261209b">
+  <link rel="stylesheet" href="css/lich-su.css?v=20261210b">
+  <link rel="stylesheet" href="css/lich-su-quiz.css?v=20261210a">
+  <link rel="stylesheet" href="css/background.css?v=20261102c">
+  <link rel="stylesheet" href="css/subject-theme.css?v=20261210a">
+  <script>
+    (function () {
+      try {
+        var k = localStorage.getItem('ontap:bg');
+        if (k === 'off' || (!k && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          document.documentElement.setAttribute('data-bg', 'off');
+        }
+      } catch (e) { /* bo qua */ }
+    })();
+  </script>
+</head>
+<body class="ls-page lsq-page" data-bg-theme="board">
+  <div id="bg-scene" aria-hidden="true">
+    <div class="bg-aurora bg-aurora-a"></div>
+    <div class="bg-aurora bg-aurora-b"></div>
+    <div class="bg-aurora bg-aurora-c"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-grid"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <a class="logo" href="lich-su.html" aria-label="Về trang Lịch sử">
+      <svg class="logo-icon" viewBox="0 0 9 9" width="20" height="20" aria-hidden="true">
+        <rect width="9" height="9" fill="#ffffff" stroke="#111613" stroke-width="1"/>
+        <rect x="2" y="2" width="1.5" height="1.5" fill="#111613"/>
+        <rect x="5.5" y="2" width="1.5" height="1.5" fill="#111613"/>
+        <rect x="3.75" y="3.75" width="1.5" height="1.5" fill="#d9232a"/>
+        <rect x="2" y="5.5" width="1.5" height="1.5" fill="#111613"/>
+        <rect x="5.5" y="5.5" width="1.5" height="1.5" fill="#111613"/>
+      </svg>
+      <span>Lịch sử</span>
+    </a>
+    <nav class="nav" aria-label="Menu chính">
+      <a href="index.html">Bàn cờ</a>
+      <a href="anh.html">Tiếng Anh</a>
+      <a href="tu-vung.html">Từ vựng</a>
+      <a href="hoa.html">Hóa học</a>
+      <a href="lich-su.html" aria-current="page">Lịch sử</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head ls-head">
+    <div class="page-head-in">
+      <a class="crumb" href="lich-su.html">← Quay lại Lịch sử 12</a>
+      <span class="ls-head-badge">TRẮC NGHIỆM ABCD · HK1 2026–2027</span>
+      <h1>Trắc nghiệm <span class="ls-head-accent">Lịch sử 12</span></h1>
+      <p>40 câu hỏi ABCD bám đề cương HK1, làm trong 45 phút. Chọn đáp án cho từng câu, nộp bài để chấm điểm ngay và xem lời giải chi tiết những câu sai.</p>
+      <div class="ls-head-chips" aria-label="Thông tin bài trắc nghiệm">
+        <span>📝 40 câu ABCD</span>
+        <span>⏱️ 45 phút</span>
+        <span>🎯 Thang điểm 10</span>
+        <span>📖 Lời giải chi tiết</span>
+      </div>
+      <a class="ls-head-link" href="lich-su-game.html">🎲 Chuyển sang game bàn cờ →</a>
+    </div>
+  </section>
+
+  <div class="page-body lsq-body">
+    <div class="lsq-app" id="lsq-app">
+
+      <!-- ================= GIỚI THIỆU ================= -->
+      <section class="lsq-card lsq-intro" id="lsq-intro">
+        <div class="lsq-intro-grid">
+          <div class="lsq-intro-main">
+            <span class="lsq-kicker">ĐỀ TRẮC NGHIỆM · HK1 2026–2027</span>
+            <h2>Bài kiểm tra tổng hợp<br>Lịch sử 12</h2>
+            <p>Bài làm gồm 40 câu trắc nghiệm khách quan, mỗi câu có 4 lựa chọn A, B, C, D và chỉ một đáp án đúng. Nội dung trải từ trật tự thế giới sau 1945, Liên hợp quốc, ASEAN đến Việt Nam qua các giai đoạn 1945–1954, 1954–1975 và 1975 đến nay.</p>
+            <ul class="lsq-facts">
+              <li><b>40</b><span>câu hỏi</span></li>
+              <li><b>45</b><span>phút</span></li>
+              <li><b>10</b><span>điểm tối đa</span></li>
+            </ul>
+            <button type="button" class="btn lsq-start" id="lsq-start">Bắt đầu làm bài →</button>
+            <p class="lsq-best" id="lsq-best">Chưa có kết quả trên thiết bị này.</p>
+          </div>
+          <aside class="lsq-intro-side">
+            <h3>Cấu trúc đề</h3>
+            <ul class="lsq-topic-list" id="lsq-topic-list"></ul>
+            <div class="lsq-rules">
+              <h3>Cách tính điểm</h3>
+              <p>Mỗi câu đúng được 0,25 điểm. Điểm tổng quy về thang 10. Câu bỏ trống tính là sai nhưng vẫn được thống kê riêng.</p>
+              <p class="lsq-rules-note">⌨️ Có thể chọn nhanh bằng phím <b>A, B, C, D</b> hoặc <b>1–4</b>; chuyển câu bằng phím mũi tên.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= LÀM BÀI ================= -->
+      <section class="lsq-exam" id="lsq-exam" hidden>
+        <div class="lsq-main">
+          <article class="lsq-question-card">
+            <header class="lsq-q-head">
+              <span class="lsq-q-topic" id="lsq-q-topic"></span>
+              <span class="lsq-q-count" id="lsq-q-count"></span>
+            </header>
+            <h2 class="lsq-q-text" id="lsq-q-text" tabindex="-1"></h2>
+            <div class="lsq-options" id="lsq-options" role="group" aria-labelledby="lsq-q-text"></div>
+            <footer class="lsq-q-foot">
+              <button type="button" class="lsq-nav-btn" id="lsq-prev">← Câu trước</button>
+              <button type="button" class="lsq-text-btn" id="lsq-clear">Xóa lựa chọn</button>
+              <button type="button" class="lsq-nav-btn" id="lsq-next">Câu sau →</button>
+            </footer>
+          </article>
+
+          <div class="lsq-submit-row">
+            <p><b id="lsq-answered">0</b>/40 câu đã trả lời</p>
+            <button type="button" class="btn lsq-submit" id="lsq-submit">Nộp bài</button>
+          </div>
+        </div>
+
+        <aside class="lsq-side" aria-label="Thời gian và danh sách câu">
+          <section class="lsq-panel lsq-timer-panel">
+            <span class="lsq-panel-kicker">Thời gian còn lại</span>
+            <div class="lsq-timer" id="lsq-timer">45:00</div>
+            <div class="lsq-progress-track" aria-hidden="true"><i id="lsq-progress"></i></div>
+            <span class="lsq-progress-label"><b id="lsq-progress-text">0/40</b> câu đã làm</span>
+          </section>
+          <section class="lsq-panel lsq-palette-panel">
+            <h2>Danh sách câu</h2>
+            <div class="lsq-palette" id="lsq-palette"></div>
+            <div class="lsq-legend">
+              <span><i class="is-answered"></i> Đã làm</span>
+              <span><i></i> Chưa làm</span>
+            </div>
+          </section>
+        </aside>
+      </section>
+
+      <!-- ================= KẾT QUẢ ================= -->
+      <section class="lsq-result" id="lsq-result" hidden></section>
+
+    </div>
+  </div>
+</main>
+
+<dialog id="lsq-confirm" class="ls-dialog ls-confirm" aria-labelledby="lsq-confirm-title">
+  <div class="ls-dialog-inner">
+    <header class="ls-nb-head">
+      <div>
+        <span class="ls-ch-kicker">NỘP BÀI</span>
+        <h2 id="lsq-confirm-title">Nộp bài ngay?</h2>
+      </div>
+    </header>
+    <div class="ls-dialog-body">
+      <p class="ls-confirm-text" id="lsq-confirm-text"></p>
+    </div>
+    <footer class="ls-dialog-foot ls-confirm-actions">
+      <button type="button" class="ls-btn ghost" data-close>Tiếp tục làm bài</button>
+      <button type="button" class="ls-btn" id="lsq-confirm-yes">Nộp bài</button>
+    </footer>
+  </div>
+</dialog>
+
+<script src="js/firebase-config.js?v=20261102a"></script>
+<script src="js/cloud.js?v=20261104c"></script>
+<script src="js/app.js?v=20261106b"></script>
+<script src="js/lich-su-quiz-data.js?v=20261210a"></script>
+<script src="js/lich-su-quiz.js?v=20261210a"></script>
+<script src="js/background.js?v=20261102c"></script>
+</body>
+</html>

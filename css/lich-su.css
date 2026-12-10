@@ -1437,3 +1437,115 @@
   .ls-confetti i { animation: none !important; }
   .ls-progress-track i { transition: none; }
 }
+
+/* ==========================================================================
+   TRANG CHỌN CHẾ ĐỘ LỊCH SỬ + liên kết chuyển chế độ trong hero
+   ========================================================================== */
+.ls-head-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  max-width: 100%;
+  margin-top: 1.05rem;
+  padding: .55rem .9rem;
+  background: var(--mono-gold);
+  color: var(--line);
+  border: 3px solid var(--line);
+  box-shadow: 3px 3px 0 var(--line);
+  font-size: .74rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.ls-head-link:hover {
+  background: #ffd13d;
+  color: var(--line);
+  text-decoration: none;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--line);
+}
+
+.ls-mode-grid {
+  align-items: stretch;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+.ls-mode-card {
+  height: 100%;
+  border-width: 3px;
+  box-shadow: 8px 8px 0 var(--shadow);
+}
+.ls-mode-card .scard-band {
+  padding: .8rem .9rem;
+}
+.ls-mode-card .scard-body {
+  gap: .7rem;
+}
+.ls-mode-emblem {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  background: var(--ls-cream);
+  border: 3px solid var(--line);
+  box-shadow: 4px 4px 0 var(--line);
+  font-size: 2rem;
+  line-height: 1;
+  transform: rotate(-2deg);
+}
+.ls-mode-list {
+  list-style: none;
+  margin: .15rem 0 .25rem;
+  padding: 0;
+  display: grid;
+  gap: .35rem;
+}
+.ls-mode-list li {
+  position: relative;
+  padding-left: 1.35rem;
+  color: var(--muted);
+  font-size: .87rem;
+  line-height: 1.45;
+}
+.ls-mode-list li::before {
+  content: "✦";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--ls-purple);
+  font-weight: 800;
+}
+.ls-mode-card:nth-child(2) .ls-mode-list li::before {
+  color: #7c3aed;
+}
+.ls-mode-actions {
+  margin-top: .35rem;
+}
+.ls-mode-actions .btn {
+  flex: 1 1 100%;
+}
+.ls-mode-note {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+.ls-mode-note p {
+  margin: 0 0 1.1rem;
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 75ch;
+}
+
+@media (max-width: 640px) {
+  .ls-head-link {
+    padding: .5rem .7rem;
+    font-size: .65rem;
+    border-width: 2px;
+    box-shadow: 2px 2px 0 var(--line);
+  }
+  .ls-mode-emblem {
+    width: 58px;
+    height: 58px;
+    font-size: 1.7rem;
+  }
+}
