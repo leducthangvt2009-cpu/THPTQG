@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Nhận diện từng môn: màu header & page-head theo màu ô đất ngoài trang chủ
+   Trang chủ và admin không nạp file này nên vẫn giữ màu xanh mặc định.
+   ========================================================================== */
+
+body[data-bg-theme="anh"] {
+  --subject: #1b4aa5;
+  --subject-deep: #123572;
+}
+body[data-bg-theme="tu-vung"] {
+  --subject: #d9232a;
+  --subject-deep: #8f1116;
+}
+body[data-bg-theme="hoa"] {
+  --subject: #1b7d35;
+  --subject-deep: #115c26;
+}
+body.ls-page {
+  --subject: #5b21b6;
+  --subject-deep: #2e1065;
+}
+
+/* Thanh tiêu đề dính trên cùng */
+body[data-bg-theme="anh"] .site-header,
+body[data-bg-theme="tu-vung"] .site-header,
+body[data-bg-theme="hoa"] .site-header,
+body.ls-page .site-header {
+  background: linear-gradient(135deg, var(--subject) 0%, var(--subject-deep) 100%);
+}
+
+/* Khối tiêu đề môn: gradient + hoa văn nhẹ giống trang Lịch sử */
+body[data-bg-theme="anh"] .page-head,
+body[data-bg-theme="tu-vung"] .page-head,
+body[data-bg-theme="hoa"] .page-head {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 84% 8%, rgba(245, 184, 0, .22), transparent 40%),
+    linear-gradient(135deg, var(--subject) 0%, var(--subject-deep) 100%);
+}
+body[data-bg-theme="anh"] .page-head::before,
+body[data-bg-theme="tu-vung"] .page-head::before,
+body[data-bg-theme="hoa"] .page-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 18px);
+  pointer-events: none;
+}
+body[data-bg-theme="anh"] .page-head .page-head-in,
+body[data-bg-theme="tu-vung"] .page-head .page-head-in,
+body[data-bg-theme="hoa"] .page-head .page-head-in {
+  position: relative;
+  z-index: 1;
+}
+body[data-bg-theme="anh"] .page-head p,
+body[data-bg-theme="tu-vung"] .page-head p,
+body[data-bg-theme="hoa"] .page-head p {
+  opacity: .96;
+}
+
+/* Logo trên nền đỏ Từ vựng: đổi sang vàng để không chìm vào header */
+body[data-bg-theme="tu-vung"] .logo {
+  background: var(--mono-gold);
+  color: var(--line);
+  border-color: var(--line);
+}
+
+/* Nền đỏ/lá khá sáng: mục đang chọn dùng chữ trắng, gạch chân vàng */
+body[data-bg-theme="tu-vung"] .nav a:not(.nav-box):hover,
+body[data-bg-theme="tu-vung"] .nav a:not(.nav-box)[aria-current="page"],
+body[data-bg-theme="hoa"] .nav a:not(.nav-box):hover,
+body[data-bg-theme="hoa"] .nav a:not(.nav-box)[aria-current="page"] {
+  color: var(--white);
+  text-decoration-color: var(--mono-gold);
+}
+
+/* Nút quay lại dạng ô bấm lớn, dễ thấy */
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: .7rem 1.1rem;
+  margin-bottom: 1.15rem;
+  background: var(--mono-gold);
+  color: var(--line);
+  border: 3px solid var(--line);
+  box-shadow: 4px 4px 0 var(--line);
+  font-size: .82rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.crumb:hover {
+  background: #ffd13d;
+  color: var(--line);
+  text-decoration: none;
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--line);
+}
+.crumb:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--line);
+}
+
+@media (max-width: 640px) {
+  .crumb {
+    min-height: 44px;
+    padding: .6rem .85rem;
+    font-size: .74rem;
+    letter-spacing: .035em;
+    box-shadow: 3px 3px 0 var(--line);
+  }
+}
