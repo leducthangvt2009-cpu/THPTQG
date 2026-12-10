@@ -34,7 +34,7 @@ Tài liệu bàn giao cho model AI/người tiếp nhận dự án **Ôn tập T
 - Tiếng Anh: 6 đề **Giữa HKI** (290 câu) gộp trong một mục duy nhất, thi thử/luyện tập, bảng xếp hạng riêng từng đề/chế độ, kèm PDF + DOCX.
 - Hóa học: lý thuyết Ester–Lipid, Carbohydrate; 11 đề tương tác (308 câu); 10 bộ tài liệu PDF/DOCX (280 câu); mô phỏng phản ứng.
 - Từ vựng: tách 2 bộ **Từ vựng** và **Idioms**; mỗi bộ có flashcard, phát âm, cột phụ lục riêng và đánh dấu tiến trình; đã bỏ khung quiz "Thử thách phản xạ nhanh".
-- Lịch sử: **Hành trình Lịch sử 12** — game bàn cờ 24 ô từ 1945 đến nay, 3 kiểu thử thách (sắp xếp mốc, ghép cặp, đúng – sai), ô may mắn, sổ tay tra cứu, 3 trái tim và kỷ lục cục bộ; nội dung bám đề cương HK1 và đáp án chính thức.
+- Lịch sử: hai chế độ trong `lich-su.html` — **Hành trình Lịch sử 12** (`lich-su-game.html`) là game bàn cờ 24 ô từ 1945 đến nay, 3 kiểu thử thách (sắp xếp mốc, ghép cặp, đúng – sai), ô may mắn, sổ tay tra cứu, 3 trái tim và kỷ lục cục bộ; **Trắc nghiệm ABCD** (`lich-su-trac-nghiem.html`) gồm 40 câu/45 phút, chấm thang 10, thống kê chủ đề, lời giải chi tiết và kỷ lục cục bộ. Nội dung bám đề cương HK1 và đáp án chính thức.
 - Quản trị: dashboard riêng, soạn nội dung động, đăng lên GitHub, Quản lí Users chỉ đọc từ dữ liệu công khai của bảng xếp hạng.
 
 ---
@@ -116,21 +116,26 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 - Mỗi mục có trường `type` (`vocab` hoặc `idiom`); mục admin tạo có mã từ **1000** trở lên và lưu trong `content/vocab.json`. Mục ForumFlash có thêm trường `pattern` (cấu trúc ngữ pháp), hiển thị ở mặt sau flashcard và danh sách tra cứu.
 - Trang học có cột phụ lục bên trái (mỗi bộ chỉ hiện phụ lục của bộ đó; bộ Từ vựng có 12 phụ lục), flashcard, phát âm, xáo trộn, đã thuộc/chưa thuộc kèm lặp lại ngắt quãng, danh sách tra cứu + tìm kiếm. Không còn quiz.
 
-### 2.5. Lịch sử 12 — Hành trình Lịch sử 12
+### 2.5. Lịch sử 12 — hai chế độ ôn tập
 
 | Thành phần | Vai trò |
 |---|---|
-| `lich-su.html` | Trang game: hero tím, bảng điểm/nhật ký, bàn cờ 24 ô, sổ tay, trợ giúp, kết quả và chơi lại |
-| `js/lich-su-data.js` | Toàn bộ nội dung: 24 ô, 4 thời kỳ, 10 thử thách sắp xếp, 9 thử thách ghép cặp, 28 câu đúng/sai, 6 lá may mắn, 8 mục sổ tay |
+| `lich-su.html` | Landing 2 thẻ: **Hành trình 24 ô** → game, **Trắc nghiệm ABCD** → quiz |
+| `lich-su-game.html` | Trang game: hero tím, bảng điểm/nhật ký, bàn cờ 24 ô, sổ tay, trợ giúp, kết quả và chơi lại |
+| `lich-su-trac-nghiem.html` | Trang trắc nghiệm: giới thiệu, làm bài, đồng hồ/danh sách câu, kết quả và xem lại |
+| `js/lich-su-data.js` | Nội dung game: 24 ô, 4 thời kỳ, 10 thử thách sắp xếp, 9 thử thách ghép cặp, 28 câu đúng/sai, 6 lá may mắn, 8 mục sổ tay |
 | `js/lich-su.js` | Xúc xắc, di chuyển, 3 luồng thử thách, điểm/chuỗi/3 trái tim, buff, kết quả, lưu kỷ lục, sổ tay |
-| `css/lich-su.css` | Bàn cờ 7×7 kiểu Monopoly, hub trung tâm, dialog, layout tablet/mobile, reduced motion |
+| `js/lich-su-quiz-data.js` | `window.LS_QUIZ`: 40 câu ABCD, 5 chủ đề, đáp án + giải thích + nguồn |
+| `js/lich-su-quiz.js` | Xáo đáp án khi bắt đầu, chọn A–D, đồng hồ 45 phút, palette, nộp/chấm, thống kê, lọc xem lại, kỷ lục |
+| `css/lich-su.css` | Bàn cờ 7×7 kiểu Monopoly, hub trung tâm, dialog, layout tablet/mobile, reduced motion; landing + nút chuyển chế độ |
+| `css/lich-su-quiz.css` | Giao diện trắc nghiệm: thẻ câu, đáp án, đồng hồ, palette, kết quả, review, responsive |
 
-- Nguồn nội dung: **Đề cương ôn tập HK1 môn Lịch sử – Khối 12, năm học 2026–2027** (THPT Chuyên Lê Quý Đôn) và bảng đáp án chính thức. Mọi câu đúng/sai phải khớp đáp án; sự kiện ngoài đề cương chỉ dùng kiến thức SGK chuẩn.
-- Bàn cờ đi theo trình tự thời gian 1945 → nay; mỗi ô có `kind`: `start`, `finish`, `timeline`, `match`, `tf`, `lucky`.
-- Điểm: sắp xếp đúng **+130**, ghép cặp **+30/cặp** và **+40** nếu không sai lần nào, đúng/sai **+110**, về đích **+300**; chuỗi đúng cộng tối đa **+75**; ô may mắn cho điểm, ×2, lá chắn hoặc hồi tim.
-- Kỷ lục lưu ở `localStorage` (`ontap:ls-best`), âm thanh ở `ontap:ls-sound`; game **không** ghi Firestore/leaderboard và không cần đăng nhập.
-- Debug khi cần: mở `lich-su.html?debug=1` để dùng `window.__lsDebug` (`open(kind)`, `lucky()`, `finish(true)`, `restart()`, `state()`).
-- Không dùng renderer Tiếng Anh/Hóa cho trang này; đây là game riêng, không phải giao diện trắc nghiệm thông thường.
+- Nguồn nội dung: **Đề cương ôn tập HK1 môn Lịch sử – Khối 12, năm học 2026–2027** (THPT Chuyên Lê Quý Đôn) và bảng đáp án chính thức. Mọi câu hỏi phải khớp đáp án; sự kiện ngoài đề cương chỉ dùng kiến thức SGK chuẩn.
+- Game đi theo trình tự thời gian 1945 → nay; mỗi ô có `kind`: `start`, `finish`, `timeline`, `match`, `tf`, `lucky`. Điểm: sắp xếp đúng **+130**, ghép cặp **+30/cặp** và **+40** nếu không sai lần nào, đúng/sai **+110**, về đích **+300**; chuỗi đúng cộng tối đa **+75**; ô may mắn cho điểm, ×2, lá chắn hoặc hồi tim. Kỷ lục `ontap:ls-best`, âm thanh `ontap:ls-sound`.
+- Quiz: mỗi câu đúng **0,25 điểm**, tổng quy thang 10; 45 phút và tự nộp khi hết giờ; câu bỏ trống tính sai nhưng thống kê riêng; thứ tự đáp án được xáo mỗi lần bắt đầu, không sửa `answer` trong data để đổi vị trí hiển thị. Kỷ lục `ontap:ls-quiz-best`.
+- Cả hai chế độ **không** ghi Firestore/leaderboard và không cần đăng nhập.
+- Debug game: mở `lich-su-game.html?debug=1` để dùng `window.__lsDebug` (`open(kind)`, `lucky()`, `finish(true)`, `restart()`, `state()`).
+- Không dùng renderer Tiếng Anh/Hóa cho hai trang này; quiz có logic và CSS riêng, không dùng chung trạng thái bàn cờ.
 
 ### 2.6. Xác thực, tiến trình và bảng xếp hạng
 
@@ -191,7 +196,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 13. **Kiểm tra mobile:** breakpoint chung `max-width: 959px`; không để tràn ngang; thanh làm bài mobile chỉ hiện lại khi ở đầu trang.
 14. **Không đổi URL live** của các trang hiện có; có thể thêm query/hash nhưng phải giữ đường dẫn cũ hoạt động.
 15. **Tôn trọng dữ liệu người dùng:** không xóa tiến trình/lịch sử/điểm của người khác; thao tác xóa chỉ dành cho chủ tài khoản hoặc admin đúng phạm vi đã định.
-16. **Giữ Hành trình Lịch sử 12 là game riêng:** duy trì bàn cờ 24 ô, 3 kiểu thử thách và sổ tay; không thay bằng giao diện trắc nghiệm thông thường. Mọi câu hỏi phải khớp đề cương HK1 và bảng đáp án chính thức; không route Lịch sử qua renderer Tiếng Anh/Hóa. Kỷ lục chỉ lưu cục bộ, không ghi Firestore.
+16. **Giữ Lịch sử thành hai chế độ:** `lich-su.html` là landing 2 thẻ; game `lich-su-game.html` giữ bàn cờ 24 ô, 3 kiểu thử thách và sổ tay; quiz `lich-su-trac-nghiem.html` là 40 câu ABCD riêng, không chia sẻ trạng thái bàn cờ. Mọi câu hỏi phải khớp đề cương HK1 và bảng đáp án chính thức; không route Lịch sử qua renderer Tiếng Anh/Hóa. Kỷ lục chỉ lưu cục bộ (`ontap:ls-best`, `ontap:ls-quiz-best`), không ghi Firestore.
 
 ### 4.2. Quy ước khi sửa Tiếng Anh
 
@@ -213,7 +218,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 6. Kiểm tra 6 PDF và 6 DOCX trả về HTTP 200, đúng MIME; DOCX mở được và có đáp án.
 7. Kiểm tra mobile 390px: không tràn ngang, thẻ đề/hero/leaderboard/runner hiển thị được.
 8. Kiểm tra console không có lỗi; kiểm tra `localStorage`/Firestore không bị mất tiến trình cũ.
-9. Lịch sử: mở `lich-su.html`; đủ 24 ô, đúng thứ tự thời gian, bàn cờ 7×7 trên desktop và 3 cột trên mobile. Tung xúc xắc, thử cả 3 kiểu thử thách, ô may mắn, sổ tay (mở được từ hub/trong thử thách), kết quả, chơi lại và kỷ lục.
+9. Lịch sử: mở `lich-su.html`, thấy đúng 2 thẻ. Game: `lich-su-game.html` đủ 24 ô, đúng thứ tự thời gian, bàn cờ 7×7 trên desktop và 3 cột trên mobile; tung xúc xắc, thử cả 3 kiểu thử thách, ô may mắn, sổ tay (mở được từ hub/trong thử thách), kết quả, chơi lại và kỷ lục. Quiz: `lich-su-trac-nghiem.html` đủ 40 câu, đồng hồ 45:00, palette, nộp bài, điểm thang 10 giữ 0,25, thống kê chủ đề, lọc xem lại và làm lại.
 10. Kiểm tra trang chủ có 4 thẻ môn, mọi trang công khai có link **Lịch sử**, không có link admin; kiểm tra 390px không tràn ngang.
 11. Chạy `agent.md` này như checklist bàn giao trước khi push.
 
@@ -240,7 +245,9 @@ THPTQG-main/
 ├─ anh-bai-tap.html            # Tải PDF + DOCX 6 đề Tiếng Anh
 ├─ tu-vung.html                # Cổng chọn 2 bộ Từ vựng / Idioms
 ├─ tu-vung-hoc.html            # Học flashcard + phụ lục (?type=vocab|idiom)
-├─ lich-su.html                # Game Hành trình Lịch sử 12 (bàn cờ 24 ô)
+├─ lich-su.html                # Landing chọn chế độ Lịch sử 12 (2 thẻ)
+├─ lich-su-game.html           # Game Hành trình Lịch sử 12 (bàn cờ 24 ô)
+├─ lich-su-trac-nghiem.html    # Trắc nghiệm Lịch sử 12 (40 câu ABCD)
 ├─ hoa.html                    # Cổng Hóa học 12
 ├─ hoa-de-thi.html             # 11 đề Hóa tương tác
 ├─ hoa-bai-tap.html            # 10 bộ tài liệu Hóa PDF/DOCX
@@ -273,6 +280,7 @@ THPTQG-main/
 │  ├─ hoa-exam.css             # Hero/card/leaderboard kiểu Hóa; dùng lại cho Tiếng Anh
 │  ├─ vocab.css                # Cổng + trang học Từ vựng/Idioms (phụ lục, flashcard)
 │  ├─ lich-su.css              # Game Lịch sử: bàn cờ, hub, dialog, sổ tay, responsive
+│  ├─ lich-su-quiz.css         # Trắc nghiệm Lịch sử: câu hỏi, đồng hồ, palette, kết quả
 │  ├─ ly-thuyet.css            # Trang lý thuyết Hóa
 │  └─ admin.css                # Dashboard quản trị
 │
@@ -292,6 +300,8 @@ THPTQG-main/
 │  ├─ vocab.js                 # Cổng + logic flashcard/phụ lục Từ vựng & Idioms
 │  ├─ lich-su-data.js          # 24 ô, 10 timeline, 9 match, 28 đúng/sai, 6 may mắn, sổ tay
 │  ├─ lich-su.js               # Logic game Lịch sử: xúc xắc, thử thách, điểm, kỷ lục
+│  ├─ lich-su-quiz-data.js     # 40 câu ABCD Lịch sử HK1 + giải thích + nguồn
+│  ├─ lich-su-quiz.js          # Logic trắc nghiệm: xáo đáp án, đồng hồ, chấm, review
 │  ├─ admin.js                 # Toàn bộ dashboard quản trị + GitHub publish
 │  └─ background.js            # Nền tương tác, token, reduced motion, toggle
 │
