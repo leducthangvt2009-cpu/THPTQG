@@ -67,7 +67,8 @@
   }
 
   function formatScore(score) {
-    return (Math.round(score * 10) / 10).toFixed(1).replace('.', ',');
+    var rounded = Math.round(score * 100) / 100;
+    return rounded.toFixed(2).replace('.', ',').replace(/,?0+$/, '');
   }
 
   function readJSON(key, fallback) {
