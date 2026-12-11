@@ -16,7 +16,7 @@
     tf: { roman: 'II', title: 'Đúng / Sai', noun: 'ý' },
     short: { roman: 'III', title: 'Trả lời ngắn', noun: 'câu' }
   };
-  var COLORS = { bai: '#1f8a3b', on: '#d9232a', gk: '#1b4aa5', bonus: '#d9232a' };
+  var COLORS = { bai: '#1f8a3b', on: '#d9232a', gk: '#1b4aa5', bonus: '#d9232a', ck: '#7a3bb5' };
   var ALTS = {
     'maltose.png': 'Công thức cấu tạo maltose',
     'glucose-dang.png': 'Công thức dạng mạch hở và mạch vòng của glucose',
@@ -57,6 +57,9 @@
   /* Chuyển ^{...}, _{...}, xuống dòng thành HTML an toàn */
   function rich(s) {
     var out = esc(s);
+    out = out.replace(/\[\[img:([^\]|]+)(?:\|([^\]]*))?\]\]/g, function (m, src, alt) {
+      return '<img src="' + src + '" alt="' + (alt || 'Hình minh họa') + '" loading="lazy">';
+    });
     out = out.replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
     out = out.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
     return out.replace(/\n/g, '<br>');
@@ -963,17 +966,18 @@
   }
 
   function heroHTML() {
-    var main = H.progressList();
+    var main = H.progressList().filter(function (m) { return m.section !== 'ck'; });
     var bonus = H.meta.filter(function (m) { return !!m.bonus; }).length;
+    var ck = H.meta.filter(function (m) { return m.section === 'ck'; }).length;
     var durations = H.meta.map(function (m) { return Number(m.duration) || 0; }).filter(Boolean);
     var minDuration = durations.length ? Math.min.apply(null, durations) : 45;
     var maxDuration = durations.length ? Math.max.apply(null, durations) : 50;
     var durationText = minDuration === maxDuration ? String(minDuration) : (minDuration + '–' + maxDuration);
     return '<div class="exam-hero"><div><span class="tag">HÓA 12 · ĐỀ TƯƠNG TÁC</span>'
       + '<h2>Luyện đề Hóa 12 như thi thật</h2>'
-      + '<p>' + main.length + ' bộ đề chính và ' + bonus + ' đề chuyên, bám sát cấu trúc giữa học kì 1: trắc nghiệm, đúng/sai và trả lời ngắn. '
+      + '<p>' + main.length + ' bộ đề GKI, ' + ck + ' bộ đề cuối HKI và ' + bonus + ' đề chuyên, bám sát cấu trúc giữa và cuối học kì 1: trắc nghiệm, đúng/sai và trả lời ngắn. '
       + 'Thi thử có đếm ngược; luyện tập chấm ngay từng câu kèm lời giải. Tiến trình được lưu tự động và đồng bộ khi đăng nhập.</p>'
-      + '<div class="kpis"><span><b>' + main.length + '</b> đề chính</span><span><b>+' + bonus + '</b> đề chuyên</span>'
+      + '<div class="kpis"><span><b>' + main.length + '</b> đề GKI</span><span><b>' + ck + '</b> đề cuối HKI</span><span><b>+' + bonus + '</b> đề chuyên</span>'
       + '<span>Đáp án đã đối chiếu</span><span>Tự động lưu bài</span></div></div>'
       + '<div class="exam-hero-stats">'
       + '<div class="exam-hero-stat"><b>' + H.meta.length + '</b><span>Bộ đề</span></div>'
@@ -1033,7 +1037,7 @@
     H.sections.forEach(function (sec) {
       var list = H.meta.filter(function (m) { return m.section === sec.id; });
       if (!list.length) return;
-      out += '<h2 class="h2-rule"' + (n ? ' style="margin-top:3rem;"' : '') + '>' + esc(sec.title) + '</h2>'
+      out += '<h2 class="h2-rule" id="sec-' + esc(sec.id) + '"' + (n ? ' style="margin-top:3rem;"' : '') + '>' + esc(sec.title) + '</h2>'
         + '<p class="section-lead">' + esc(sec.desc) + '</p><div class="exam-grid">'
         + list.map(cardHTML).join('') + '</div>';
       n++;
@@ -1064,11 +1068,11 @@
   function scoringHTML() {
     return '<h2 class="h2-rule" style="margin-top:3rem;">Cách tính điểm</h2>'
       + '<div class="score-rules">'
-      + '<div class="score-rule"><b>4,5</b><strong>18 câu trắc nghiệm</strong><span>0,25 điểm/câu</span></div>'
+      + '<div class="score-rule"><b>4,5</b><strong>Phần trắc nghiệm</strong><span>điểm chia đều cho các câu</span></div>'
       + '<div class="score-rule"><b>4</b><strong>4 câu đúng/sai</strong><span>1 điểm/câu · 0,25 điểm/ý</span></div>'
       + '<div class="score-rule"><b>1,5</b><strong>6 câu trả lời ngắn</strong><span>0,25 điểm/câu</span></div>'
       + '</div><p class="section-lead" style="margin-top:1rem;">Tổng 10 điểm. Điểm đúng/sai tính thẳng 0,25 điểm cho mỗi ý đúng. '
-      + 'Đề Hồ Thị Hải có thời gian 45 phút; các đề còn lại 50 phút.</p>';
+      + 'Thời gian làm bài theo đề gốc: 45 hoặc 50 phút.</p>';
   }
 
   function leaderboardSectionHTML() {
@@ -1116,6 +1120,12 @@
     mountHoaLeaderboard();
     clearSelection();
     jumpTop();
+    var wantSec = '';
+    try { wantSec = new URLSearchParams(location.search).get('section') || ''; } catch (e) { wantSec = ''; }
+    if (wantSec) {
+      var secNode = document.getElementById('sec-' + wantSec);
+      if (secNode) setTimeout(function () { secNode.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+    }
   }
 
   function goLanding() {
@@ -1322,9 +1332,10 @@
   function init() {
     var headNote = qs('#examPageHead p');
     if (headNote) {
-      var mainCount = H.progressList().length;
+      var mainCount = H.progressList().filter(function (m) { return m.section !== 'ck'; }).length;
       var bonusCount = H.meta.filter(function (m) { return !!m.bonus; }).length;
-      headNote.textContent = H.meta.length + ' bộ đề tương tác gồm ' + mainCount + ' đề chính và ' + bonusCount
+      var ckCount = H.meta.filter(function (m) { return m.section === 'ck'; }).length;
+      headNote.textContent = H.meta.length + ' bộ đề tương tác gồm ' + mainCount + ' đề GKI, ' + ckCount + ' đề cuối HKI và ' + bonusCount
         + ' đề chuyên. Thi thử có đếm giờ, luyện tập chấm ngay, xem lời giải chi tiết, lưu tiến trình và có bảng xếp hạng riêng từng đề.';
     }
 

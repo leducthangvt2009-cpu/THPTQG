@@ -30,6 +30,11 @@
       id: 'bonus',
       title: 'Đề bổ sung',
       desc: 'Đề chuyên dùng để luyện thêm, không nằm trong 10 bộ đề chính.'
+    },
+    {
+      id: 'ck',
+      title: 'Đề thi ôn tập cuối HKI',
+      desc: 'Năm đề cuối học kì 1 từ các trường và đề tham khảo: ester – lipid, carbohydrate, polymer, điện hóa, amine – amino acid – peptide.'
     }
   ];
 
@@ -99,6 +104,36 @@
       title: 'Chuyên Lê Quý Đôn · Bà Rịa – Vũng Tàu',
       desc: 'Đề chuyên: amino acid, peptide, chỉ số xà phòng hóa, đồng phân amino acid và lên men giấm.',
       duration: 50, source: 'Đề bổ sung · Giữa học kì 1'
+    },
+    {
+      id: 'de20', code: 'Đề 12', section: 'ck', tag: 'CK1',
+      title: 'Đề ôn tổng hợp · 2026–2027',
+      desc: 'Đề ôn cuối kì 1: ester – lipid, carbohydrate, amine – amino acid – peptide, polymer và điện hóa; 20 câu trắc nghiệm, 4 câu đúng/sai, 6 câu trả lời ngắn.',
+      duration: 45, source: 'Đề ôn cuối kì 1 · 2026–2027', note: 'Đề gốc có 20 câu trắc nghiệm; điểm phần I vẫn chia đều 4,5 điểm.'
+    },
+    {
+      id: 'de21', code: 'Đề 13', section: 'ck', tag: 'CK1',
+      title: 'Chuyên Lê Quý Đôn · TP. Hồ Chí Minh',
+      desc: 'Đề ôn cuối kì 1 mã 1102: ester – lipid, carbohydrate, polymer, điện hóa, amine – amino acid – peptide; có bảng đáp án và hướng dẫn chấm.',
+      duration: 45, source: 'Cuối học kì 1 · Mã 1102'
+    },
+    {
+      id: 'de22', code: 'Đề 14', section: 'ck', tag: 'CK1',
+      title: 'Đề tham khảo số 6 · Mã 666',
+      desc: 'Đề tham khảo cuối kì 1: ester – lipid, xà phòng, carbohydrate, polymer, điện hóa và peptide; kèm lời giải chi tiết.',
+      duration: 50, source: 'Đề tham khảo cuối kì 1 · Số 6'
+    },
+    {
+      id: 'de23', code: 'Đề 15', section: 'ck', tag: 'CK1',
+      title: 'Đề tham khảo · Mã 121',
+      desc: 'Đề tham khảo cuối kì 1: ester, xà phòng, carbohydrate, amine – amino acid – peptide, polymer và pin Galvani; có bảng đáp án.',
+      duration: 45, source: 'Đề tham khảo cuối kì 1 · Mã 121'
+    },
+    {
+      id: 'de24', code: 'Đề 16', section: 'ck', tag: 'CK1',
+      title: 'Chuyên Lê Quý Đôn · Mã 121',
+      desc: 'Đề cuối kì 1 mã 121: ester – lipid, carbohydrate, amine – amino acid – peptide, polymer và điện hóa; kèm đáp án và hướng dẫn giải.',
+      duration: 50, source: 'Cuối học kì 1 · Mã 121'
     }
   ];
 
