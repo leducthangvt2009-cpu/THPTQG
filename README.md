@@ -1,6 +1,6 @@
 # Ôn tập THPT (Cờ Tỷ Phú Edition)
 
-Ứng dụng web hỗ trợ ôn tập THPT môn Tiếng Anh, Từ vựng, Hóa học và Lịch sử với giao diện lấy cảm hứng từ bàn cờ Tỷ Phú (Monopoly).
+Ứng dụng web hỗ trợ ôn tập THPT môn Tiếng Anh, Từ vựng, Hóa học, Lịch sử và Sinh học với giao diện lấy cảm hứng từ bàn cờ Tỷ Phú (Monopoly).
 
 ## Tính năng
 - **Đăng nhập / Đăng ký**: hỗ trợ Firebase Authentication (email/mật khẩu + Google) khi đã cấu hình; tự động quay về đăng nhập cục bộ SHA-256 khi chưa có Firebase. Hướng dẫn bật Firebase nằm trong `SETUP.md`.
@@ -23,6 +23,10 @@
   - **Hành trình 24 ô** (`lich-su-game.html`): game bàn cờ 24 ô theo dòng thời gian 1945 → nay. Người chơi tung xúc xắc, vượt **3 kiểu thử thách** (sắp xếp mốc thời gian, ghép cặp, đúng – sai), nhận điểm theo chuỗi, giữ 3 trái tim, mở **sổ tay tra cứu** bất cứ lúc nào và lưu kỷ lục trên thiết bị (`ontap:ls-best`). Dữ liệu ở `js/lich-su-data.js`, logic ở `js/lich-su.js`, giao diện ở `css/lich-su.css`.
   - **Trắc nghiệm ABCD** (`lich-su-trac-nghiem.html`): bài kiểm tra **40 câu ABCD trong 45 phút**, chấm điểm tự động theo thang 10, có danh sách câu, đếm giờ, thống kê theo chủ đề, lọc xem lại câu đúng/sai/bỏ trống và lời giải chi tiết; lưu kết quả tốt nhất trên thiết bị (`ontap:ls-quiz-best`). Dữ liệu ở `js/lich-su-quiz-data.js`, logic ở `js/lich-su-quiz.js`, giao diện ở `css/lich-su-quiz.css`.
   - Cả hai chế độ bám theo **Đề cương ôn tập HK1 môn Lịch sử – Khối 12, năm học 2026–2027** (THPT Chuyên Lê Quý Đôn) và bảng đáp án chính thức, không dùng Firestore.
+- **Sinh học 12 — luyện tập & thi thử ABCD**: `sinh.html` là cổng môn học với 2 ô (luyện tập/thi thử và PDF).
+  - `sinh-de-thi.html` chứa **35 câu trắc nghiệm ABCD** lấy từ phần I của đề minh họa HKI (mã 101, 18 câu, 45 phút) và đề cuối HKI – Đề 2 (mã 111, 17 câu, 50 phút; bỏ Câu 12 gốc vì đáp án không khớp dữ kiện).
+  - Chế độ **Luyện tập** hiện đáp án và lời giải ngay sau mỗi câu; **Thi thử** có đồng hồ đếm ngược, nộp bài tự động khi hết giờ, chấm điểm thang 10, thống kê theo chủ đề, lọc câu sai/bỏ trống và lưu kết quả tốt nhất trên thiết bị (`ontap:sinh-quiz-best`).
+  - Phần II (đúng – sai) và phần III (trả lời ngắn) vẫn nằm trong bản DOCX/PDF đầy đủ; `sinh-pdf.html` là kho PDF của hai đề. Dữ liệu ở `js/sinh-quiz-data.js`, logic ở `js/sinh-quiz.js`, giao diện ở `css/sinh-quiz.css`.
 
 ## Giao diện quản trị
 - Trang quản trị riêng: `admin.html`, chỉ mở được khi đăng nhập Google bằng **leducthangvt2009@gmail.com** (tài khoản email/mật khẩu cùng email cũng bị chặn). Người dùng thường không thấy link quản trị và không ghi được nội dung.
@@ -41,4 +45,4 @@
 - Điểm xếp hạng hiện được gửi từ trình duyệt, phù hợp cho lớp học/tự ôn; nếu cần chống gian lận tuyệt đối hãy chuyển chấm điểm sang Cloud Functions.
 - Không dùng mật khẩu quan trọng và không đặt khóa bí mật trong mã nguồn công khai.
 
-> Cập nhật: đã sửa lỗi hiển thị công thức Hóa học, bổ sung 10 bộ bài tập/đề kiểm tra (280 câu) tại trang Bài tập Hóa học 12 và 11 đề thi tương tác (308 câu) tại trang Đề thi Hóa 12. Đã thêm Firebase Auth, đồng bộ tiến trình và bảng xếp hạng riêng từng đề (11 đề Hóa + 6 đề Tiếng Anh), cùng nền tương tác "Bàn cờ sống" có thể bật/tắt. Giao diện Tiếng Anh đã chuyển sang kiểu Hóa: gộp 6 đề vào mục **Giữa HKI** và bổ sung trang tải PDF/DOCX. Ngày 09/12/2026, bổ sung **Hành trình Lịch sử 12** — game bàn cờ 24 ô, 3 kiểu thử thách, sổ tay và kỷ lục cục bộ — cùng thẻ môn Lịch sử trên trang chủ.
+> Cập nhật: đã sửa lỗi hiển thị công thức Hóa học, bổ sung 10 bộ bài tập/đề kiểm tra (280 câu) tại trang Bài tập Hóa học 12 và 11 đề thi tương tác (308 câu) tại trang Đề thi Hóa 12. Đã thêm Firebase Auth, đồng bộ tiến trình và bảng xếp hạng riêng từng đề (11 đề Hóa + 6 đề Tiếng Anh), cùng nền tương tác "Bàn cờ sống" có thể bật/tắt. Giao diện Tiếng Anh đã chuyển sang kiểu Hóa: gộp 6 đề vào mục **Giữa HKI** và bổ sung trang tải PDF/DOCX. Ngày 09/12/2026, bổ sung **Hành trình Lịch sử 12** — game bàn cờ 24 ô, 3 kiểu thử thách, sổ tay và kỷ lục cục bộ — cùng thẻ môn Lịch sử trên trang chủ. Ngày 12/12/2026, bổ sung **Sinh học 12** với 35 câu trắc nghiệm ABCD tương tác từ hai đề HKI, chế độ luyện tập/thi thử, lời giải chi tiết và kho PDF/DOCX.
