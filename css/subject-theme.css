@@ -15,6 +15,10 @@ body[data-bg-theme="hoa"] {
   --subject: #1b7d35;
   --subject-deep: #115c26;
 }
+body[data-bg-theme="sinh"] {
+  --subject: #0f766e;
+  --subject-deep: #134e4a;
+}
 body.ls-page {
   --subject: #5b21b6;
   --subject-deep: #2e1065;
@@ -24,6 +28,7 @@ body.ls-page {
 body[data-bg-theme="anh"] .site-header,
 body[data-bg-theme="tu-vung"] .site-header,
 body[data-bg-theme="hoa"] .site-header,
+body[data-bg-theme="sinh"] .site-header,
 body.ls-page .site-header {
   background: linear-gradient(135deg, var(--subject) 0%, var(--subject-deep) 100%);
 }
@@ -31,7 +36,8 @@ body.ls-page .site-header {
 /* Khối tiêu đề môn: gradient + hoa văn nhẹ giống trang Lịch sử */
 body[data-bg-theme="anh"] .page-head,
 body[data-bg-theme="tu-vung"] .page-head,
-body[data-bg-theme="hoa"] .page-head {
+body[data-bg-theme="hoa"] .page-head,
+body[data-bg-theme="sinh"] .page-head {
   position: relative;
   overflow: hidden;
   background:
@@ -40,7 +46,8 @@ body[data-bg-theme="hoa"] .page-head {
 }
 body[data-bg-theme="anh"] .page-head::before,
 body[data-bg-theme="tu-vung"] .page-head::before,
-body[data-bg-theme="hoa"] .page-head::before {
+body[data-bg-theme="hoa"] .page-head::before,
+body[data-bg-theme="sinh"] .page-head::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -51,13 +58,15 @@ body[data-bg-theme="hoa"] .page-head::before {
 }
 body[data-bg-theme="anh"] .page-head .page-head-in,
 body[data-bg-theme="tu-vung"] .page-head .page-head-in,
-body[data-bg-theme="hoa"] .page-head .page-head-in {
+body[data-bg-theme="hoa"] .page-head .page-head-in,
+body[data-bg-theme="sinh"] .page-head .page-head-in {
   position: relative;
   z-index: 1;
 }
 body[data-bg-theme="anh"] .page-head p,
 body[data-bg-theme="tu-vung"] .page-head p,
-body[data-bg-theme="hoa"] .page-head p {
+body[data-bg-theme="hoa"] .page-head p,
+body[data-bg-theme="sinh"] .page-head p {
   opacity: .96;
 }
 
