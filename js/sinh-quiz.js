@@ -26,6 +26,16 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
+  function scrollToEl(el) {
+    if (!el) return;
+    var top = el.getBoundingClientRect().top + (window.pageYOffset || 0) - 76;
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, Math.max(0, top));
+    root.style.scrollBehavior = prev;
+  }
+
   function fmtClock(sec) {
     sec = Math.max(0, Math.floor(sec));
     return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60);
@@ -221,7 +231,7 @@
     renderPalette();
     updateProgress();
     startTimer();
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollToEl(els.quiz);
   }
 
   function startTimer() {
@@ -385,7 +395,7 @@
     renderResult();
     els.quiz.hidden = true;
     els.result.hidden = false;
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollToEl(els.result);
   }
 
   function saveBest(examId, score) {
@@ -472,7 +482,7 @@
     els.result.hidden = true;
     els.intro.hidden = false;
     renderExamList();
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollToEl(els.intro);
   }
 
   if (document.readyState === 'loading') {
