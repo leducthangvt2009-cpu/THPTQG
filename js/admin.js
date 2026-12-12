@@ -1176,9 +1176,16 @@
     return list;
   }
 
+  var FIXED_LEADERBOARD_CATEGORIES = [
+    'ls:hk1:exam', 'ls:hk1:practice',
+    'sinh:mh:exam', 'sinh:mh:practice',
+    'sinh:de2:exam', 'sinh:de2:practice'
+  ];
+
   function leaderboardCategories() {
     var seen = {};
-    var list = [];
+    var list = FIXED_LEADERBOARD_CATEGORIES.slice();
+    list.forEach(function (category) { seen[category] = true; });
     function add(category) {
       if (!category || seen[category]) return;
       seen[category] = true;
