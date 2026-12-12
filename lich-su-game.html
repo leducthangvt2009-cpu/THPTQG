@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20261209b">
-  <link rel="stylesheet" href="css/lich-su.css?v=20261210b">
+  <link rel="stylesheet" href="css/lich-su.css?v=20261212c">
   <link rel="stylesheet" href="css/background.css?v=20261102c">
   <link rel="stylesheet" href="css/subject-theme.css?v=20261210a">
   <script>
@@ -80,7 +80,10 @@
         <section class="ls-panel ls-score-panel">
           <div class="ls-panel-head">
             <h2>Bảng điểm</h2>
-            <span class="ls-sound-wrap">
+            <span class="ls-panel-tools">
+              <button type="button" class="ls-avatar-btn" id="ls-avatar-btn" aria-label="Đổi appearance" title="Đổi appearance">
+                <span id="ls-avatar-emoji" aria-hidden="true">🚩</span>
+              </button>
               <button type="button" class="ls-icon-btn ls-sound" id="ls-sound" aria-pressed="true" aria-label="Tắt âm thanh" title="Bật/tắt âm thanh">🔊</button>
             </span>
           </div>
@@ -122,33 +125,15 @@
       <section class="ls-board-wrap" aria-label="Bàn cờ hành trình lịch sử">
         <div class="ls-board" id="ls-board">
           <div class="ls-hub" id="ls-hub">
-            <div class="ls-hub-brand">
-              <span class="ls-hub-kicker">HÀNH TRÌNH LỊCH SỬ 12</span>
-              <span class="ls-hub-star" aria-hidden="true">✦</span>
+            <button type="button" class="ls-die-btn" id="ls-roll" aria-label="Tung xúc xắc" title="Tung xúc xắc">
+              <span class="ls-die-float">
+                <span class="ls-die-cube" id="ls-die-cube" aria-hidden="true"></span>
+              </span>
+            </button>
+            <div class="ls-hub-tools">
+              <button type="button" class="ls-hub-tool" id="ls-hub-notebook" aria-label="Mở sổ tay" title="Sổ tay">📖</button>
+              <button type="button" class="ls-hub-tool" id="ls-hub-help" aria-label="Cách chơi" title="Cách chơi">❔</button>
             </div>
-            <div class="ls-hub-current">
-              <span class="ls-hub-icon" id="ls-tile-icon" aria-hidden="true">🚩</span>
-              <div class="ls-hub-meta">
-                <strong id="ls-tile-name">Khởi hành</strong>
-                <span id="ls-tile-year">1945</span>
-              </div>
-            </div>
-            <p class="ls-hub-hint" id="ls-tile-hint">Mùa thu lịch sử. Tung xúc xắc để bắt đầu.</p>
-            <div class="ls-die-stage">
-              <div class="ls-die" id="ls-die" role="img" aria-label="Xúc xắc">
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-              </div>
-              <div class="ls-die-side">
-                <span class="ls-die-label">XÚC XẮC</span>
-                <span class="ls-die-value" id="ls-die-value">—</span>
-              </div>
-            </div>
-            <button type="button" class="ls-roll" id="ls-roll">🎲 Tung xúc xắc</button>
-            <div class="ls-hub-actions">
-              <button type="button" class="ls-mini" id="ls-hub-notebook">📖 Sổ tay</button>
-              <button type="button" class="ls-mini" id="ls-hub-help">❔ Cách chơi</button>
-            </div>
-            <p class="ls-hub-foot">24 ô đất · 3 kiểu thử thách · 3 trái tim</p>
           </div>
         </div>
         <div class="ls-board-caption">
@@ -156,7 +141,7 @@
           <span><i class="ls-era-dot ls-era-dot--my"></i>1954–1975</span>
           <span><i class="ls-era-dot ls-era-dot--xay-dung"></i>1975–1986</span>
           <span><i class="ls-era-dot ls-era-dot--doi-moi"></i>1986–nay</span>
-          <span class="ls-caption-note">Ô viền vàng = vị trí hiện tại</span>
+          <span class="ls-caption-note">Quân cờ của bạn đứng ở ô hiện tại · vệt nhỏ = ô đã dừng</span>
         </div>
       </section>
     </div>
@@ -196,6 +181,24 @@
 </div>
 
 <div class="sr" id="ls-live" role="status" aria-live="polite"></div>
+
+<!-- ================= CHỌN APPEARANCE ================= -->
+<dialog id="ls-appearance" class="ls-dialog ls-appearance" aria-labelledby="ls-ap-title">
+  <div class="ls-dialog-inner">
+    <header class="ls-ap-head">
+      <span class="ls-ch-kicker">NGƯỜI CHƠI</span>
+      <h2 id="ls-ap-title">Chọn appearance của bạn</h2>
+      <p class="ls-ap-sub">Nhân vật này sẽ đi cùng bạn qua 24 ô đất lịch sử.</p>
+    </header>
+    <div class="ls-dialog-body">
+      <div class="ls-ap-grid" id="ls-ap-grid" role="radiogroup" aria-label="Danh sách appearance"></div>
+    </div>
+    <footer class="ls-dialog-foot ls-ap-foot">
+      <span class="ls-ap-picked">Đã chọn: <b id="ls-ap-name">—</b></span>
+      <button type="button" class="ls-btn" id="ls-ap-confirm" disabled>Vào hành trình →</button>
+    </footer>
+  </div>
+</dialog>
 
 <!-- ================= THỬ THÁCH ================= -->
 <dialog id="ls-challenge" class="ls-dialog ls-challenge" aria-labelledby="ls-ch-title">
@@ -287,7 +290,7 @@
         <div><b>+110</b><span>Đúng/Sai chính xác</span></div>
         <div><b>+300</b><span>Về đích</span></div>
       </div>
-      <p class="ls-help-tip"><b>Chuỗi đúng</b> tăng thêm điểm cho mỗi thử thách. Các ô 🎁 cho bạn thẻ may mắn: điểm thưởng, nhân đôi điểm, lá chắn hoặc hồi tim. Sổ tay 📖 mở được bất cứ lúc nào, kể cả khi đang làm thử thách.</p>
+      <p class="ls-help-tip"><b>Chuỗi đúng</b> tăng thêm điểm cho mỗi thử thách. Các ô 🎁 cho bạn thẻ may mắn: điểm thưởng, nhân đôi điểm, lá chắn hoặc hồi tim. Sổ tay 📖 mở được bất cứ lúc nào, kể cả khi đang làm thử thách. Bấm vào avatar ở bảng điểm để đổi appearance bất cứ lúc nào.</p>
       <p class="ls-help-source">Mẹo: đề cương có nhiều câu “không phải”, “không đúng”, “duy nhất”, “hoàn toàn”. Đọc kỹ từ phủ định và từ chỉ mức độ tuyệt đối trước khi chọn.</p>
     </div>
     <footer class="ls-dialog-foot">
@@ -319,7 +322,7 @@
 <script src="js/cloud.js?v=20261104c"></script>
 <script src="js/app.js?v=20261106b"></script>
 <script src="js/lich-su-data.js?v=20261209b"></script>
-<script src="js/lich-su.js?v=20261209b"></script>
+<script src="js/lich-su.js?v=20261212c"></script>
 <script src="js/background.js?v=20261102c"></script>
 </body>
 </html>

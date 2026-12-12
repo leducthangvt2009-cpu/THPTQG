@@ -10,16 +10,36 @@
 
   var BEST_KEY = 'ontap:ls-best';
   var SOUND_KEY = 'ontap:ls-sound';
+  var AVATAR_KEY = 'ontap:ls-avatar';
   var TILE_COUNT = D.board.length; // 24
   var FINISH = D.meta.finishIndex; // 23
+
+  var AVATARS = [
+    { id: 'top-hat', emoji: '🎩', name: 'Mũ chóp', color: '#f5b800' },
+    { id: 'car', emoji: '🚗', name: 'Xe hơi', color: '#d9232a' },
+    { id: 'dog', emoji: '🐕', name: 'Cún con', color: '#c98a00' },
+    { id: 'ship', emoji: '🚢', name: 'Tàu thủy', color: '#1b4aa5' },
+    { id: 'boot', emoji: '👢', name: 'Chiếc ủng', color: '#6d28d9' },
+    { id: 'cat', emoji: '🐈', name: 'Mèo mun', color: '#2f3e46' },
+    { id: 'dino', emoji: '🦖', name: 'Khủng long', color: '#1f8a3b' },
+    { id: 'rocket', emoji: '🚀', name: 'Tên lửa', color: '#c2410c' },
+    { id: 'compass', emoji: '🧭', name: 'La bàn', color: '#0e7490' },
+    { id: 'lantern', emoji: '🏮', name: 'Đèn lồng', color: '#e11d48' },
+    { id: 'dragon', emoji: '🐉', name: 'Rồng vàng', color: '#a16207' },
+    { id: 'eagle', emoji: '🦅', name: 'Đại bàng', color: '#475569' }
+  ];
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var sleep = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
 
-  var challengeDialog, resultDialog, notebookDialog, helpDialog, confirmDialog;
+  var challengeDialog, resultDialog, notebookDialog, helpDialog, confirmDialog, appearanceDialog;
   var activeChallenge = null;
   var audioCtx = null;
+  var avatar = null;
+  var tokenEl = null;
+  var spinX = 0;
+  var spinY = 0;
 
   /* ------------------------------------------------------------------
      Tiện ích
@@ -56,6 +76,20 @@
 
   function writeJSON(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* bo qua */ }
+  }
+
+  function loadAvatar() {
+    var id = null;
+    try { id = localStorage.getItem(AVATAR_KEY); } catch (e) { id = null; }
+    if (!id) return null;
+    for (var i = 0; i < AVATARS.length; i++) {
+      if (AVATARS[i].id === id) return AVATARS[i];
+    }
+    return null;
+  }
+
+  function saveAvatar(id) {
+    try { localStorage.setItem(AVATAR_KEY, id); } catch (e) { /* bo qua */ }
   }
 
   function loadBest() {
@@ -160,9 +194,9 @@
   }
 
   /* ------------------------------------------------------------------
-     Xúc xắc
+     Xúc xắc 3D
      ------------------------------------------------------------------ */
-  var DIE_FACES = {
+  var PIPS = {
     1: [4],
     2: [0, 8],
     3: [0, 4, 8],
@@ -171,15 +205,42 @@
     6: [0, 2, 3, 5, 6, 8]
   };
 
-  function setDie(n) {
-    var pips = $$('#ls-die i');
-    var on = n ? DIE_FACES[n] : [];
-    pips.forEach(function (pip, i) {
-      pip.classList.toggle('on', on.indexOf(i) !== -1);
-    });
-    setText('#ls-die-value', n ? String(n) : '—');
-    var die = $('#ls-die');
-    if (die) die.setAttribute('aria-label', n ? 'Xúc xắc ' + n : 'Xúc xắc');
+  // Góc xoay để đưa từng mặt ra trước.
+  var FACE_ROT = {
+    1: [0, 0],
+    2: [0, -90],
+    3: [0, 90],
+    4: [-90, 0],
+    5: [90, 0],
+    6: [0, 180]
+  };
+
+  function buildDie() {
+    var cube = $('#ls-die-cube');
+    if (!cube) return;
+    var html = '';
+    for (var n = 1; n <= 6; n++) {
+      html += '<span class="ls-face ls-face--' + n + '" aria-hidden="true">';
+      for (var i = 0; i < 9; i++) {
+        html += '<i' + (PIPS[n].indexOf(i) !== -1 ? ' class="on"' : '') + '></i>';
+      }
+      html += '</span>';
+    }
+    cube.innerHTML = html;
+  }
+
+  var TILT_X = -15;
+  var TILT_Y = -20;
+
+  function setDie(n, animate) {
+    var cube = $('#ls-die-cube');
+    if (cube) {
+      var rot = FACE_ROT[n] || [0, 0];
+      if (animate) { spinX += 1080; spinY += 720; }
+      cube.style.transform = 'rotateX(' + (spinX + rot[0] + TILT_X) + 'deg) rotateY(' + (spinY + rot[1] + TILT_Y) + 'deg)';
+    }
+    var btn = $('#ls-roll');
+    if (btn) btn.setAttribute('aria-label', n ? 'Xúc xắc ' + n + ' — tung lại' : 'Tung xúc xắc');
   }
 
   /* ------------------------------------------------------------------
@@ -196,6 +257,7 @@
   function renderBoard() {
     var board = $('#ls-board');
     if (!board) return;
+    tokenEl = null;
     $$('.ls-tile', board).forEach(function (el) { el.remove(); });
 
     D.board.forEach(function (t, i) {
@@ -214,6 +276,7 @@
     });
 
     updateBoardState();
+    paintToken(state.pos);
   }
 
   function updateBoardState() {
@@ -222,13 +285,56 @@
       el.classList.toggle('is-current', i === state.pos);
       el.classList.toggle('is-visited', i < state.pos);
     });
+  }
 
-    var tile = D.board[state.pos];
+  /* ------------------------------------------------------------------
+     Quân cờ (appearance)
+     ------------------------------------------------------------------ */
+  function tileEl(index) {
+    return document.querySelector('.ls-tile[data-index="' + index + '"]');
+  }
+
+  function paintToken(index, hop) {
+    var tile = tileEl(index);
     if (!tile) return;
-    setText('#ls-tile-icon', tile.icon);
-    setText('#ls-tile-name', tile.name);
-    setText('#ls-tile-year', tile.year);
-    setText('#ls-tile-hint', tile.hint);
+    if (!tokenEl) {
+      tokenEl = document.createElement('span');
+      tokenEl.className = 'ls-token';
+      tokenEl.setAttribute('aria-hidden', 'true');
+    }
+    tokenEl.textContent = avatar ? avatar.emoji : '🚩';
+    tile.appendChild(tokenEl);
+    if (hop) {
+      tokenEl.classList.remove('is-hop');
+      void tokenEl.offsetWidth;
+      tokenEl.classList.add('is-hop');
+    }
+  }
+
+  function markTrail(index) {
+    var tile = tileEl(index);
+    if (!tile || !avatar) return;
+    if (tile.querySelector('.ls-token--trail')) return;
+    var mark = document.createElement('span');
+    mark.className = 'ls-token ls-token--trail';
+    mark.textContent = avatar.emoji;
+    mark.setAttribute('aria-hidden', 'true');
+    tile.appendChild(mark);
+  }
+
+  function applyAvatar() {
+    if (!avatar) return;
+    var board = $('#ls-board');
+    if (board) board.style.setProperty('--ls-token-color', avatar.color);
+    var emoji = $('#ls-avatar-emoji');
+    if (emoji) emoji.textContent = avatar.emoji;
+    var btn = $('#ls-avatar-btn');
+    if (btn) {
+      btn.setAttribute('aria-label', 'Đổi appearance — ' + avatar.name);
+      btn.title = 'Appearance: ' + avatar.name;
+    }
+    if (tokenEl) tokenEl.textContent = avatar.emoji;
+    $$('.ls-token--trail').forEach(function (mark) { mark.textContent = avatar.emoji; });
   }
 
   /* ------------------------------------------------------------------
@@ -289,7 +395,8 @@
     var pct = Math.round((state.pos / FINISH) * 100);
     var bar = $('#ls-progress');
     if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
-    setText('#ls-pos', 'Ô ' + (state.pos + 1) + '/' + TILE_COUNT);
+    var here = D.board[state.pos];
+    setText('#ls-pos', 'Ô ' + (state.pos + 1) + '/' + TILE_COUNT + (here ? ' · ' + here.name : ''));
     setText('#ls-best', formatScore(best.score));
     setText('#ls-m-score', formatScore(state.score));
     renderBuffs();
@@ -301,13 +408,16 @@
     var btn = $('#ls-roll');
     var label;
     if (state.over) label = 'Hành trình đã kết thúc';
-    else if (state.moving) label = 'Đang di chuyển…';
-    else if (state.pos === 0) label = '🎲 Bắt đầu hành trình';
-    else label = '🎲 Tung xúc xắc';
+    else if (state.moving) label = 'Đang di chuyển';
+    else if (state.pos === 0) label = 'Bắt đầu hành trình — tung xúc xắc';
+    else label = 'Tung xúc xắc';
 
     if (btn) {
-      btn.textContent = label;
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
       btn.disabled = state.moving || state.over;
+      btn.classList.toggle('is-busy', state.moving);
+      btn.classList.toggle('is-over', state.over);
     }
     var mobile = $('#ls-m-roll');
     if (mobile) {
@@ -424,19 +534,14 @@
     updateControls();
     sfx('roll');
 
-    var die = $('#ls-die');
-    if (die) die.classList.add('rolling');
     var value = 1 + Math.floor(Math.random() * 6);
-    for (var k = 0; k < 9; k++) {
-      setDie(1 + Math.floor(Math.random() * 6));
-      await sleep(55);
-    }
-    setDie(value);
-    if (die) die.classList.remove('rolling');
-    await sleep(130);
+    setDie(value, true);
+    await sleep(960);
+    await sleep(90);
 
     state.rolls += 1;
     var from = state.pos;
+    if (from > 0) markTrail(from);
     var target = Math.min(FINISH, from + value);
     var steps = target - from;
     addLog('🎲 Xúc xắc ra <b>' + value + '</b> · tiến ' + steps + ' ô');
@@ -445,6 +550,7 @@
     for (var i = from + 1; i <= target; i++) {
       state.pos = i;
       updateBoardState();
+      paintToken(i, true);
       if (i < target) sfx('step');
       await sleep(i === target ? 0 : 125);
     }
@@ -1066,6 +1172,86 @@
   }
 
   /* ------------------------------------------------------------------
+     Chọn appearance
+     ------------------------------------------------------------------ */
+  function selectAvatar(id) {
+    var found = null;
+    for (var i = 0; i < AVATARS.length; i++) {
+      if (AVATARS[i].id === id) found = AVATARS[i];
+    }
+    if (!found) return;
+    avatar = found;
+    $$('.ls-ap-option').forEach(function (btn) {
+      var on = btn.getAttribute('data-id') === id;
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+    setText('#ls-ap-name', found.name);
+    var confirm = $('#ls-ap-confirm');
+    if (confirm) confirm.disabled = false;
+  }
+
+  function initAppearance() {
+    var grid = $('#ls-ap-grid');
+    if (!grid) return;
+
+    grid.innerHTML = AVATARS.map(function (a) {
+      return '<button type="button" class="ls-ap-option" role="radio" aria-checked="false" tabindex="-1" data-id="' + a.id + '" style="--ap-color:' + a.color + '">' +
+        '<span class="ls-ap-emoji" aria-hidden="true">' + a.emoji + '</span>' +
+        '<span class="ls-ap-label">' + esc(a.name) + '</span>' +
+        '<span class="ls-ap-check" aria-hidden="true">✓</span>' +
+        '</button>';
+    }).join('');
+
+    grid.addEventListener('click', function (e) {
+      var btn = e.target.closest('.ls-ap-option');
+      if (!btn) return;
+      selectAvatar(btn.getAttribute('data-id'));
+    });
+
+    grid.addEventListener('keydown', function (e) {
+      var step = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1
+        : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      var opts = $$('.ls-ap-option', grid);
+      var idx = opts.indexOf(document.activeElement);
+      if (idx === -1) idx = 0;
+      var next = (idx + step + opts.length) % opts.length;
+      opts[next].focus();
+    });
+
+    var saved = loadAvatar();
+    if (saved) {
+      selectAvatar(saved.id);
+      applyAvatar();
+    }
+
+    var confirm = $('#ls-ap-confirm');
+    if (confirm) {
+      confirm.addEventListener('click', function () {
+        if (!avatar) return;
+        saveAvatar(avatar.id);
+        applyAvatar();
+        closeDialog(appearanceDialog);
+        live('Appearance ' + avatar.name + ' đã sẵn sàng. Tung xúc xắc để bắt đầu!');
+        var rollBtn = $('#ls-roll');
+        if (rollBtn) rollBtn.focus();
+      });
+    }
+
+    var opener = $('#ls-avatar-btn');
+    if (opener) {
+      opener.addEventListener('click', function () {
+        if (avatar) selectAvatar(avatar.id);
+        openDialog(appearanceDialog);
+        var current = $('.ls-ap-option[aria-checked="true"]');
+        if (current) current.focus();
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------
      Chơi lại
      ------------------------------------------------------------------ */
   function restartGame() {
@@ -1075,7 +1261,7 @@
     activeChallenge = null;
 
     state = newState();
-    setDie(0);
+    setDie(1);
     renderBoard();
     renderState();
     setText('#ls-live', 'Hành trình mới bắt đầu. Tung xúc xắc!');
@@ -1114,10 +1300,13 @@
     notebookDialog = $('#ls-notebook');
     helpDialog = $('#ls-help');
     confirmDialog = $('#ls-confirm');
+    appearanceDialog = $('#ls-appearance');
 
+    buildDie();
+    initAppearance();
     renderBoard();
     renderNotebook();
-    setDie(0);
+    setDie(1);
     renderState();
     renderSound();
 
@@ -1126,6 +1315,12 @@
     }
     if (resultDialog) {
       resultDialog.addEventListener('cancel', function (e) { e.preventDefault(); });
+    }
+    if (appearanceDialog) {
+      appearanceDialog.addEventListener('cancel', function (e) { e.preventDefault(); });
+      openDialog(appearanceDialog);
+      var picked = $('.ls-ap-option[aria-checked="true"]');
+      if (picked) picked.focus();
     }
 
     var rollBtn = $('#ls-roll');
