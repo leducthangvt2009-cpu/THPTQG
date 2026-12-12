@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/style.css?v=20261209b">
   <link rel="stylesheet" href="css/background.css?v=20261102c">
   <link rel="stylesheet" href="css/subject-theme.css?v=20261212b">
-  <link rel="stylesheet" href="css/sinh-quiz.css?v=20261212a">
+  <link rel="stylesheet" href="css/sinh-quiz.css?v=20261212b">
   <script>
     (function () {
       try {
@@ -54,7 +54,7 @@
       <div class="page-head-in">
         <a class="crumb" href="sinh.html">← Quay lại Sinh học 12</a>
         <h1>Luyện tập &amp; thi thử Sinh học 12</h1>
-        <p>35 câu trắc nghiệm ABCD lấy từ phần I của đề minh họa HKI và đề kiểm tra cuối HKI. Luyện tập xem lời giải ngay, thi thử có bấm giờ và chấm điểm theo thang 10.</p>
+        <p>35 câu trắc nghiệm ABCD lấy từ phần I của đề minh họa HKI và đề kiểm tra cuối HKI. Luyện tập xem lời giải ngay, thi thử có bấm giờ và chấm điểm theo thang 10. Tiến trình được lưu tự động và có bảng xếp hạng riêng từng đề, từng chế độ.</p>
       </div>
     </section>
 
@@ -65,7 +65,7 @@
         <section class="sq-intro" id="sq-intro">
           <span class="sq-kicker">TRẮC NGHIỆM ABCD · HKI 2026–2027</span>
           <h2>Chọn đề để bắt đầu</h2>
-          <p>Mỗi đề gồm các câu hỏi nhiều lựa chọn A, B, C, D với một đáp án đúng. Chế độ <b>Luyện tập</b> hiện đáp án và lời giải sau mỗi lần chọn; chế độ <b>Thi thử</b> giữ kín đáp án đến khi nộp bài và có đồng hồ đếm ngược.</p>
+          <p>Mỗi đề gồm các câu hỏi nhiều lựa chọn A, B, C, D với một đáp án đúng. Chế độ <b>Luyện tập</b> hiện đáp án và lời giải sau mỗi lần chọn; chế độ <b>Thi thử</b> giữ kín đáp án đến khi nộp bài và có đồng hồ đếm ngược. Bài đang làm được lưu tự động; đăng nhập để đồng bộ tiến trình và thi đấu trên bảng xếp hạng.</p>
           <ul class="sq-facts">
             <li><b>2</b><span>đề kiểm tra</span></li>
             <li><b>35</b><span>câu ABCD</span></li>
@@ -81,6 +81,13 @@
             <a href="bai-tap/sinh/sinh-12-cuoi-hki-de-2-2026-2027.docx" target="_blank" rel="noopener">đề cuối HKI DOCX</a>.
             Bản PDF xem tại <a href="sinh-pdf.html">kho PDF Sinh học</a>.
           </div>
+
+          <section class="exam-lb-section sq-lb-section">
+            <h2 class="h2-rule">Bảng xếp hạng theo đề</h2>
+            <p class="exam-lb-lead">Mỗi đề và mỗi chế độ có bảng riêng. Điểm cao nhất của mỗi tài khoản được giữ lại; đăng nhập Firebase để thi đấu trên mọi thiết bị.</p>
+            <div class="lb-picker" id="sq-lb-picker"></div>
+            <div id="sq-lb"></div>
+          </section>
         </section>
 
         <!-- ================= LÀM BÀI ================= -->
@@ -123,7 +130,7 @@
                 <div class="sq-palette" id="sq-palette"></div>
               </section>
               <button type="button" class="btn sq-submit" id="sq-submit">Xem kết quả</button>
-              <p class="sq-hint">⌨️ Chọn nhanh bằng phím <b>A, B, C, D</b> hoặc <b>1–4</b>; chuyển câu bằng phím mũi tên. Kết quả tốt nhất được lưu trên thiết bị này.</p>
+              <p class="sq-hint">⌨️ Chọn nhanh bằng phím <b>A, B, C, D</b> hoặc <b>1–4</b>; chuyển câu bằng phím mũi tên. Bài làm và kết quả tốt nhất được lưu tự động; đăng nhập để đồng bộ tiến trình.</p>
             </aside>
           </div>
         </section>
@@ -142,6 +149,8 @@
               <button type="button" class="btn ghost" id="sq-other">Chọn đề khác</button>
             </div>
           </div>
+
+          <div id="sq-result-lb" class="result-lb-wrap"></div>
 
           <section class="sq-review">
             <div class="sq-review-head">
@@ -163,7 +172,7 @@
   <script src="js/cloud.js?v=20261104c"></script>
   <script src="js/app.js?v=20261106b"></script>
   <script src="js/sinh-quiz-data.js?v=20261212a"></script>
-  <script src="js/sinh-quiz.js?v=20261212b"></script>
+  <script src="js/sinh-quiz.js?v=20261212c"></script>
   <script src="js/background.js?v=20261102c"></script>
 </body>
 </html>

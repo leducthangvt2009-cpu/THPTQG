@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20261209b">
   <link rel="stylesheet" href="css/lich-su.css?v=20261212c">
-  <link rel="stylesheet" href="css/lich-su-quiz.css?v=20261210a">
+  <link rel="stylesheet" href="css/lich-su-quiz.css?v=20261212a">
   <link rel="stylesheet" href="css/background.css?v=20261102c">
   <link rel="stylesheet" href="css/subject-theme.css?v=20261210a">
   <script>
@@ -67,9 +67,9 @@
       <p>40 câu hỏi ABCD bám đề cương HK1, làm trong 45 phút. Chọn đáp án cho từng câu, nộp bài để chấm điểm ngay và xem lời giải chi tiết những câu sai.</p>
       <div class="ls-head-chips" aria-label="Thông tin bài trắc nghiệm">
         <span>📝 40 câu ABCD</span>
-        <span>⏱️ 45 phút</span>
-        <span>🎯 Thang điểm 10</span>
-        <span>📖 Lời giải chi tiết</span>
+        <span>⏱️ Thi thử 45 phút</span>
+        <span>🎯 Luyện tập chấm ngay</span>
+        <span>🏆 Bảng xếp hạng</span>
       </div>
       <a class="ls-head-link" href="lich-su-game.html">🎲 Chuyển sang game bàn cờ →</a>
     </div>
@@ -84,14 +84,18 @@
           <div class="lsq-intro-main">
             <span class="lsq-kicker">ĐỀ TRẮC NGHIỆM · HK1 2026–2027</span>
             <h2>Bài kiểm tra tổng hợp<br>Lịch sử 12</h2>
-            <p>Bài làm gồm 40 câu trắc nghiệm khách quan, mỗi câu có 4 lựa chọn A, B, C, D và chỉ một đáp án đúng. Nội dung trải từ trật tự thế giới sau 1945, Liên hợp quốc, ASEAN đến Việt Nam qua các giai đoạn 1945–1954, 1954–1975 và 1975 đến nay.</p>
+            <p>Bài làm gồm 40 câu trắc nghiệm khách quan, mỗi câu có 4 lựa chọn A, B, C, D và chỉ một đáp án đúng. Nội dung trải từ trật tự thế giới sau 1945, Liên hợp quốc, ASEAN đến Việt Nam qua các giai đoạn 1945–1954, 1954–1975 và 1975 đến nay. Chọn <b>Thi thử</b> để làm bài trong 45 phút hoặc <b>Luyện tập</b> để xem đáp án và lời giải ngay sau mỗi câu.</p>
             <ul class="lsq-facts">
               <li><b>40</b><span>câu hỏi</span></li>
-              <li><b>45</b><span>phút</span></li>
+              <li><b>45</b><span>phút thi thử</span></li>
               <li><b>10</b><span>điểm tối đa</span></li>
             </ul>
-            <button type="button" class="btn lsq-start" id="lsq-start">Bắt đầu làm bài →</button>
+            <div class="lsq-mode-picker">
+              <button type="button" class="btn lsq-start" id="lsq-start">⏱️ Thi thử 45 phút →</button>
+              <button type="button" class="btn ghost lsq-start" id="lsq-practice">🎯 Luyện tập ngay</button>
+            </div>
             <p class="lsq-best" id="lsq-best">Chưa có kết quả trên thiết bị này.</p>
+            <div class="lsq-saved" id="lsq-saved" hidden></div>
           </div>
           <aside class="lsq-intro-side">
             <h3>Cấu trúc đề</h3>
@@ -99,6 +103,7 @@
             <div class="lsq-rules">
               <h3>Cách tính điểm</h3>
               <p>Mỗi câu đúng được 0,25 điểm. Điểm tổng quy về thang 10. Câu bỏ trống tính là sai nhưng vẫn được thống kê riêng.</p>
+              <p class="lsq-rules-note">⏱️ <b>Thi thử</b> có đồng hồ 45 phút và chỉ lộ đáp án sau khi nộp. 🎯 <b>Luyện tập</b> chấm ngay sau mỗi câu và không giới hạn thời gian.</p>
               <p class="lsq-rules-note">⌨️ Có thể chọn nhanh bằng phím <b>A, B, C, D</b> hoặc <b>1–4</b>; chuyển câu bằng phím mũi tên.</p>
             </div>
           </aside>
@@ -115,6 +120,7 @@
             </header>
             <h2 class="lsq-q-text" id="lsq-q-text" tabindex="-1"></h2>
             <div class="lsq-options" id="lsq-options" role="group" aria-labelledby="lsq-q-text"></div>
+            <div class="lsq-explain" id="lsq-explain" hidden></div>
             <footer class="lsq-q-foot">
               <button type="button" class="lsq-nav-btn" id="lsq-prev">← Câu trước</button>
               <button type="button" class="lsq-text-btn" id="lsq-clear">Xóa lựa chọn</button>
@@ -130,8 +136,9 @@
 
         <aside class="lsq-side" aria-label="Thời gian và danh sách câu">
           <section class="lsq-panel lsq-timer-panel">
-            <span class="lsq-panel-kicker">Thời gian còn lại</span>
+            <span class="lsq-panel-kicker" id="lsq-timer-kicker">Thời gian còn lại</span>
             <div class="lsq-timer" id="lsq-timer">45:00</div>
+            <span class="lsq-mode-badge" id="lsq-mode-badge">Thi thử</span>
             <div class="lsq-progress-track" aria-hidden="true"><i id="lsq-progress"></i></div>
             <span class="lsq-progress-label"><b id="lsq-progress-text">0/40</b> câu đã làm</span>
           </section>
@@ -148,6 +155,21 @@
 
       <!-- ================= KẾT QUẢ ================= -->
       <section class="lsq-result" id="lsq-result" hidden></section>
+
+      <!-- ================= BẢNG XẾP HẠNG ================= -->
+      <section class="exam-lb-section lsq-lb-section" id="lsq-lb-section">
+        <h2 class="h2-rule">Bảng xếp hạng Lịch sử</h2>
+        <p class="exam-lb-lead">Mỗi chế độ có bảng riêng; điểm cao nhất của mỗi tài khoản được giữ lại. Đăng nhập Firebase để thi đấu trên mọi thiết bị.</p>
+        <div class="lb-picker">
+          <label>Chế độ
+            <select id="lsq-lb-mode">
+              <option value="exam">Thi thử</option>
+              <option value="practice">Luyện tập</option>
+            </select>
+          </label>
+        </div>
+        <div id="lsq-lb"></div>
+      </section>
 
     </div>
   </div>
@@ -175,7 +197,7 @@
 <script src="js/cloud.js?v=20261104c"></script>
 <script src="js/app.js?v=20261106b"></script>
 <script src="js/lich-su-quiz-data.js?v=20261210a"></script>
-<script src="js/lich-su-quiz.js?v=20261210b"></script>
+<script src="js/lich-su-quiz.js?v=20261212a"></script>
 <script src="js/background.js?v=20261102c"></script>
 </body>
 </html>

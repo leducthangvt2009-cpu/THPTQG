@@ -1,6 +1,8 @@
 /* ==========================================================================
    TRẮC NGHIỆM SINH HỌC 12 — luyện tập & thi thử ABCD
-   Không phụ thuộc renderer Tiếng Anh/Hóa học. Kết quả lưu cục bộ trên máy.
+   Không phụ thuộc renderer Tiếng Anh/Hóa học.
+   - Tự động lưu bài đang làm theo từng đề + chế độ.
+   - Đồng bộ tiến trình và điểm xếp hạng lên Firebase khi đăng nhập.
    ========================================================================== */
 (function () {
   'use strict';
@@ -10,6 +12,9 @@
 
   var LETTERS = ['A', 'B', 'C', 'D'];
   var BEST_KEY = 'ontap:sinh-quiz-best';
+  var PROGRESS_PREFIX = 'ontap:sinh-quiz-progress:';
+  var MODES = ['exam', 'practice'];
+  var MODE = { exam: 'Thi thử', practice: 'Luyện tập' };
   var DESCS = {
     mh: 'Đề minh họa HKI, mã 101: DNA – gene – mã di truyền – đột biến – công nghệ gene – Mendel – tương tác gene.',
     de2: 'Đề cuối HKI, mã 111: di truyền phân tử, điều hòa operon Lac, đột biến, công nghệ gene và các quy luật di truyền.'
@@ -46,11 +51,49 @@
     return rounded.toFixed(2).replace('.', ',');
   }
 
+  function fmtDate(ts) {
+    if (!ts) return '—';
+    var d = new Date(ts);
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function findExam(id) {
+    for (var i = 0; i < DATA.exams.length; i++) if (DATA.exams[i].id === id) return DATA.exams[i];
+    return null;
+  }
+
+  function cloudApi() { return window.OntapCloud || null; }
+  function progressKey(id, mode) { return PROGRESS_PREFIX + id + ':' + mode; }
+  function scoreCategory(id, mode) { return 'sinh:' + id + ':' + mode; }
+
+  /* ---------- Kỷ lục theo đề + chế độ ---------- */
+  function normalizeBest(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).forEach(function (id) {
+      var b = raw[id];
+      if (!b || typeof b !== 'object') return;
+      var entry = {};
+      if (typeof b.score === 'number') {
+        entry.exam = { score: b.score, used: Number(b.used) || 0, at: Number(b.at) || 0 };
+      } else {
+        MODES.forEach(function (mode) {
+          var m = b[mode];
+          if (m && typeof m.score === 'number') {
+            entry[mode] = { score: m.score, used: Number(m.used) || 0, at: Number(m.at) || 0 };
+          }
+        });
+      }
+      if (Object.keys(entry).length) out[id] = entry;
+    });
+    return out;
+  }
+
   function readBest() {
     try {
       var raw = localStorage.getItem(BEST_KEY);
-      var obj = raw ? JSON.parse(raw) : null;
-      return obj && typeof obj === 'object' ? obj : {};
+      return normalizeBest(raw ? JSON.parse(raw) : null);
     } catch (e) { return {}; }
   }
 
@@ -58,9 +101,36 @@
     try { localStorage.setItem(BEST_KEY, JSON.stringify(obj)); } catch (e) { /* bo qua */ }
   }
 
-  function findExam(id) {
-    for (var i = 0; i < DATA.exams.length; i++) if (DATA.exams[i].id === id) return DATA.exams[i];
-    return null;
+  function saveBest(examId, mode, result) {
+    var best = readBest();
+    if (!best[examId]) best[examId] = {};
+    var prev = best[examId][mode];
+    if (!prev || result.score > prev.score ||
+      (result.score === prev.score && result.used < (prev.used || Infinity))) {
+      best[examId][mode] = { score: result.score, used: result.used, at: Date.now() };
+      writeBest(best);
+    }
+  }
+
+  /* ---------- Tiến trình đang làm ---------- */
+  function loadProgress(examId, mode) {
+    try {
+      var raw = localStorage.getItem(progressKey(examId, mode));
+      var p = raw ? JSON.parse(raw) : null;
+      if (!p || typeof p !== 'object' || p.id !== examId || p.mode !== mode) return null;
+      if (!Array.isArray(p.answers)) return null;
+      return p;
+    } catch (e) { return null; }
+  }
+
+  function writeLocalProgress(payload) {
+    try { localStorage.setItem(progressKey(payload.id, payload.mode), JSON.stringify(payload)); } catch (e) { /* bo qua */ }
+  }
+
+  function removeProgress(examId, mode) {
+    try { localStorage.removeItem(progressKey(examId, mode)); } catch (e) { /* bo qua */ }
+    var c = cloudApi();
+    if (c && typeof c.deleteProgress === 'function') c.deleteProgress(scoreCategory(examId, mode));
   }
 
   var state = {
@@ -69,21 +139,44 @@
     answers: [],
     current: 0,
     startedAt: 0,
-    remaining: 0,
+    deadline: 0,
+    elapsedBase: 0,
+    sessionStart: 0,
     elapsed: 0,
+    remaining: 0,
     timerId: null,
-    submitted: false,
+    tick: 0,
+    submitted: true,
     auto: false,
     filter: 'all',
-    result: null
+    result: null,
+    freshStart: false,
+    scoreKey: '',
+    cloudBaseAt: 0
   };
 
   var els = {};
+  var lbExam = DATA.exams[0].id;
+  var lbMode = 'exam';
 
   function total() { return state.exam ? state.exam.questions.length : 0; }
 
   function answeredCount() {
     return state.answers.reduce(function (n, a) { return n + (a == null ? 0 : 1); }, 0);
+  }
+
+  function currentElapsed() {
+    if (!state.exam) return 0;
+    if (state.mode === 'exam') {
+      var max = state.exam.minutes * 60;
+      var left = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+      return Math.max(0, Math.min(max, max - left));
+    }
+    return Math.max(0, state.elapsedBase + Math.floor((Date.now() - state.sessionStart) / 1000));
+  }
+
+  function remainingNow() {
+    return Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
   }
 
   function init() {
@@ -116,19 +209,28 @@
     els.stats = $('#sq-stats');
     els.topics = $('#sq-topics');
     els.reviewList = $('#sq-review-list');
+    els.lbPicker = $('#sq-lb-picker');
+    els.lbHost = $('#sq-lb');
 
     if (!els.app || !els.list) return;
 
+    renderLbPicker();
     renderExamList();
+    mountIntroLeaderboard();
     bind();
+    syncCloudProgress();
+    autoOpenFromUrl();
   }
 
   function renderExamList() {
     var best = readBest();
     els.list.innerHTML = DATA.exams.map(function (exam) {
       var n = exam.questions.length;
-      var b = best[exam.id];
-      var bestText = b ? ('Kỷ lục: ' + fmtScore(b.score) + '/10') : 'Chưa làm trên thiết bị này';
+      var b = best[exam.id] || {};
+      var bestBits = [];
+      if (b.exam) bestBits.push('Thi thử ' + fmtScore(b.exam.score));
+      if (b.practice) bestBits.push('Luyện tập ' + fmtScore(b.practice.score));
+      var bestText = bestBits.length ? ('Kỷ lục: ' + bestBits.join(' · ')) : 'Chưa làm trên thiết bị này';
       var color = exam.id === 'mh' ? '#0f766e' : '#0891b2';
       var desc = DESCS[exam.id] || 'Trắc nghiệm ABCD theo cấu trúc đề kiểm tra học kì I.';
       return ''
@@ -144,15 +246,51 @@
         + '<div class="btn-row">'
         + '<button type="button" class="btn small" data-start="' + esc(exam.id) + '" data-mode="exam">Thi thử →</button>'
         + '<button type="button" class="btn small ghost" data-start="' + esc(exam.id) + '" data-mode="practice">Luyện tập</button>'
-        + '</div></div></article>';
+        + '</div>'
+        + savedHTML(exam.id)
+        + '</div></article>';
     }).join('');
+  }
+
+  function savedHTML(examId) {
+    var rows = MODES.map(function (mode) {
+      var p = loadProgress(examId, mode);
+      if (!p) return '';
+      var done = p.answers.reduce(function (n, a) { return n + (a == null ? 0 : 1); }, 0);
+      return '<div class="sq-saved-row">'
+        + '<span><b>' + MODE[mode] + '</b> · ' + done + '/' + findExam(examId).questions.length
+        + ' câu · lưu ' + esc(fmtDate(p.updatedAt)) + '</span>'
+        + '<span class="sq-saved-actions">'
+        + '<button type="button" class="sq-mini" data-resume="' + esc(examId) + '" data-mode="' + mode + '">Tiếp tục</button>'
+        + '<button type="button" class="sq-mini is-ghost" data-discard="' + esc(examId) + '" data-mode="' + mode + '">Hủy</button>'
+        + '</span></div>';
+    }).filter(Boolean);
+    if (!rows.length) return '';
+    return '<div class="sq-saved"><span class="sq-saved-title">Bài đang làm dở</span>' + rows.join('') + '</div>';
   }
 
   function bind() {
     document.addEventListener('click', function (e) {
       var startBtn = e.target.closest('[data-start]');
       if (startBtn) {
-        start(startBtn.getAttribute('data-start'), startBtn.getAttribute('data-mode'));
+        beginNew(startBtn.getAttribute('data-start'), startBtn.getAttribute('data-mode'));
+        return;
+      }
+      var resumeBtn = e.target.closest('[data-resume]');
+      if (resumeBtn) {
+        var rid = resumeBtn.getAttribute('data-resume');
+        var rmode = resumeBtn.getAttribute('data-mode');
+        var saved = loadProgress(rid, rmode);
+        if (saved) start(rid, rmode, { saved: saved });
+        return;
+      }
+      var discardBtn = e.target.closest('[data-discard]');
+      if (discardBtn) {
+        var did = discardBtn.getAttribute('data-discard');
+        var dmode = discardBtn.getAttribute('data-mode');
+        if (!window.confirm('Xóa bài ' + MODE[dmode] + ' đang làm dở của đề này trên thiết bị?')) return;
+        removeProgress(did, dmode);
+        renderExamList();
         return;
       }
       var opt = e.target.closest('.sq-option');
@@ -178,8 +316,18 @@
       if (e.target.closest('#sq-next')) { go(state.current + 1); return; }
       if (e.target.closest('#sq-submit')) { confirmSubmit(); return; }
       if (e.target.closest('#sq-back')) { exitQuiz(); return; }
-      if (e.target.closest('#sq-retry')) { start(state.exam.id, state.mode); return; }
+      if (e.target.closest('#sq-retry')) { start(state.exam.id, state.mode, { fresh: true }); return; }
       if (e.target.closest('#sq-other')) { showIntro(); return; }
+    });
+
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'sq-lb-exam') {
+        lbExam = e.target.value;
+        mountIntroLeaderboard();
+      } else if (e.target && e.target.id === 'sq-lb-mode') {
+        lbMode = e.target.value === 'practice' ? 'practice' : 'exam';
+        mountIntroLeaderboard();
+      }
     });
 
     document.addEventListener('keydown', function (e) {
@@ -200,29 +348,64 @@
         e.preventDefault();
       }
     });
+
+    window.addEventListener('pagehide', function () {
+      if (state.exam && !state.submitted) {
+        saveProgress();
+        flushCloudProgress();
+      }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden' && state.exam && !state.submitted) flushCloudProgress();
+    });
   }
 
-  function start(examId, mode) {
+  function beginNew(examId, mode) {
+    var saved = loadProgress(examId, mode);
+    if (saved && !window.confirm('Bạn có bài ' + MODE[mode] + ' đang làm dở cho đề này. Bắt đầu bài mới? ' +
+      'Bài cũ sẽ bị xóa; chọn Hủy rồi bấm Tiếp tục nếu muốn làm tiếp.')) return;
+    start(examId, mode, { fresh: true });
+  }
+
+  function start(examId, mode, opts) {
     var exam = findExam(examId);
     if (!exam) return;
+    opts = opts || {};
+    mode = mode === 'exam' ? 'exam' : 'practice';
+    var saved = opts.saved || (opts.fresh ? null : loadProgress(examId, mode));
+    if (saved && (saved.id !== examId || saved.mode !== mode)) saved = null;
+
     stopTimer();
     state.exam = exam;
-    state.mode = mode === 'exam' ? 'exam' : 'practice';
-    state.answers = exam.questions.map(function () { return null; });
-    state.current = 0;
-    state.startedAt = Date.now();
-    state.remaining = state.mode === 'exam' ? exam.minutes * 60 : 0;
-    state.elapsed = 0;
+    state.mode = mode;
+    state.answers = exam.questions.map(function (q, i) {
+      var v = saved && saved.answers ? saved.answers[i] : null;
+      return (typeof v === 'number' && v >= 0 && v < q.options.length) ? v : null;
+    });
+    state.current = Math.max(0, Math.min(exam.questions.length - 1,
+      saved && typeof saved.current === 'number' ? saved.current : 0));
+    state.startedAt = saved && typeof saved.startedAt === 'number' ? saved.startedAt : Date.now();
+    state.deadline = mode === 'exam'
+      ? (saved && typeof saved.deadline === 'number' ? saved.deadline : Date.now() + exam.minutes * 60 * 1000)
+      : 0;
+    state.elapsedBase = mode === 'practice' ? Math.max(0, Number(saved && saved.elapsed) || 0) : 0;
+    state.sessionStart = Date.now();
+    state.elapsed = state.elapsedBase;
+    state.remaining = mode === 'exam' ? remainingNow() : 0;
     state.submitted = false;
     state.auto = false;
     state.filter = 'all';
     state.result = null;
+    state.tick = 0;
+    state.freshStart = !saved;
+    state.scoreKey = '';
+    state.cloudBaseAt = saved ? Number(saved.updatedAt) || 0 : 0;
 
     els.intro.hidden = true;
     els.result.hidden = true;
     els.quiz.hidden = false;
     els.examName.textContent = exam.name + ' · ' + exam.code;
-    els.modeBadge.textContent = state.mode === 'exam' ? 'Thi thử' : 'Luyện tập';
+    els.modeBadge.textContent = MODE[state.mode];
     els.modeBadge.classList.toggle('is-practice', state.mode === 'practice');
     els.submit.textContent = state.mode === 'exam' ? 'Nộp bài & xem điểm' : 'Xem kết quả';
     els.clock.classList.remove('is-low');
@@ -230,26 +413,45 @@
     renderQuestion();
     renderPalette();
     updateProgress();
+    saveProgress();
+    try {
+      history.replaceState({ de: examId, mode: mode }, '',
+        location.pathname + '?de=' + encodeURIComponent(examId) + '&mode=' + mode);
+    } catch (e) { /* bo qua */ }
     startTimer();
-    scrollToEl(els.quiz);
+    if (!state.submitted) scrollToEl(els.quiz);
+  }
+
+  function autoOpenFromUrl() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    var de = params.get('de');
+    var mode = params.get('mode') === 'practice' ? 'practice' : 'exam';
+    if (!de || !findExam(de)) return;
+    var saved = loadProgress(de, mode);
+    start(de, mode, saved ? { saved: saved } : { fresh: true });
   }
 
   function startTimer() {
     stopTimer();
     updateClock();
+    if (state.mode === 'exam' && state.remaining <= 0) {
+      submit(true);
+      return;
+    }
     state.timerId = setInterval(function () {
+      if (state.submitted) return;
+      state.tick += 1;
       if (state.mode === 'exam') {
-        state.remaining -= 1;
+        state.remaining = remainingNow();
         if (state.remaining <= 0) {
-          state.remaining = 0;
           updateClock();
           submit(true);
           return;
         }
-      } else {
-        state.elapsed += 1;
       }
       updateClock();
+      if (state.tick % 5 === 0) saveProgress();
     }, 1000);
   }
 
@@ -263,10 +465,12 @@
   function updateClock() {
     if (!els.clock) return;
     if (state.mode === 'exam') {
+      state.remaining = remainingNow();
       els.clock.textContent = fmtClock(state.remaining);
       els.clock.classList.toggle('is-low', state.remaining <= 300);
       els.clock.title = 'Thời gian còn lại';
     } else {
+      state.elapsed = currentElapsed();
       els.clock.textContent = fmtClock(state.elapsed);
       els.clock.classList.remove('is-low');
       els.clock.title = 'Thời gian đã làm';
@@ -332,6 +536,7 @@
     renderQuestion();
     renderPalette();
     updateProgress();
+    saveProgress();
   }
 
   function go(index) {
@@ -341,6 +546,7 @@
     renderQuestion();
     renderPalette();
     updateProgress();
+    saveProgress();
     var top = els.quiz.getBoundingClientRect().top + (window.pageYOffset || 0) - 76;
     if ((window.pageYOffset || 0) > top + 8) window.scrollTo({ top: top, behavior: 'smooth' });
   }
@@ -365,6 +571,71 @@
     els.progressText.textContent = done + '/' + total() + ' câu đã chọn (' + pct + '%)';
   }
 
+  function saveProgress() {
+    if (!state.exam || state.submitted) return;
+    var payload = {
+      v: 1,
+      id: state.exam.id,
+      mode: state.mode,
+      answers: state.answers,
+      current: state.current,
+      startedAt: state.startedAt,
+      deadline: state.mode === 'exam' ? state.deadline : 0,
+      elapsed: state.mode === 'practice' ? currentElapsed() : 0,
+      updatedAt: Date.now()
+    };
+    writeLocalProgress(payload);
+    var c = cloudApi();
+    if (c && typeof c.saveProgress === 'function') c.saveProgress(scoreCategory(state.exam.id, state.mode), payload);
+  }
+
+  function flushCloudProgress() {
+    var c = cloudApi();
+    if (!state.exam || state.submitted || !c || typeof c.flushProgress !== 'function') return;
+    Promise.resolve(c.flushProgress(scoreCategory(state.exam.id, state.mode))).catch(function () { /* bo qua */ });
+  }
+
+  function syncCloudProgress() {
+    var c = cloudApi();
+    if (!c || typeof c.pullAllProgress !== 'function') return;
+    var busy = !state.submitted || (els.result && !els.result.hidden);
+    Promise.resolve(c.pullAllProgress()).then(function (map) {
+      if (!map) return;
+      var changed = false;
+      DATA.exams.forEach(function (exam) {
+        MODES.forEach(function (mode) {
+          var cat = scoreCategory(exam.id, mode);
+          var rec = map[cat];
+          var local = loadProgress(exam.id, mode);
+          var remoteAt = rec ? Number(rec.updatedAt || (rec.payload && rec.payload.updatedAt) || 0) : 0;
+          var localAt = local ? Number(local.updatedAt || 0) : 0;
+          if (rec && rec.payload && Array.isArray(rec.payload.answers) && remoteAt > localAt) {
+            if (busy) return;
+            writeLocalProgress(rec.payload);
+            changed = true;
+          } else if (local && localAt > remoteAt && typeof c.saveProgress === 'function') {
+            c.saveProgress(cat, local);
+          }
+        });
+      });
+      if (changed && els.intro && !els.intro.hidden) renderExamList();
+    }).catch(function () { /* bo qua loi dong bo */ });
+  }
+
+  function restoreCloudProgress() {
+    var c = cloudApi();
+    if (!c || typeof c.pullProgress !== 'function' || !state.exam || state.submitted || state.freshStart) return;
+    if (answeredCount() > 0 || els.quiz.hidden) return;
+    var id = state.exam.id, mode = state.mode;
+    Promise.resolve(c.pullProgress(scoreCategory(id, mode))).then(function (rec) {
+      if (!rec || !rec.payload || !state.exam || state.submitted || state.freshStart) return;
+      if (state.exam.id !== id || state.mode !== mode || answeredCount() > 0) return;
+      if (rec.payload.id !== id || rec.payload.mode !== mode) return;
+      if (Number(rec.updatedAt || 0) <= state.cloudBaseAt) return;
+      start(id, mode, { saved: rec.payload });
+    }).catch(function () { /* bo qua */ });
+  }
+
   function confirmSubmit() {
     if (state.submitted) return;
     var blank = total() - answeredCount();
@@ -377,6 +648,9 @@
 
   function submit(auto) {
     if (state.submitted || !state.exam) return;
+    var used = currentElapsed();
+    var examId = state.exam.id;
+    var mode = state.mode;
     state.submitted = true;
     state.auto = !!auto;
     stopTimer();
@@ -388,29 +662,53 @@
       else wrong++;
     });
     var score = total() ? Math.round(correct * 1000 / total()) / 100 : 0;
-    var used = state.mode === 'exam' ? state.exam.minutes * 60 - state.remaining : state.elapsed;
 
     state.result = { correct: correct, wrong: wrong, blank: blank, score: score, used: used };
-    saveBest(state.exam.id, score);
+    removeProgress(examId, mode);
+    saveBest(examId, mode, state.result);
     renderResult();
     els.quiz.hidden = true;
     els.result.hidden = false;
+    clearUrl();
     scrollToEl(els.result);
+    submitCloudScore();
   }
 
-  function saveBest(examId, score) {
-    var best = readBest();
-    if (!best[examId] || score > best[examId].score) {
-      best[examId] = { score: score, at: Date.now() };
-      writeBest(best);
+  function submitCloudScore() {
+    var c = cloudApi();
+    if (!state.exam || !state.result || !c || typeof c.submitScore !== 'function') return;
+    var identityKey;
+    if (c.status && c.status().mode === 'firebase') {
+      var u = c.currentUser && c.currentUser();
+      identityKey = u ? u.uid : 'signed-out';
+    } else {
+      var localId = c.localIdentity && c.localIdentity();
+      identityKey = localId ? localId.uid : 'local';
     }
+    if (state.scoreKey === identityKey) return;
+    state.scoreKey = identityKey;
+
+    var r = state.result;
+    var n = total();
+    Promise.resolve(c.submitScore(scoreCategory(state.exam.id, state.mode), {
+      score: r.score,
+      max: 10,
+      percent: n ? Math.round(r.correct * 10000 / n) / 100 : 0,
+      correct: r.correct,
+      total: n,
+      timeSec: r.used,
+      mode: state.mode,
+      modeLabel: MODE[state.mode],
+      examId: state.exam.id,
+      title: state.exam.code + ' · ' + state.exam.name
+    })).catch(function () { /* khong chan ket qua */ });
   }
 
   function renderResult() {
     var r = state.result;
     var n = total();
     var title = r.score >= 9 ? 'Xuất sắc!' : r.score >= 8 ? 'Rất tốt!' : r.score >= 6.5 ? 'Khá tốt!' : r.score >= 5 ? 'Đạt yêu cầu' : 'Cần ôn thêm';
-    els.resultTitle.textContent = title + ' · ' + state.exam.short;
+    els.resultTitle.textContent = title + ' · ' + state.exam.short + ' · ' + MODE[state.mode];
     els.score.textContent = fmtScore(r.score);
     els.resultNote.textContent = state.auto
       ? 'Hết giờ — bài đã được nộp tự động. Xem lại các câu sai và lời giải bên dưới.'
@@ -440,6 +738,18 @@
     });
     state.filter = 'all';
     renderReview();
+    mountResultLeaderboard();
+  }
+
+  function mountResultLeaderboard() {
+    var host = $('#sq-result-lb');
+    var c = cloudApi();
+    if (!host || !state.exam || !c || typeof c.mountLeaderboard !== 'function') return;
+    c.mountLeaderboard(host, scoreCategory(state.exam.id, state.mode), {
+      title: 'Bảng xếp hạng · ' + state.exam.code + ' · ' + state.exam.name,
+      subtitle: MODE[state.mode] + ' · ' + fmtScore(state.result.score) + '/10 điểm',
+      limit: 10
+    });
   }
 
   function renderReview() {
@@ -469,20 +779,78 @@
     els.reviewList.innerHTML = html || '<p class="sq-note">Không có câu sai hoặc bỏ trống. Tuyệt vời!</p>';
   }
 
+  function renderLbPicker() {
+    if (!els.lbPicker) return;
+    var examOptions = DATA.exams.map(function (exam) {
+      return '<option value="' + esc(exam.id) + '"' + (exam.id === lbExam ? ' selected' : '') + '>'
+        + esc(exam.code + ' · ' + exam.name) + '</option>';
+    }).join('');
+    els.lbPicker.innerHTML = '<label>Chọn đề<select id="sq-lb-exam">' + examOptions + '</select></label>'
+      + '<label>Chế độ<select id="sq-lb-mode">'
+      + '<option value="exam"' + (lbMode === 'exam' ? ' selected' : '') + '>Thi thử</option>'
+      + '<option value="practice"' + (lbMode === 'practice' ? ' selected' : '') + '>Luyện tập</option>'
+      + '</select></label>';
+  }
+
+  function mountIntroLeaderboard() {
+    if (!els.lbHost) return;
+    var c = cloudApi();
+    var exam = findExam(lbExam);
+    if (!c || typeof c.mountLeaderboard !== 'function' || !exam) return;
+    c.mountLeaderboard(els.lbHost, scoreCategory(exam.id, lbMode), {
+      title: 'Bảng xếp hạng · ' + exam.code + ' · ' + exam.name,
+      subtitle: MODE[lbMode] + ' · điểm cao nhất của mỗi tài khoản',
+      limit: 10
+    });
+  }
+
+  function clearUrl() {
+    try { history.replaceState({}, '', location.pathname); } catch (e) { /* bo qua */ }
+  }
+
   function exitQuiz() {
-    if (!state.submitted && answeredCount() > 0 && !window.confirm('Thoát bài làm hiện tại và quay lại chọn đề?')) return;
-    stopTimer();
+    if (!state.exam || state.submitted) { showIntro(); return; }
+    var done = answeredCount();
+    if (done > 0) {
+      saveProgress();
+      if (!window.confirm('Thoát bài làm hiện tại và quay lại chọn đề? Bài đã được lưu tự động, bạn có thể bấm Tiếp tục để làm tiếp.')) return;
+    } else {
+      removeProgress(state.exam.id, state.mode);
+    }
     showIntro();
   }
 
   function showIntro() {
     stopTimer();
     state.submitted = true;
+    state.result = null;
+    state.exam = null;
     els.quiz.hidden = true;
     els.result.hidden = true;
     els.intro.hidden = false;
+    clearUrl();
     renderExamList();
+    renderLbPicker();
+    mountIntroLeaderboard();
     scrollToEl(els.intro);
+  }
+
+  function onAuthChange() {
+    if (state.result && state.submitted) submitCloudScore();
+    syncCloudProgress();
+    if (!state.submitted && !state.freshStart) restoreCloudProgress();
+  }
+
+  var c = cloudApi();
+  if (c) {
+    if (typeof c.onAuthChange === 'function') c.onAuthChange(onAuthChange);
+    window.addEventListener('ontap:authchange', onAuthChange);
+    if (c.ready && typeof c.ready.then === 'function') {
+      c.ready.then(function () {
+        syncCloudProgress();
+        if (!state.submitted && !state.freshStart) restoreCloudProgress();
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

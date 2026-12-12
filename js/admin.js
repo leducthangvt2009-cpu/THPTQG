@@ -1069,7 +1069,11 @@
   function entryMeta(entry) {
     var category = text(entry && entry.category);
     var parts = category.split(':');
-    var subject = parts[0] === 'anh' ? 'Tiếng Anh' : parts[0] === 'hoa' ? 'Hóa học' : '';
+    var subject = parts[0] === 'anh' ? 'Tiếng Anh'
+      : parts[0] === 'hoa' ? 'Hóa học'
+      : parts[0] === 'ls' ? 'Lịch sử'
+      : parts[0] === 'sinh' ? 'Sinh học'
+      : '';
     var mode = text(entry && entry.modeLabel);
     if (!mode) {
       var rawMode = parts[2] || text(entry && entry.mode);
@@ -1190,6 +1194,15 @@
       add('hoa:' + id + ':thi');
       add('hoa:' + id + ':luyen');
     }
+    function addHistory() {
+      add('ls:hk1:exam');
+      add('ls:hk1:practice');
+    }
+    function addSinh(id) {
+      if (!id) return;
+      add('sinh:' + id + ':exam');
+      add('sinh:' + id + ':practice');
+    }
 
     arr(g.TESTS).forEach(function (test) { addEnglish(test && test.id); });
     var hoaStatic = g.HoaExams && g.HoaExams.meta;
@@ -1198,6 +1211,8 @@
     arr(state.content.hoa && state.content.hoa.exams).forEach(function (exam) {
       addHoa(exam && exam.meta && exam.meta.id);
     });
+    addHistory();
+    ['mh', 'de2'].forEach(addSinh);
     return list;
   }
 
