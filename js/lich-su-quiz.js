@@ -1,8 +1,8 @@
 /* ==========================================================================
-   TRẮC NGHIỆM LỊCH SỬ 12 — thi thử & luyện tập ABCD
-   Không phụ thuộc renderer Tiếng Anh/Hóa học.
+   TRẮC NGHIỆM LỊCH SỬ 12 — thi thử & luyện tập 48 ABCD + 8 đúng/sai
+   Không phụ thuộc renderer Tiếng Anh/Hóa học/Sinh học.
    - Thi thử: đếm ngược 45 phút, nộp bài mới lộ đáp án.
-   - Luyện tập: chấm và giải thích ngay sau mỗi câu, không giới hạn thời gian.
+   - Luyện tập: chấm và giải thích ngay sau mỗi câu/ý, không giới hạn thời gian.
    - Tự động lưu bài đang làm và đồng bộ tiến trình/điểm lên Firebase.
    ========================================================================== */
 (function () {
@@ -11,14 +11,111 @@
   var DATA = window.LS_QUIZ;
   if (!DATA || !DATA.questions || !DATA.questions.length) return;
 
-  var TOTAL = DATA.questions.length;
-  var DURATION = DATA.meta && DATA.meta.duration ? DATA.meta.duration : 45 * 60;
   var BEST_KEY = 'ontap:ls-quiz-best';
   var PROGRESS_PREFIX = 'ontap:ls-quiz-progress:';
   var EXAM_ID = 'hk1';
   var MODES = ['exam', 'practice'];
   var MODE = { exam: 'Thi thử', practice: 'Luyện tập' };
   var LETTERS = ['A', 'B', 'C', 'D'];
+  var TF_LABELS = ['a', 'b', 'c', 'd'];
+
+  /* ---------- Danh sách câu hỏi: 48 ABCD rồi 8 đúng/sai ---------- */
+  var RAW_ITEMS = [];
+  (DATA.questions || []).forEach(function (q) {
+    RAW_ITEMS.push({ type: 'mcq', part: 1, data: q });
+  });
+  (DATA.trueFalse || []).forEach(function (q) {
+    RAW_ITEMS.push({ type: 'tf', part: 2, data: q });
+  });
+
+  var TOTAL = RAW_ITEMS.length;
+  var DURATION = DATA.meta && DATA.meta.duration ? DATA.meta.duration : 45 * 60;
+
+  function emptyTfAnswer(item) {
+    var n = item && item.data && item.data.statements ? item.data.statements.length : 4;
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(null);
+    return out;
+  }
+
+  function tfComplete(ans, n) {
+    if (!Array.isArray(ans) || ans.length !== n) return false;
+    for (var i = 0; i < n; i++) {
+      if (ans[i] !== true && ans[i] !== false) return false;
+    }
+    return true;
+  }
+
+  function tfTouched(ans) {
+    if (!Array.isArray(ans)) return false;
+    for (var i = 0; i < ans.length; i++) {
+      if (ans[i] === true || ans[i] === false) return true;
+    }
+    return false;
+  }
+
+  function itemUnitMax(item) {
+    if (item.type === 'tf') {
+      return item.data.statements ? item.data.statements.length : 4;
+    }
+    return 1;
+  }
+
+  function itemQuestion(item) {
+    return item && item.type === 'mcq' ? item : (item && item.data);
+  }
+
+  var TOTAL_UNITS = RAW_ITEMS.reduce(function (sum, item) {
+    return sum + itemUnitMax(item);
+  }, 0);
+  var UNIT_POINT = TOTAL_UNITS ? 10 / TOTAL_UNITS : 0;
+
+  function itemUnits(item, ans) {
+    if (item.type === 'mcq') return ans === item.answer ? 1 : 0;
+    var n = itemUnitMax(item);
+    var c = 0;
+    for (var i = 0; i < n; i++) {
+      if (Array.isArray(ans) && ans[i] === item.data.statements[i].answer) c++;
+    }
+    return c;
+  }
+
+  function pointsForUnits(units) { return units * UNIT_POINT; }
+
+  function normalizeAnswer(item, v) {
+    if (item.type === 'mcq') {
+      var src = item.options ? item : (item.data || item);
+      var count = src && Array.isArray(src.options) ? src.options.length : 0;
+      return (typeof v === 'number' && v >= 0 && v < count) ? v : null;
+    }
+    var out = emptyTfAnswer(item);
+    var n = out.length;
+    if (Array.isArray(v)) {
+      for (var i = 0; i < n; i++) {
+        out[i] = (v[i] === true || v[i] === false) ? v[i] : null;
+      }
+    }
+    return out;
+  }
+
+  function itemTouched(item, ans) {
+    if (item.type === 'mcq') return ans != null;
+    return tfTouched(ans);
+  }
+
+  function itemCompleted(item, ans) {
+    if (item.type === 'mcq') return ans != null;
+    return tfComplete(ans, itemUnitMax(item));
+  }
+
+  function itemState(item, ans) {
+    if (!itemTouched(item, ans)) return 'blank';
+    var u = itemUnits(item, ans);
+    var max = itemUnitMax(item);
+    if (u >= max) return 'correct';
+    if (u > 0) return 'partial';
+    return 'wrong';
+  }
 
   var QUESTIONS = [];
 
@@ -54,8 +151,13 @@
   }
 
   function formatScore(score) {
-    var rounded = Math.round(score * 100) / 100;
-    return rounded.toFixed(2).replace('.', ',').replace(/,?0+$/, '');
+    var rounded = Math.round(score * 1000) / 1000;
+    return String(rounded).replace('.', ',');
+  }
+
+  function formatPoint(value) {
+    var rounded = Math.round(value * 1000) / 1000;
+    return String(rounded).replace('.', ',');
   }
 
   function readJSON(key, fallback) {
@@ -78,7 +180,7 @@
   function progressKey(mode) { return PROGRESS_PREFIX + mode; }
   function scoreCategory(mode) { return 'ls:' + EXAM_ID + ':' + mode; }
 
-  /* ---------- Xáo thứ tự lựa chọn và dựng lại đề ---------- */
+  /* ---------- Xáo thứ tự lựa chọn ABCD (giữ nguyên thứ tự ý đúng/sai) ---------- */
   function shuffledOrder(n) {
     var order = [];
     for (var i = 0; i < n; i++) order.push(i);
@@ -103,16 +205,33 @@
   }
 
   function makeOrders() {
-    return DATA.questions.map(function (q) {
-      return shuffledOrder(q.options.length);
+    return RAW_ITEMS.map(function (item) {
+      return item.type === 'mcq' ? shuffledOrder(item.data.options.length) : null;
+    });
+  }
+
+  function normalizeOrders(rawOrders) {
+    var source = Array.isArray(rawOrders) ? rawOrders : [];
+    return RAW_ITEMS.map(function (item, i) {
+      if (item.type === 'mcq') {
+        var order = source[i];
+        return validOrder(order, item.data.options.length) ? order.slice() : shuffledOrder(item.data.options.length);
+      }
+      return null;
     });
   }
 
   function buildQuestions(orders) {
-    return DATA.questions.map(function (q, qi) {
+    return RAW_ITEMS.map(function (item, qi) {
+      if (item.type === 'tf') {
+        return { type: 'tf', part: 2, data: item.data };
+      }
+      var q = item.data;
       var order = orders && orders[qi];
       if (!validOrder(order, q.options.length)) order = shuffledOrder(q.options.length);
       return {
+        type: 'mcq',
+        part: 1,
         id: q.id,
         topic: q.topic,
         question: q.question,
@@ -129,12 +248,12 @@
     var raw = readJSON(BEST_KEY, null);
     var out = {};
     if (!raw || typeof raw !== 'object') return out;
-    if (typeof raw.correct === 'number') {
-      out.exam = raw;
-      return out;
-    }
     MODES.forEach(function (mode) {
-      if (raw[mode] && typeof raw[mode].correct === 'number') out[mode] = raw[mode];
+      var b = raw[mode];
+      if (b && typeof b === 'object' && b.v === 2 && Number(b.total) === TOTAL &&
+        typeof b.score === 'number') {
+        out[mode] = b;
+      }
     });
     return out;
   }
@@ -142,12 +261,15 @@
   function saveBest(mode, result) {
     var best = readBestMap();
     var prev = best[mode];
-    if (!prev || result.correct > prev.correct ||
-      (result.correct === prev.correct && result.elapsed < (prev.elapsed || Infinity))) {
+    var better = !prev || result.score > prev.score + 1e-9 ||
+      (Math.abs(result.score - prev.score) < 1e-9 && result.elapsed < (prev.elapsed == null ? Infinity : prev.elapsed));
+    if (better) {
       best[mode] = {
-        correct: result.correct,
-        total: TOTAL,
+        v: 2,
         score: result.score,
+        correct: result.correct,
+        partial: result.partial,
+        total: TOTAL,
         elapsed: result.elapsed,
         ts: Date.now()
       };
@@ -156,11 +278,31 @@
   }
 
   /* ---------- Tiến trình đang làm ---------- */
+  function isValidProgress(p, mode) {
+    if (!p || typeof p !== 'object' || p.mode !== mode || p.v !== 2) return false;
+    if (!Array.isArray(p.answers) || p.answers.length !== TOTAL) return false;
+    if (!Array.isArray(p.orders) || p.orders.length !== TOTAL) return false;
+    return true;
+  }
+
   function loadProgress(mode) {
     var p = readJSON(progressKey(mode), null);
-    if (!p || typeof p !== 'object' || p.mode !== mode) return null;
-    if (!Array.isArray(p.answers) || p.answers.length !== TOTAL) return null;
+    if (!isValidProgress(p, mode)) return null;
     return p;
+  }
+
+  function progressCounts(p) {
+    var done = 0;
+    var touched = 0;
+    var partial = 0;
+    for (var i = 0; i < TOTAL; i++) {
+      var item = RAW_ITEMS[i];
+      var ans = normalizeAnswer(item, p && p.answers ? p.answers[i] : null);
+      if (itemCompleted(item, ans)) done++;
+      if (itemTouched(item, ans)) touched++;
+      if (itemTouched(item, ans) && !itemCompleted(item, ans)) partial++;
+    }
+    return { done: done, partial: partial, touched: touched };
   }
 
   function removeProgress(mode) {
@@ -195,8 +337,23 @@
   var els = {};
   var lbMode = 'exam';
 
-  function countAnswered() {
-    return state.answers.reduce(function (n, a) { return n + (a == null ? 0 : 1); }, 0);
+  function countCompleted() {
+    return QUESTIONS.reduce(function (n, item, i) {
+      return n + (itemCompleted(item, state.answers[i]) ? 1 : 0);
+    }, 0);
+  }
+
+  function countPartial() {
+    return QUESTIONS.reduce(function (n, item, i) {
+      var ans = state.answers[i];
+      return n + (itemTouched(item, ans) && !itemCompleted(item, ans) ? 1 : 0);
+    }, 0);
+  }
+
+  function countTouched() {
+    return QUESTIONS.reduce(function (n, item, i) {
+      return n + (itemTouched(item, state.answers[i]) ? 1 : 0);
+    }, 0);
   }
 
   function practiceElapsed() {
@@ -221,6 +378,7 @@
     els.qTopic = $('#lsq-q-topic');
     els.qCount = $('#lsq-q-count');
     els.qText = $('#lsq-q-text');
+    els.stimulus = $('#lsq-stimulus');
     els.options = $('#lsq-options');
     els.explain = $('#lsq-explain');
     els.prev = $('#lsq-prev');
@@ -255,9 +413,10 @@
 
   function renderIntroMeta() {
     var groups = {};
-    DATA.questions.forEach(function (q) {
-      groups[q.topic] = groups[q.topic] || { total: 0 };
-      groups[q.topic].total++;
+    RAW_ITEMS.forEach(function (item) {
+      var topic = item.data.topic || 'Khác';
+      groups[topic] = groups[topic] || { total: 0 };
+      groups[topic].total++;
     });
 
     if (els.topicList) {
@@ -272,7 +431,8 @@
     var best = readBestMap();
     var parts = MODES.filter(function (mode) { return best[mode]; }).map(function (mode) {
       var b = best[mode];
-      return '<b>' + MODE[mode] + ':</b> ' + formatScore(b.score) + '/10 (' + b.correct + '/' + TOTAL + ' câu)';
+      return '<b>' + MODE[mode] + ':</b> ' + formatScore(b.score) + '/10 (' + b.correct + '/' + TOTAL + ' câu đúng' +
+        (b.partial ? ' · ' + b.partial + ' câu một phần' : '') + ')';
     });
     if (parts.length) {
       els.best.innerHTML = '🏅 Kỷ lục trên thiết bị — ' + parts.join(' · ');
@@ -286,10 +446,11 @@
     var rows = MODES.map(function (mode) {
       var p = loadProgress(mode);
       if (!p) return '';
-      var done = p.answers.reduce(function (n, a) { return n + (a == null ? 0 : 1); }, 0);
+      var counts = progressCounts(p);
       return '<div class="lsq-saved-row">' +
-        '<span class="lsq-saved-meta"><b>' + MODE[mode] + '</b> · Đã làm ' + done + '/' + TOTAL +
-        ' câu · Lưu lúc ' + esc(formatDate(p.updatedAt)) + '</span>' +
+        '<span class="lsq-saved-meta"><b>' + MODE[mode] + '</b> · Đã làm xong ' + counts.done + '/' + TOTAL +
+        ' câu' + (counts.partial ? ' · ' + counts.partial + ' câu làm dở' : '') +
+        ' · Lưu lúc ' + esc(formatDate(p.updatedAt)) + '</span>' +
         '<span class="lsq-saved-actions">' +
         '<button type="button" class="btn small" data-resume="' + mode + '">Tiếp tục</button>' +
         '<button type="button" class="btn small ghost" data-discard="' + mode + '">Bỏ</button>' +
@@ -330,22 +491,20 @@
     }
 
     els.options.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-opt]');
-      if (!btn || state.submitted) return;
-      selectOption(Number(btn.getAttribute('data-opt')));
+      if (state.submitted) return;
+      var tfBtn = e.target.closest('[data-tf]');
+      if (tfBtn) {
+        chooseTf(Number(tfBtn.getAttribute('data-tf')), tfBtn.getAttribute('data-val') === 'true');
+        return;
+      }
+      var optBtn = e.target.closest('[data-opt]');
+      if (!optBtn) return;
+      selectOption(Number(optBtn.getAttribute('data-opt')));
     });
 
     els.prev.addEventListener('click', function () { goTo(state.current - 1); });
     els.next.addEventListener('click', function () { goTo(state.current + 1); });
-    els.clear.addEventListener('click', function () {
-      if (state.submitted) return;
-      state.answers[state.current] = null;
-      updateOptionSelection();
-      renderPalette();
-      updateProgress();
-      saveProgress();
-    });
-
+    els.clear.addEventListener('click', clearCurrent);
     els.submit.addEventListener('click', openConfirm);
 
     els.palette.addEventListener('click', function (e) {
@@ -416,12 +575,15 @@
     var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
-    var key = String(e.key || '').toLowerCase();
-    var map = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
-    if (Object.prototype.hasOwnProperty.call(map, key)) {
-      e.preventDefault();
-      selectOption(map[key]);
-      return;
+    var item = QUESTIONS[state.current];
+    if (item && item.type === 'mcq') {
+      var key = String(e.key || '').toLowerCase();
+      var map = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+      if (Object.prototype.hasOwnProperty.call(map, key)) {
+        e.preventDefault();
+        selectOption(map[key]);
+        return;
+      }
     }
     if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(state.current - 1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); goTo(state.current + 1); }
@@ -438,17 +600,15 @@
     opts = opts || {};
     mode = mode === 'practice' ? 'practice' : 'exam';
     var saved = opts.saved || (opts.fresh ? null : loadProgress(mode));
+    if (saved && !isValidProgress(saved, mode)) saved = null;
 
     clearInterval(state.timerId);
     state.mode = mode;
-    var rawOrders = saved && Array.isArray(saved.orders) ? saved.orders : makeOrders();
-    state.orders = DATA.questions.map(function (q, i) {
-      return validOrder(rawOrders[i], q.options.length) ? rawOrders[i].slice() : shuffledOrder(q.options.length);
-    });
+    state.orders = normalizeOrders(saved && Array.isArray(saved.orders) ? saved.orders : makeOrders());
     QUESTIONS = buildQuestions(state.orders);
-    state.answers = QUESTIONS.map(function (q, i) {
+    state.answers = QUESTIONS.map(function (item, i) {
       var v = saved && saved.answers ? saved.answers[i] : null;
-      return (typeof v === 'number' && v >= 0 && v < q.options.length) ? v : null;
+      return normalizeAnswer(item, v);
     });
     state.current = Math.max(0, Math.min(TOTAL - 1, saved && typeof saved.current === 'number' ? saved.current : 0));
     state.startedAt = saved && typeof saved.startedAt === 'number' ? saved.startedAt : Date.now();
@@ -548,7 +708,7 @@
   function saveProgress() {
     if (state.submitted || !state.orders || !QUESTIONS.length) return;
     var payload = {
-      v: 1,
+      v: 2,
       mode: state.mode,
       orders: state.orders,
       answers: state.answers,
@@ -572,11 +732,12 @@
   function restoreCloudProgress() {
     var c = cloudApi();
     if (!c || typeof c.pullProgress !== 'function' || state.submitted || state.freshStart) return;
-    if (answeredCount() > 0 || !els.exam || els.exam.hidden) return;
+    if (countTouched() > 0 || !els.exam || els.exam.hidden) return;
     var mode = state.mode;
     Promise.resolve(c.pullProgress(scoreCategory(mode))).then(function (rec) {
-      if (!rec || !rec.payload || state.submitted || state.freshStart || state.mode !== mode) return;
-      if (answeredCount() > 0 || !els.exam || els.exam.hidden) return;
+      if (!rec || !rec.payload || !isValidProgress(rec.payload, mode)) return;
+      if (state.submitted || state.freshStart || state.mode !== mode) return;
+      if (countTouched() > 0 || !els.exam || els.exam.hidden) return;
       if (Number(rec.updatedAt || 0) <= state.cloudBaseAt) return;
       startQuiz(mode, { saved: rec.payload });
     }).catch(function () { /* bo qua */ });
@@ -593,9 +754,10 @@
         var cat = scoreCategory(mode);
         var rec = map[cat];
         var local = loadProgress(mode);
-        var remoteAt = rec ? Number(rec.updatedAt || (rec.payload && rec.payload.updatedAt) || 0) : 0;
+        var remoteValid = rec && rec.payload && isValidProgress(rec.payload, mode);
+        var remoteAt = remoteValid ? Number(rec.updatedAt || rec.payload.updatedAt || 0) : 0;
         var localAt = local ? Number(local.updatedAt || 0) : 0;
-        if (rec && rec.payload && remoteAt > localAt) {
+        if (remoteValid && remoteAt > localAt) {
           if (active) return;
           writeJSON(progressKey(mode), rec.payload);
           changed = true;
@@ -610,52 +772,161 @@
     }).catch(function () { /* bo qua loi dong bo */ });
   }
 
-  function renderQuestion() {
-    var q = QUESTIONS[state.current];
-    if (!q) return;
+  /* ---------- Hiển thị tư liệu / bảng dữ liệu ---------- */
+  function tableHTML(table) {
+    if (!table) return '';
+    var html = '<div class="lsq-table-wrap"><table class="lsq-table">';
+    if (table.caption) html += '<caption>' + esc(table.caption) + '</caption>';
+    if (table.head && table.head.length) {
+      html += '<thead><tr>' + table.head.map(function (h) {
+        return '<th>' + esc(h) + '</th>';
+      }).join('') + '</tr></thead>';
+    }
+    if (table.rows && table.rows.length) {
+      html += '<tbody>' + table.rows.map(function (row) {
+        return '<tr>' + row.map(function (cell) {
+          return '<td>' + esc(cell) + '</td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody>';
+    }
+    html += '</table></div>';
+    return html;
+  }
 
-    els.qTopic.textContent = q.topic;
-    els.qCount.textContent = 'Câu ' + (state.current + 1) + '/' + TOTAL;
-    els.qText.textContent = q.question;
+  function stimulusHTML(q) {
+    var html = '';
+    if (q.excerpt) {
+      html += '<blockquote class="lsq-excerpt"><p>' + esc(q.excerpt) + '</p>' +
+        (q.excerptSource ? '<cite>' + esc(q.excerptSource) + '</cite>' : '') +
+        '</blockquote>';
+    }
+    if (q.table) html += tableHTML(q.table);
+    return html;
+  }
+
+  function renderQuestion() {
+    var item = QUESTIONS[state.current];
+    if (!item) return;
+    var q = itemQuestion(item);
+
+    if (els.qTopic) {
+      els.qTopic.textContent = (item.type === 'tf' ? 'Đúng/Sai · ' : '') + (q.topic || '');
+    }
+    if (els.qCount) els.qCount.textContent = 'Câu ' + (state.current + 1) + '/' + TOTAL;
+    if (els.qText) els.qText.textContent = q.question || '';
+
+    if (els.stimulus) {
+      var stim = stimulusHTML(q);
+      els.stimulus.innerHTML = stim;
+      els.stimulus.hidden = !stim;
+    }
+
+    if (item.type === 'mcq') renderMcq(item);
+    else renderTf(item);
+
+    els.prev.disabled = state.current === 0;
+    els.next.disabled = state.current === TOTAL - 1;
+  }
+
+  function renderMcq(item) {
+    var q = item;
+    var chosen = state.answers[state.current];
+    var reveal = state.mode === 'practice' && chosen != null;
 
     els.options.innerHTML = q.options.map(function (opt, idx) {
-      return '<button type="button" class="lsq-option" data-opt="' + idx + '" aria-pressed="false">' +
+      var cls = 'lsq-option';
+      if (reveal) {
+        if (idx === item.answer) cls += ' is-correct';
+        else if (idx === chosen) cls += ' is-wrong';
+        else cls += ' is-dim';
+      } else if (idx === chosen) {
+        cls += ' is-selected';
+      }
+      return '<button type="button" class="' + cls + '" data-opt="' + idx + '" aria-pressed="' +
+        (idx === chosen ? 'true' : 'false') + '">' +
         '<span class="lsq-option-letter">' + LETTERS[idx] + '</span>' +
         '<span class="lsq-option-text">' + esc(opt) + '</span>' +
         '</button>';
     }).join('');
 
-    els.prev.disabled = state.current === 0;
-    els.next.disabled = state.current === TOTAL - 1;
-    updateOptionSelection();
-    updateProgress();
-  }
-
-  function updateOptionSelection() {
-    var q = QUESTIONS[state.current];
-    if (!q) return;
-    var chosen = state.answers[state.current];
-    var reveal = state.mode === 'practice' && chosen != null;
-
-    $$('.lsq-option', els.options).forEach(function (btn) {
-      var idx = Number(btn.getAttribute('data-opt'));
-      var selected = chosen === idx;
-      btn.classList.toggle('is-selected', selected && !reveal);
-      btn.classList.toggle('is-correct', reveal && idx === q.answer);
-      btn.classList.toggle('is-wrong', reveal && idx === chosen && idx !== q.answer);
-      btn.classList.toggle('is-dim', reveal && idx !== q.answer && idx !== chosen);
-      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    });
     if (els.clear) els.clear.disabled = chosen == null;
 
     if (els.explain) {
       if (reveal) {
-        var ok = chosen === q.answer;
+        var ok = chosen === item.answer;
         els.explain.hidden = false;
         els.explain.classList.toggle('is-bad', !ok);
         els.explain.innerHTML = '<b>' + (ok
-          ? 'Chính xác! Đáp án ' + LETTERS[q.answer] + '.'
-          : 'Chưa đúng. Đáp án đúng là ' + LETTERS[q.answer] + '.') + '</b> ' + esc(q.explain) +
+          ? 'Chính xác! Đáp án ' + LETTERS[item.answer] + '.'
+          : 'Chưa đúng. Đáp án đúng là ' + LETTERS[item.answer] + '.') + '</b> ' +
+          esc(q.explain) +
+          '<div class="lsq-review-src">' + esc(q.source) + '</div>';
+      } else {
+        els.explain.hidden = true;
+        els.explain.classList.remove('is-bad');
+        els.explain.innerHTML = '';
+      }
+    }
+  }
+
+  function renderTf(item) {
+    var q = item.data;
+    var n = itemUnitMax(item);
+    var ans = Array.isArray(state.answers[state.current]) ? state.answers[state.current] : emptyTfAnswer(item);
+    var revealed = state.mode === 'practice';
+
+    var rows = q.statements.map(function (st, i) {
+      var v = ans[i];
+      var answered = v === true || v === false;
+      var rowCls = 'lsq-tf-row';
+      if (answered && revealed) rowCls += (v === st.answer) ? ' is-correct' : ' is-wrong';
+
+      function tfBtn(val, label) {
+        var cls = 'lsq-tf-btn';
+        if (answered && v === val) cls += ' is-selected';
+        if (answered && revealed) {
+          if (st.answer === val) cls += ' is-correct';
+          else if (v === val) cls += ' is-wrong';
+        }
+        return '<button type="button" class="' + cls + '" data-tf="' + i + '" data-val="' + val +
+          '" aria-pressed="' + (answered && v === val ? 'true' : 'false') + '">' + label + '</button>';
+      }
+
+      var explain = '';
+      if (answered && revealed) {
+        explain = '<p class="lsq-tf-explain' + (v === st.answer ? ' is-ok' : ' is-bad') + '">' +
+          '<b>' + (v === st.answer ? 'Chính xác. ' : 'Chưa đúng. ') + '</b>' +
+          esc(st.explain || '') + '</p>';
+      }
+
+      return '<div class="' + rowCls + '">' +
+        '<span class="lsq-tf-label">' + (TF_LABELS[i] || (i + 1)) + ')</span>' +
+        '<p class="lsq-tf-text">' + esc(st.text) + '</p>' +
+        '<div class="lsq-tf-btns">' + tfBtn(true, 'Đúng') + tfBtn(false, 'Sai') + '</div>' +
+        explain +
+        '</div>';
+    }).join('');
+
+    els.options.innerHTML = '<div class="lsq-tf-list">' + rows + '</div>';
+
+    var touched = tfTouched(ans);
+    if (els.clear) els.clear.disabled = !touched;
+
+    if (els.explain) {
+      var allDone = tfComplete(ans, n);
+      if (revealed && allDone) {
+        var correctCount = 0;
+        for (var i = 0; i < n; i++) if (ans[i] === q.statements[i].answer) correctCount++;
+        var got = pointsForUnits(correctCount);
+        var max = pointsForUnits(n);
+        var allOk = correctCount === n;
+        els.explain.hidden = false;
+        els.explain.classList.toggle('is-bad', !allOk);
+        els.explain.innerHTML = '<b>' + (allOk
+          ? 'Chính xác cả ' + n + ' ý!'
+          : 'Đã trả lời đủ ' + n + ' ý — đúng ' + correctCount + '/' + n + ' ý (' +
+            formatPoint(got) + '/' + formatPoint(max) + ' điểm).') + '</b> ' +
+          esc(q.explain) +
           '<div class="lsq-review-src">' + esc(q.source) + '</div>';
       } else {
         els.explain.hidden = true;
@@ -667,8 +938,39 @@
 
   function selectOption(idx) {
     if (state.submitted) return;
+    var item = QUESTIONS[state.current];
+    if (!item || item.type !== 'mcq') return;
+    if (idx < 0 || idx >= item.options.length) return;
     state.answers[state.current] = idx;
-    updateOptionSelection();
+    renderQuestion();
+    renderPalette();
+    updateProgress();
+    saveProgress();
+  }
+
+  function chooseTf(statementIndex, val) {
+    if (state.submitted) return;
+    var item = QUESTIONS[state.current];
+    if (!item || item.type !== 'tf') return;
+    var n = itemUnitMax(item);
+    if (statementIndex < 0 || statementIndex >= n) return;
+    var ans = Array.isArray(state.answers[state.current])
+      ? state.answers[state.current].slice()
+      : emptyTfAnswer(item);
+    ans[statementIndex] = val === true;
+    state.answers[state.current] = ans;
+    renderQuestion();
+    renderPalette();
+    updateProgress();
+    saveProgress();
+  }
+
+  function clearCurrent() {
+    if (state.submitted) return;
+    var item = QUESTIONS[state.current];
+    if (!item) return;
+    state.answers[state.current] = item.type === 'tf' ? emptyTfAnswer(item) : null;
+    renderQuestion();
     renderPalette();
     updateProgress();
     saveProgress();
@@ -679,6 +981,7 @@
     state.current = index;
     renderQuestion();
     renderPalette();
+    updateProgress();
     saveProgress();
     if (els.qText) els.qText.focus({ preventScroll: true });
     var card = $('.lsq-question-card');
@@ -686,37 +989,49 @@
   }
 
   function renderPalette() {
-    els.palette.innerHTML = QUESTIONS.map(function (q, idx) {
+    els.palette.innerHTML = QUESTIONS.map(function (item, idx) {
+      var ans = state.answers[idx];
       var classes = ['lsq-pal-btn'];
-      if (state.answers[idx] != null) classes.push('is-answered');
+      if (itemCompleted(item, ans)) classes.push('is-answered');
+      else if (itemTouched(item, ans)) classes.push('is-partial');
       if (idx === state.current) classes.push('is-current');
+      var kind = item.type === 'tf' ? 'Đúng/Sai' : 'ABCD';
       return '<button type="button" class="' + classes.join(' ') + '" data-jump="' + idx +
-        '" aria-label="Đi tới câu ' + (idx + 1) + '" aria-current="' +
+        '" data-part="' + item.part + '" title="Câu ' + (idx + 1) + ' · ' + kind +
+        '" aria-label="Đi tới câu ' + (idx + 1) + ' · ' + kind + '" aria-current="' +
         (idx === state.current ? 'true' : 'false') + '">' + (idx + 1) + '</button>';
     }).join('');
   }
 
   function updateProgress() {
-    var answered = countAnswered();
-    if (els.answered) els.answered.textContent = answered;
-    if (els.progressText) els.progressText.textContent = answered + '/' + TOTAL;
-    if (els.progress) els.progress.style.width = (answered / TOTAL * 100) + '%';
-    if (els.submit && state.mode === 'exam') {
-      els.submit.textContent = answered === TOTAL ? 'Nộp bài →' : 'Nộp bài';
+    var done = countCompleted();
+    if (els.answered) els.answered.textContent = done;
+    if (els.progressText) els.progressText.textContent = done + '/' + TOTAL;
+    if (els.progress) els.progress.style.width = (TOTAL ? done / TOTAL * 100 : 0) + '%';
+    if (els.submit && state.mode === 'exam' && !state.submitted) {
+      els.submit.textContent = done === TOTAL ? 'Nộp bài →' : 'Nộp bài';
     }
   }
 
   function openConfirm() {
     if (state.submitted) return;
-    var unanswered = TOTAL - countAnswered();
-    var text = state.mode === 'practice'
-      ? (unanswered > 0
-        ? 'Bạn còn ' + unanswered + ' câu chưa trả lời. Các câu bỏ trống sẽ được tính là sai. Xem kết quả ngay?'
-        : 'Bạn đã trả lời đủ ' + TOTAL + ' câu. Xem kết quả và lời giải chi tiết?')
-      : (unanswered > 0
-        ? 'Bạn còn ' + unanswered + ' câu chưa trả lời. Các câu bỏ trống sẽ được tính là sai. Nộp bài ngay?'
-        : 'Bạn đã trả lời đủ ' + TOTAL + ' câu. Nộp bài để xem kết quả và lời giải chi tiết?');
+    var unanswered = TOTAL - countCompleted();
+    var partial = countPartial();
+    var extra = partial > 0 ? ' (' + partial + ' câu đúng/sai đang làm dở)' : '';
+    var text;
+    if (state.mode === 'practice') {
+      text = unanswered > 0
+        ? 'Bạn còn ' + unanswered + ' câu chưa hoàn thành' + extra +
+          '. Các câu/ý bỏ trống sẽ không được điểm. Xem kết quả ngay?'
+        : 'Bạn đã hoàn thành đủ ' + TOTAL + ' câu. Xem kết quả và lời giải chi tiết?';
+    } else {
+      text = unanswered > 0
+        ? 'Bạn còn ' + unanswered + ' câu chưa hoàn thành' + extra +
+          '. Các câu/ý bỏ trống sẽ không được điểm. Nộp bài ngay?'
+        : 'Bạn đã hoàn thành đủ ' + TOTAL + ' câu. Nộp bài để xem kết quả và lời giải chi tiết?';
+    }
     if (els.confirmText) els.confirmText.textContent = text;
+    if (els.confirmYes) els.confirmYes.textContent = state.mode === 'practice' ? 'Xem kết quả' : 'Nộp bài';
 
     if (els.confirm && typeof els.confirm.showModal === 'function') {
       els.confirm.showModal();
@@ -738,23 +1053,29 @@
     clearInterval(state.timerId);
     window.removeEventListener('beforeunload', warnUnload);
 
-    var correct = 0;
+    var full = 0;
+    var partial = 0;
     var wrong = 0;
     var blank = 0;
+    var units = 0;
     var byTopic = {};
 
-    QUESTIONS.forEach(function (q, idx) {
-      var chosen = state.answers[idx];
-      var topic = byTopic[q.topic] || (byTopic[q.topic] = { correct: 0, total: 0 });
+    QUESTIONS.forEach(function (item, idx) {
+      var q = itemQuestion(item);
+      var topic = byTopic[q.topic] || (byTopic[q.topic] = {
+        units: 0, maxUnits: 0, correct: 0, partial: 0, wrong: 0, blank: 0, total: 0
+      });
       topic.total++;
-      if (chosen == null) {
-        blank++;
-      } else if (chosen === q.answer) {
-        correct++;
-        topic.correct++;
-      } else {
-        wrong++;
-      }
+      topic.maxUnits += itemUnitMax(item);
+      var ans = state.answers[idx];
+      var st = itemState(item, ans);
+      var u = itemUnits(item, ans);
+      units += u;
+      topic.units += u;
+      if (st === 'correct') { full++; topic.correct++; }
+      else if (st === 'partial') { partial++; topic.partial++; }
+      else if (st === 'blank') { blank++; topic.blank++; }
+      else { wrong++; topic.wrong++; }
     });
 
     var elapsed;
@@ -766,12 +1087,15 @@
     }
 
     state.result = {
-      correct: correct,
+      correct: full,
+      partial: partial,
       wrong: wrong,
       blank: blank,
+      units: units,
+      totalUnits: TOTAL_UNITS,
       elapsed: elapsed,
       byTopic: byTopic,
-      score: correct * 10 / TOTAL,
+      score: pointsForUnits(units),
       auto: !!auto
     };
 
@@ -803,10 +1127,11 @@
 
     var r = state.result;
     Promise.resolve(c.submitScore(scoreCategory(state.mode), {
-      score: Math.round(r.score * 100) / 100,
+      score: Math.round(r.score * 1000) / 1000,
       max: 10,
-      percent: Math.round(r.correct * 10000 / TOTAL) / 100,
+      percent: r.totalUnits ? Math.round(r.units * 10000 / r.totalUnits) / 100 : 0,
       correct: r.correct,
+      partial: r.partial,
       total: TOTAL,
       timeSec: r.elapsed,
       mode: state.mode,
@@ -824,12 +1149,6 @@
     return { label: 'CẦN ÔN LẠI', cls: 'is-red', msg: 'Đừng lo — mở sổ tay trong game và ôn theo từng chủ đề, rồi làm lại bài nhé.' };
   }
 
-  function statusOf(q, idx) {
-    var chosen = state.answers[idx];
-    if (chosen == null) return 'blank';
-    return chosen === q.answer ? 'correct' : 'wrong';
-  }
-
   function renderResult() {
     var r = state.result;
     if (!r) return;
@@ -838,19 +1157,23 @@
     var statsHtml =
       '<div class="lsq-stat"><b>' + formatScore(r.score) + '</b><span>điểm / 10</span></div>' +
       '<div class="lsq-stat"><b class="is-ok">' + r.correct + '</b><span>câu đúng</span></div>' +
+      '<div class="lsq-stat"><b class="is-mid">' + r.partial + '</b><span>đúng một phần</span></div>' +
       '<div class="lsq-stat"><b class="is-bad">' + r.wrong + '</b><span>câu sai</span></div>' +
-      '<div class="lsq-stat"><b>' + r.blank + '</b><span>câu bỏ trống</span></div>' +
+      '<div class="lsq-stat"><b>' + r.blank + '</b><span>bỏ trống</span></div>' +
       '<div class="lsq-stat"><b>' + esc(formatDuration(r.elapsed)) + '</b><span>thời gian làm bài</span></div>';
 
     var topicRows = Object.keys(r.byTopic).map(function (name) {
       var t = r.byTopic[name];
-      return '<tr><td>' + esc(name) + '</td><td>' + t.correct + '/' + t.total + '</td><td>' +
-        Math.round(t.correct / t.total * 100) + '%</td></tr>';
+      var pct = t.maxUnits ? Math.round(t.units * 100 / t.maxUnits) : 0;
+      return '<tr><td>' + esc(name) + '</td><td>' +
+        formatPoint(t.units * UNIT_POINT) + '/' + formatPoint(t.maxUnits * UNIT_POINT) +
+        '</td><td>' + pct + '%</td></tr>';
     }).join('');
 
     var filters = [
       { key: 'all', label: 'Tất cả', count: TOTAL },
       { key: 'wrong', label: 'Câu sai', count: r.wrong },
+      { key: 'partial', label: 'Đúng một phần', count: r.partial },
       { key: 'blank', label: 'Bỏ trống', count: r.blank },
       { key: 'correct', label: 'Câu đúng', count: r.correct }
     ].map(function (f) {
@@ -862,7 +1185,8 @@
       '<div class="lsq-result-card">' +
         '<header class="lsq-result-hero">' +
           '<span class="lsq-kicker">KẾT QUẢ · ' + MODE[state.mode].toUpperCase() + '</span>' +
-          '<div class="lsq-score-pair"><strong>' + r.correct + '</strong><span>/ ' + TOTAL + ' câu đúng</span></div>' +
+          '<div class="lsq-score-pair"><strong>' + r.correct + '</strong><span>/ ' + TOTAL + ' câu đúng trọn' +
+            (r.partial > 0 ? ' · ' + r.partial + ' câu đúng một phần' : '') + '</span></div>' +
           '<div class="lsq-rank ' + rank.cls + '">' + rank.label + '</div>' +
           '<p>' + rank.msg + '</p>' +
           (r.auto ? '<p class="lsq-auto-note">⏰ Hết giờ — bài làm đã được nộp tự động.</p>' : '') +
@@ -872,7 +1196,7 @@
           '<div id="lsq-result-lb" class="result-lb-wrap"></div>' +
           '<section class="lsq-breakdown">' +
             '<h2>Kết quả theo chủ đề</h2>' +
-            '<table><thead><tr><th>Chủ đề</th><th>Đúng</th><th>Tỉ lệ</th></tr></thead><tbody>' + topicRows + '</tbody></table>' +
+            '<table><thead><tr><th>Chủ đề</th><th>Điểm</th><th>Tỉ lệ</th></tr></thead><tbody>' + topicRows + '</tbody></table>' +
           '</section>' +
           '<section class="lsq-review">' +
             '<div class="lsq-review-top">' +
@@ -927,40 +1251,64 @@
     if (!list) return;
 
     var html = '';
-    QUESTIONS.forEach(function (q, idx) {
-      var status = statusOf(q, idx);
+    QUESTIONS.forEach(function (item, idx) {
+      var q = itemQuestion(item);
+      var ans = state.answers[idx];
+      var status = itemState(item, ans);
       if (state.filter !== 'all' && state.filter !== status) return;
-      var chosen = state.answers[idx];
-      var statusLabel = status === 'correct' ? 'Đúng' : (status === 'wrong' ? 'Sai' : 'Bỏ trống');
       var isOpen = status !== 'correct';
 
-      var optionsHtml = q.options.map(function (opt, oi) {
-        var classes = ['lsq-review-option'];
-        var mark = '';
-        if (oi === q.answer) {
-          classes.push('is-correct');
-          mark = '<span class="lsq-mark">Đáp án đúng</span>';
-        }
-        if (oi === chosen && oi !== q.answer) {
-          classes.push('is-wrong');
-          mark = '<span class="lsq-mark">Bạn chọn</span>';
-        }
-        if (oi === chosen && oi === q.answer) {
-          mark = '<span class="lsq-mark">Bạn chọn · Đáp án đúng</span>';
-        }
-        return '<div class="' + classes.join(' ') + '">' +
-          '<span class="lsq-option-letter">' + LETTERS[oi] + '</span>' +
-          '<span class="lsq-option-text">' + esc(opt) + '</span>' + mark + '</div>';
-      }).join('');
+      var bodyHtml = '';
+      if (item.type === 'mcq') {
+        var chosen = ans;
+        bodyHtml = '<div class="lsq-review-options">' + item.options.map(function (opt, oi) {
+          var classes = ['lsq-review-option'];
+          var mark = '';
+          if (oi === item.answer) {
+            classes.push('is-correct');
+            mark = '<span class="lsq-mark">Đáp án đúng</span>';
+          }
+          if (oi === chosen && oi !== item.answer) {
+            classes.push('is-wrong');
+            mark = '<span class="lsq-mark">Bạn chọn</span>';
+          }
+          if (oi === chosen && oi === item.answer) {
+            mark = '<span class="lsq-mark">Bạn chọn · Đáp án đúng</span>';
+          }
+          return '<div class="' + classes.join(' ') + '">' +
+            '<span class="lsq-option-letter">' + LETTERS[oi] + '</span>' +
+            '<span class="lsq-option-text">' + esc(opt) + '</span>' + mark + '</div>';
+        }).join('') + '</div>';
+      } else {
+        bodyHtml = '<ul class="lsq-review-tf">' + q.statements.map(function (st, i) {
+          var v = Array.isArray(ans) ? ans[i] : null;
+          var rowCls = v == null ? 'is-blank' : (v === st.answer ? 'is-correct' : 'is-wrong');
+          return '<li class="' + rowCls + '">' +
+            '<div class="lsq-review-tf-head"><b>' + (TF_LABELS[i] || (i + 1)) + ')</b><span>' + esc(st.text) + '</span></div>' +
+            '<span class="lsq-review-ans">Bạn chọn: ' + (v == null ? '—' : (v ? 'Đúng' : 'Sai')) +
+            ' · Đáp án: ' + (st.answer ? 'Đúng' : 'Sai') + '</span>' +
+            (st.explain ? '<em>' + esc(st.explain) + '</em>' : '') +
+            '</li>';
+        }).join('') + '</ul>';
+      }
+
+      var statusText;
+      if (status === 'correct') statusText = 'Đúng';
+      else if (status === 'partial') statusText = 'Một phần · ' + itemUnits(item, ans) + '/' + itemUnitMax(item) + ' ý';
+      else if (status === 'blank') statusText = 'Bỏ trống';
+      else statusText = 'Sai';
 
       html += '<details class="lsq-review-item ' + (status === 'correct' ? 'is-correct' : 'is-other') + '"' +
         (isOpen ? ' open' : '') + '>' +
         '<summary>' +
-          '<span class="lsq-review-q"><b>Câu ' + (idx + 1) + '</b> ' + esc(q.question) + '</span>' +
-          '<span class="lsq-review-status ' + status + '">' + statusLabel + '</span>' +
+          '<span class="lsq-review-q"><b>Câu ' + (idx + 1) + '</b> ' +
+            (item.type === 'tf' ? '<span class="lsq-review-kind">Đúng/Sai</span> ' : '') +
+            esc(q.question) + '</span>' +
+          '<span class="lsq-review-status ' + status + '">' + statusText + '</span>' +
         '</summary>' +
         '<div class="lsq-review-body">' +
-          '<div class="lsq-review-options">' + optionsHtml + '</div>' +
+          stimulusHTML(q) +
+          bodyHtml +
           '<div class="lsq-review-explain"><b>Giải thích:</b> ' + esc(q.explain) +
             '<div class="lsq-review-src">' + esc(q.source) + '</div>' +
           '</div>' +
