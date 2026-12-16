@@ -1,6 +1,7 @@
 /* ==========================================================================
-   TRẮC NGHIỆM SINH HỌC 12 — giao diện luyện tập / thi thử ABCD
-   Dùng chung biến màu Monopoly, hero xanh ngọc của môn Sinh.
+   TRẮC NGHIỆM SINH HỌC 12 — giao diện luyện tập / thi thử 3 phần
+   ABCD · đúng/sai · trả lời ngắn. Dùng chung biến màu Monopoly,
+   hero xanh ngọc của môn Sinh.
    ========================================================================== */
 
 [hidden] { display: none !important; }
@@ -676,6 +677,211 @@
 .sq-review-item .sq-figure { margin: .5rem 0; text-align: left; }
 .sq-review-item .sq-figure img { max-height: 180px; margin: 0; }
 
+/* ---------- Phần II: đúng/sai ---------- */
+.sq-q-head .sq-q-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+.sq-q-head .sq-part {
+  padding: .2rem .45rem;
+  border: 2px solid #0f766e;
+  background: #f0fdfa;
+  color: #0f766e;
+  white-space: nowrap;
+}
+.sq-q-head .sq-part[data-part="2"] {
+  border-color: #b45309;
+  background: #fffbeb;
+  color: #92400e;
+}
+.sq-q-head .sq-part[data-part="3"] {
+  border-color: #0e7490;
+  background: #ecfeff;
+  color: #155e75;
+}
+.sq-q-list {
+  margin: 0 0 1rem;
+  padding: .7rem .8rem .7rem 2rem;
+  background: #f8fafc;
+  border: 2px solid var(--line);
+  display: grid;
+  gap: .4rem;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.sq-q-list li { overflow-wrap: anywhere; }
+.sq-table-wrap {
+  margin: 0 0 1rem;
+  overflow-x: auto;
+  border: 2px solid var(--line);
+  background: #fff;
+}
+.sq-table {
+  width: 100%;
+  min-width: 380px;
+  border-collapse: collapse;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+.sq-table caption {
+  padding: .45rem .6rem;
+  background: #f0fdfa;
+  border-bottom: 2px solid var(--line);
+  font-size: .78rem;
+  font-weight: 800;
+  text-align: left;
+}
+.sq-table th,
+.sq-table td {
+  padding: .4rem .55rem;
+  border: 1px solid #cbd5e1;
+  text-align: center;
+}
+.sq-table th { background: #ccfbf1; font-weight: 800; }
+.sq-table td:first-child,
+.sq-table th:first-child { text-align: left; }
+.sq-tf-list { display: grid; gap: .7rem; }
+.sq-tf-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .3rem .55rem;
+  align-items: start;
+  padding: .6rem .7rem;
+  background: #fff;
+  border: 2px solid #e5e7eb;
+}
+.sq-tf-row.is-correct { border-color: #15803d; background: #f0fdf4; }
+.sq-tf-row.is-wrong { border-color: #b91c1c; background: #fef2f2; }
+.sq-tf-label {
+  font-weight: 800;
+  color: #0f766e;
+  line-height: 1.55;
+}
+.sq-tf-text {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.sq-tf-btns { display: flex; gap: .3rem; }
+.sq-tf-btn {
+  min-width: 58px;
+  min-height: 36px;
+  padding: .3rem .55rem;
+  background: #fff;
+  border: 2px solid var(--line);
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sq-tf-btn:hover { background: #f0fdfa; }
+.sq-tf-btn.is-selected { background: #0e7490; color: #fff; }
+.sq-tf-btn.is-correct { background: #86efac; border-color: #15803d; color: #14532d; }
+.sq-tf-btn.is-wrong { background: #fca5a5; border-color: #b91c1c; color: #7f1d1d; }
+.sq-tf-explain {
+  grid-column: 1 / -1;
+  margin: .2rem 0 0;
+  padding: .35rem .5rem;
+  background: rgba(255, 255, 255, .7);
+  border-left: 3px solid #94a3b8;
+  font-size: .78rem;
+  line-height: 1.45;
+  color: #475569;
+}
+
+/* ---------- Phần III: trả lời ngắn ---------- */
+.sq-short { display: grid; gap: .45rem; }
+.sq-short label {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sq-short-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sq-short-row input {
+  flex: 1 1 220px;
+  min-height: 48px;
+  padding: .5rem .75rem;
+  background: #fff;
+  border: 2px solid var(--line);
+  box-shadow: 3px 3px 0 var(--line);
+  font: inherit;
+  font-size: 1rem;
+}
+.sq-short-row input:focus {
+  outline: 3px solid #99f6e4;
+  outline-offset: 1px;
+}
+.sq-short-row .btn { align-self: stretch; }
+
+/* ---------- Tổng hợp điểm từng phần ---------- */
+.sq-parts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem;
+  margin: .2rem 0 .7rem;
+}
+.sq-parts span {
+  padding: .25rem .55rem;
+  background: #fffbeb;
+  border: 2px solid #b45309;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.sq-palette button.is-partial { background: #fef3c7; }
+.sq-palette button.is-partial-score { background: #fde68a; }
+.sq-palette button[data-part="2"] { border-bottom-color: #b45309; }
+.sq-palette button[data-part="3"] { border-bottom-color: #0e7490; }
+
+/* ---------- Xem lại đúng/sai & trả lời ngắn ---------- */
+.sq-review-item header .tag-mid { color: #b45309; }
+.sq-review-tf {
+  list-style: none;
+  margin: .2rem 0 .6rem;
+  padding: 0;
+  display: grid;
+  gap: .4rem;
+  font-size: .85rem;
+}
+.sq-review-tf li {
+  padding: .45rem .55rem;
+  border: 2px solid #e5e7eb;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sq-review-tf li.is-correct { background: #dcfce7; border-color: #15803d; }
+.sq-review-tf li.is-wrong { background: #fee2e2; border-color: #b91c1c; }
+.sq-review-tf li.is-blank { background: #fefce8; border-color: #ca8a04; }
+.sq-review-ans {
+  display: block;
+  margin-top: .2rem;
+  font-size: .75rem;
+  font-weight: 700;
+  color: #334155;
+}
+.sq-review-tf em {
+  display: block;
+  margin-top: .15rem;
+  font-size: .78rem;
+  color: #475569;
+}
+.sq-review-short {
+  margin: .2rem 0 .6rem;
+  padding: .5rem .6rem;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.sq-review-item .sq-table-wrap { margin: .4rem 0 .6rem; }
+.sq-review-item .sq-table { min-width: 320px; font-size: .76rem; }
+.sq-review-item .sq-q-list { margin: .4rem 0 .6rem; font-size: .82rem; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .sq-layout { grid-template-columns: minmax(0, 1fr); }
@@ -694,4 +900,7 @@
   .sq-review-item { padding: .75rem; }
   .sq-saved-actions { width: 100%; }
   .sq-mini { flex: 1 1 45%; }
+  .sq-tf-row { grid-template-columns: auto minmax(0, 1fr); }
+  .sq-tf-btns { grid-column: 1 / -1; justify-content: flex-end; }
+  .sq-short-row .btn { flex: 1 1 100%; }
 }

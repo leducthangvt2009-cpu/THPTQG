@@ -1,6 +1,7 @@
 /* ==========================================================================
    TRẮC NGHIỆM SINH HỌC 12 — dữ liệu 2 đề kiểm tra HKI 2026–2027
-   Phần I (trắc nghiệm nhiều lựa chọn ABCD) của đề minh họa và đề cuối HKI.
+   Đủ 3 phần: ABCD (questions), đúng/sai (trueFalse), trả lời ngắn (shortAnswer)
+   của đề minh họa HKI (mh) và đề cuối HKI – Đề 2 (de2).
    ========================================================================== */
 window.SINH_QUIZ = {
   meta: { year: '2026–2027' },
@@ -163,6 +164,143 @@ window.SINH_QUIZ = {
           options: ['AaBb và AaBb', 'AaBb và aaBb', 'AaBb và Aabb', 'AABb và aaBB'],
           answer: 1,
           explain: 'AaBb × aaBb: aaB– (đen) = 1/2 × 3/4 = 3/8; A–B– (xám) = 1/2 × 3/4 = 3/8; A–bb (be) = 1/2 × 1/4 = 1/8; aabb (nâu) = 1/2 × 1/4 = 1/8 → 3 đen : 3 xám : 1 be : 1 nâu.'
+        }
+      ],
+      trueFalse: [
+        {
+          topic: 'Điều hòa gene',
+          image: 'img/sinh/1/image1.png',
+          imageAlt: 'Đồ thị mức độ biểu hiện gene M, N, P, Q qua 5 lần đo',
+          q: 'Operon Lac là operon cần thiết cho quá trình hấp thu và chuyển hóa đường lactose ở vi khuẩn E. coli. Để sử dụng được đường lactose, các gene cấu trúc Z, Y, A trong operon lac cần được phiên mã và dịch mã tổng hợp nên các protein có chức năng. Đồ thị ở hình bên mô tả kết quả khi nghiên cứu ảnh hưởng của việc bổ sung đường lactose lên sự biểu hiện của một số gene liên quan đến quá trình sử dụng đường lactose với 5 lần đo khác nhau. Biết rằng, mức độ biểu hiện gene được đo bằng lượng mRNA do gene đó tạo ra trong những thời điểm khác nhau. Đường lactose chỉ được bổ sung một lần duy nhất trong suốt thí nghiệm. Từ kết quả thí nghiệm, mỗi phát biểu sau là đúng hay sai?',
+          statements: [
+            { text: 'Lần đo thứ nhất diễn ra khi môi trường chưa bổ sung lactose, các lần đo tiếp theo diễn ra khi môi trường đã bổ sung lactose.', answer: true, explain: 'Lần đo 1 có mức biểu hiện thấp ở cả M, N, P; từ lần đo 2 các gene này tăng mạnh nên lactose được bổ sung sau lần đo đầu.' },
+            { text: 'Gene Q có mức độ biểu hiện tương đối ổn định, còn các gene M, N và P có mức biểu hiện tăng dần qua các lần đo.', answer: true, explain: 'Gene Q giữ mức 60–75% qua các lần đo; M, N, P tăng từ khoảng 10% lên 100%.' },
+            { text: 'Tại thời điểm đo lần thứ năm, nồng độ lactose trong môi trường nuôi cấy là cao nhất.', answer: false, explain: 'Lactose chỉ được bổ sung một lần và bị vi khuẩn tiêu thụ dần, nên nồng độ lactose giảm chứ không cao nhất ở lần đo 5.' },
+            { text: 'Nếu gene Q đột biến mất chức năng, kết quả đo ở mỗi lần của các gene M, N, P sẽ không có gì thay đổi như thí nghiệm trên.', answer: false, explain: 'Gene Q là gene điều hòa (ức chế). Nếu Q mất chức năng, M, N, P sẽ biểu hiện cao ngay cả khi chưa có lactose, nên kết quả đo thay đổi.' }
+          ],
+          explain: 'Đồ thị cho thấy M, N, P tăng dần sau khi bổ sung lactose, còn Q ổn định. Q đóng vai trò điều hòa ức chế; lactose là chất cảm ứng.'
+        },
+        {
+          topic: 'Đột biến',
+          q: 'Một số hợp chất có thể gây đột biến gene do làm thay đổi cách bắt cặp của các base trong DNA. 5-BU có thể liên kết với A hoặc G; EMS làm biến đổi G khiến G có thể tạo liên kết bổ sung với T, hoặc làm biến đổi T khiến T có thể liên kết bổ sung với G; HA làm biến đổi C khiến C có thể tạo liên kết bổ sung với A. Bảng sau mô tả khả năng gây ra ba dạng đột biến điểm của ba hợp chất. Dấu (+) cho biết chất tương ứng có thể gây ra dạng đột biến đang xét, dấu (−) cho biết điều ngược lại. Hãy xác định mỗi phát biểu sau là đúng hay sai.',
+          table: {
+            caption: 'Khả năng gây đột biến của các hợp chất',
+            head: ['Đột biến', '5-BU', 'EMS', 'HA'],
+            rows: [
+              ['1', '+', '+', '−'],
+              ['2', '+', '+', '+'],
+              ['3', '−', '−', '−']
+            ]
+          },
+          statements: [
+            { text: '5-BU, EMS và HA đều là tác nhân gây đột biến chủ yếu khi tác động vào DNA đang sao chép.', answer: true, explain: 'Cả ba chất đều gây bắt cặp sai trong quá trình tái bản DNA nên đột biến được cố định qua các lần sao chép.' },
+            { text: 'Đột biến 1 là đột biến dạng thay thế cặp A – T thành cặp G – C.', answer: true, explain: '5-BU và EMS có thể gây thay thế A–T → G–C; HA chỉ biến đổi C nên không gây được chiều này.' },
+            { text: 'Đột biến 2 là đột biến dạng thay thế cặp G – C thành cặp A – T.', answer: true, explain: 'HA biến đổi C khiến C bắt cặp với A, gây thay thế G–C → A–T; 5-BU và EMS cũng gây được chiều này.' },
+            { text: 'Bảng số liệu đủ để kết luận đột biến 3 thường gây hậu quả ít nghiêm trọng hơn hai dạng đột biến còn lại.', answer: false, explain: 'Bảng chỉ cho biết chất nào gây đột biến nào, không cho biết đột biến 3 thuộc dạng nào nên không thể kết luận về mức độ hậu quả.' }
+          ],
+          explain: 'Đột biến 1 là A–T → G–C (không do HA); đột biến 2 là G–C → A–T (do cả ba); đột biến 3 không do cả ba chất.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Ở một loài gà tây, màu lông có ba kiểu hình gồm đen, vàng và đen – vàng. Các nhà khoa học giả thuyết tính trạng này do một locus gene chi phối. Họ thực hiện các phép lai sau giữa các cá thể chưa xác định kiểu gene. Hãy xác định mỗi phát biểu sau là đúng hay sai.',
+          table: {
+            caption: 'Kết quả các phép lai',
+            head: ['STT', 'Phép lai', 'Đen (%)', 'Vàng (%)', 'Đen – vàng (%)'],
+            rows: [
+              ['1', 'Lông đen × lông vàng', '100', '0', '0'],
+              ['2', 'Lông đen × lông đen', '75', '25', '0'],
+              ['3', 'Lông đen – vàng × lông đen – vàng', '0', '0', '100'],
+              ['4', 'Lông đen × lông vàng', '50', '25', '25'],
+              ['5', 'Lông vàng × lông đen – vàng', '0', '50', '50'],
+              ['6', 'Lông vàng × lông vàng', '0', '75', '25']
+            ]
+          },
+          statements: [
+            { text: 'Lông đen là đặc điểm trội hoàn toàn so với lông vàng và lông đen – vàng.', answer: true, explain: 'Phép lai 1 và 2 cho thấy đen trội so với vàng; phép lai 4 cho thấy đen trội so với cả vàng và đen – vàng.' },
+            { text: 'Lông vàng là đặc điểm trội hoàn toàn so với lông đen – vàng.', answer: true, explain: 'Phép lai 6 (vàng × vàng) cho 3 vàng : 1 đen – vàng, chứng tỏ vàng trội hoàn toàn so với đen – vàng.' },
+            { text: 'Những cá thể lông đen – vàng phần nhiều mang kiểu gene dị hợp tử.', answer: false, explain: 'Đen – vàng là kiểu hình đồng hợp lặn aa, không phải dị hợp.' },
+            { text: 'Kết quả thu được ủng hộ giả thuyết màu lông ở loài này do một locus gene chi phối.', answer: true, explain: 'Cả 6 phép lai đều khớp với một locus có 3 allele theo thứ tự trội A1 (đen) > A2 (vàng) > a (đen – vàng).' }
+          ],
+          explain: 'Quy ước: A1 – đen, A2 – vàng, a – đen – vàng; A1 > A2 > a. Đen: A1A1, A1A2, A1a; vàng: A2A2, A2a; đen – vàng: aa.'
+        },
+        {
+          topic: 'Tương tác gene',
+          image: 'img/sinh/1/image2.png',
+          imageAlt: 'Sơ đồ tương tác hai gene quy định màu hoa đậu thơm',
+          q: 'Ở Đậu thơm (Lathyrus odoratus), màu sắc hoa do sự tác động của hai gene phân li độc lập. Sự tương tác giữa hai gene này được tóm tắt như sau: các allele A, B mã hóa enzyme A, B có chức năng; các allele a, b không mã hóa được enzyme tương ứng; nếu tạo được sắc tố tím thì hoa màu tím, nếu không tạo được thì hoa màu trắng. Đem giao phấn giữa hai dòng hoa trắng (P) thu được F1 xuất hiện 100% hoa tím. Đem F1 giao phấn với các cây hoa trắng có kiểu gene aabb thu được F2. Theo lý thuyết, mỗi phát biểu sau là đúng hay sai?',
+          statements: [
+            { text: 'Các cây P thuộc hai dòng thuần chủng khác nhau.', answer: true, explain: 'F1 100% tím và P đều trắng → P phải là AAbb × aaBB, hai dòng thuần khác nhau.' },
+            { text: 'Tỉ lệ kiểu hình ở F2 là 3 trắng : 1 tím.', answer: true, explain: 'F1 AaBb × aabb → 1 AaBb (tím) : 1 Aabb : 1 aaBb : 1 aabb = 1 tím : 3 trắng.' },
+            { text: 'Nếu cho các cây F1 tự thụ phấn, đời con dự kiến thu được ít hơn 50% hoa tím.', answer: false, explain: 'F1 AaBb tự thụ → A–B– = 9/16 = 56,25% hoa tím, nhiều hơn 50%.' },
+            { text: 'Nếu đem F1 giao phấn với một trong hai dòng hoa trắng P, đời con sẽ không có hoa trắng.', answer: false, explain: 'F1 AaBb × AAbb (hoặc aaBB) → một nửa đời con là A–bb (hoặc aaB–) hoa trắng.' }
+          ],
+          explain: 'Tương tác bổ sung: chỉ A–B– cho hoa tím; các kiểu còn lại đều trắng.'
+        }
+      ],
+      shortAnswer: [
+        {
+          topic: 'Đột biến',
+          q: 'Xét một vị trí xác định trên gene, có tối đa bao nhiêu trường hợp đột biến thay thế cặp nucleotide tại vị trí này bằng một cặp nucleotide khác?',
+          answer: '3',
+          accept: ['3', 'ba'],
+          explain: 'Có 4 loại cặp nucleotide (A–T, T–A, G–C, C–G). Thay thế bằng một cặp khác → 3 trường hợp.'
+        },
+        {
+          topic: 'Điều hòa gene',
+          q: 'Trong mô hình điều hòa operon lac, xét các sự kiện sau khi môi trường đang thiếu glucose và được bổ sung lactose. Hãy ghi thứ tự phù hợp của các sự kiện.',
+          list: [
+            'Một phần lactose được chuyển thành allolactose. Allolactose gắn và làm đổi cấu hình protein ức chế.',
+            'Các enzyme β-galactosidase, permease và transacetylase được tổng hợp với tốc độ cao.',
+            'RNA polymerase khởi động phiên mã các gene cấu trúc.',
+            'Protein ức chế mất khả năng gắn và rời vùng vận hành.'
+          ],
+          answer: '1432',
+          accept: ['1432', '1-4-3-2', '1,4,3,2', '1→4→3→2'],
+          explain: 'Lactose → allolactose (1) → protein ức chế đổi cấu hình và rời vùng vận hành (4) → RNA polymerase phiên mã (3) → enzyme được tổng hợp (2).'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Ở một loài động vật, một locus trên nhiễm sắc thể thường có bốn allele A1, A2, A3 và A4. Bảng sau thể hiện các allele ở năm cá thể, gồm một cá thể bố và bốn cá thể con của cùng một cặp bố mẹ. Hãy xác định kiểu gene của mẹ và ghi các chỉ số allele theo thứ tự tăng dần.',
+          table: {
+            head: ['Cá thể', '1', '2', '3', '4', '5'],
+            rows: [['Kiểu gene', 'A1A3', 'A3A4', 'A2A3', 'A2A4', 'A1A2']]
+          },
+          answer: '14',
+          accept: ['14', '1,4', '1-4', 'A1A4'],
+          explain: 'Bố là cá thể 3 (A2A3); mẹ phải có A1 và A4 để cùng bố tạo ra các con A1A3, A3A4, A2A4, A1A2. Vậy mẹ là A1A4 → 14.'
+        },
+        {
+          topic: 'Nhiễm sắc thể',
+          image: 'img/sinh/1/image3.png',
+          imageAlt: 'Sơ đồ các thể đột biến mất đoạn và các gene bị mất',
+          q: 'Ở ruồi giấm, người ta phát hiện có 7 thể đột biến mất đoạn trên một NST (kí hiệu từ A đến G), các vùng bị mất liên quan đến 7 gene khác nhau (từ 1 đến 7). Quá trình nghiên cứu đã phát hiện các gene bị mất ở các thể đột biến và mô tả kết quả trong hình bên. Hãy viết thứ tự 4 gene đầu tiên, trong nhóm 7 gene đang xét, tính từ vị trí gần đầu mút (đánh dấu mũi tên).',
+          answer: '3617',
+          accept: ['3617', '3-6-1-7', '3,6,1,7'],
+          explain: 'Thứ tự các gene từ trái sang phải là 5 – 2 – 4 – 7 – 1 – 6 – 3. Tính từ đầu mút có mũi tên (bên phải): 3, 6, 1, 7 → 3617.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Ở người, gene quy định nhóm máu trong hệ ABO có 3 allele, trong đó allele IA và IB là đồng trội, cả 2 allele này trội hoàn toàn so với allele IO. Sự tương tác giữa các allele này quy định nhóm máu như bảng sau. Cặp bố mẹ nào sau đây theo lý thuyết đời con sẽ có nhiều khả năng có nhóm máu AB nhất?',
+          table: {
+            head: ['Kiểu gene', 'IAIA', 'IAIO', 'IBIB', 'IBIO', 'IAIB', 'IOIO'],
+            rows: [['Nhóm máu', 'A', 'A', 'B', 'B', 'AB', 'O']]
+          },
+          list: [
+            'Bố nhóm A, mẹ nhóm O.',
+            'Bố nhóm AB, mẹ nhóm O.',
+            'Bố nhóm AB, mẹ nhóm B.',
+            'Bố nhóm B, mẹ nhóm O.'
+          ],
+          answer: '3',
+          accept: ['3', 'ba', 'phương án 3'],
+          explain: 'AB × B có thể cho AB với tỉ lệ 25–50%; A × O, AB × O và B × O đều không thể sinh con nhóm AB.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Bố mẹ cùng có nhóm máu A sinh con trai đầu lòng có nhóm máu O. Khả năng một người con tiếp theo của họ có nhóm máu A là bao nhiêu %? Đáp án làm tròn đến hàng đơn vị.',
+          answer: '75',
+          accept: ['75', '75%'],
+          explain: 'Bố mẹ nhóm A sinh con nhóm O → bố mẹ đều IAIO. IAIO × IAIO → 3/4 nhóm A = 75%.'
         }
       ]
     },
@@ -354,6 +492,116 @@ window.SINH_QUIZ = {
           ],
           answer: 1,
           explain: 'Bệnh A do aa; người bệnh A luôn truyền allele a nên con đều aa và mắc bệnh A, không thể hoàn toàn bình thường. Các ý còn lại đúng: bệnh B (A–bb) có 2 × 3 = 6 kiểu gene; aa × A–bb có thể sinh aa bb; AaBbDd × AaBbDd có thể sinh aabbdd.'
+        }
+      ],
+      trueFalse: [
+        {
+          topic: 'Di truyền phân tử',
+          image: 'img/sinh/2/image5.jpg',
+          imageAlt: 'Các giai đoạn phiên mã ở sinh vật nhân sơ',
+          q: 'Hình dưới đây mô tả các giai đoạn phiên mã ở sinh vật nhân sơ. Mỗi phát biểu sau là đúng hay sai?',
+          statements: [
+            { text: 'Trong quá trình này, enzyme RNA polymerase bám vào vùng khởi động của gene để bắt đầu quá trình phiên mã.', answer: true, explain: 'RNA polymerase bám vào vùng khởi động (promoter) để khởi đầu phiên mã.' },
+            { text: 'Enzyme RNA polymerase trượt dọc theo mạch mã gốc trên gene theo chiều 3’ – 5’ để tổng hợp RNA có chiều 5’ → 3’.', answer: true, explain: 'Mạch mã gốc được đọc theo chiều 3’ → 5’, RNA tổng hợp theo chiều 5’ → 3’.' },
+            { text: 'Nucleotide loại T của môi trường được lắp bổ sung với nucleotide loại A trên mạch khuôn của gene.', answer: false, explain: 'Trong phiên mã, nucleotide U của môi trường bắt cặp với A trên mạch khuôn, không phải T.' },
+            { text: 'Trên phân tử mRNA đang được tổng hợp, nucleotide mới được thêm vào đầu 5’.', answer: false, explain: 'Nucleotide mới được gắn vào đầu 3’OH của RNA đang tổng hợp.' }
+          ],
+          explain: 'Phiên mã ở sinh vật nhân sơ: RNA polymerase bám promoter, đọc mạch gốc 3’ → 5’ và tổng hợp RNA 5’ → 3’.'
+        },
+        {
+          topic: 'Công nghệ gene',
+          image: 'img/sinh/2/image6.png',
+          imageAlt: 'Quy trình tạo cây ngô chuyển gene Bt',
+          q: 'Vi khuẩn Bacillus thuringiensis (Bt) mang gene mã hóa protein Cry (độc tố Bt) có khả năng gây độc và tiêu diệt sâu đục thân hại ngô. Vi khuẩn Agrobacterium tumefaciens có khả năng chuyển gene vào nhiễm sắc thể của tế bào thực vật nhờ một loại plasmid đặc biệt. Bằng công nghệ chuyển gene, các nhà khoa học đã tạo ra giống ngô chuyển gene Bt có khả năng tự tổng hợp protein này nhằm hạn chế tác hại của sâu bệnh (hình dưới). Mỗi phát biểu sau là đúng hay sai?',
+          statements: [
+            { text: 'Gene Bt được lấy từ hệ gene của Bacillus thuringiensis, còn plasmid thể truyền lấy từ Agrobacterium tumefaciens.', answer: true, explain: 'Gene Bt có nguồn gốc từ B. thuringiensis; plasmid thể truyền lấy từ A. tumefaciens.' },
+            { text: 'Quá trình tạo DNA tái tổ hợp phải sử dụng enzyme cắt giới hạn (restriction enzyme) và enzyme nối (ligase).', answer: true, explain: 'Restriction enzyme cắt DNA và ligase nối các đoạn để tạo DNA tái tổ hợp.' },
+            { text: 'Cây ngô chuyển gene sau khi tái sinh từ nuôi cấy mô sẽ chứa gene Bt trong tất cả các tế bào sinh dưỡng.', answer: true, explain: 'Tế bào ngô chuyển gene được nuôi cấy mô tái sinh thành cây; mọi tế bào sinh dưỡng đều mang gene Bt.' },
+            { text: 'Quá trình phiên mã và dịch mã tổng hợp độc tố Bt trong cây ngô được thực hiện hoàn toàn bởi bộ máy sinh tổng hợp của tế bào thực vật.', answer: true, explain: 'Sau khi vào tế bào ngô, gene Bt được bộ máy phiên mã và dịch mã của tế bào thực vật biểu hiện.' }
+          ],
+          explain: 'Cây ngô chuyển gene Bt mang gene độc tố Bt trong hệ gene và tự tổng hợp protein diệt sâu.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Ở một loài thực vật, xét 1 locus gene gồm 2 allele nằm trên NST thường. Allele A quy định hoa tím trội hoàn toàn so với allele a quy định hoa trắng. Cho hai cây hoa tím (P) dị hợp lai với nhau (Aa × Aa). Giả sử các allele phân li bình thường, các kiểu gene có sức sống như nhau. Mỗi phát biểu sau là đúng hay sai?',
+          statements: [
+            { text: 'Mỗi cây Aa khi giảm phân tạo 2 loại giao tử A và a với tỉ lệ bằng nhau (1A : 1a).', answer: true, explain: 'Aa giảm phân bình thường cho 1/2 A và 1/2 a.' },
+            { text: 'Đời con F1 của phép lai thu được tỉ lệ kiểu gene lý thuyết là 1AA : 2Aa : 1aa.', answer: true, explain: 'Aa × Aa → 1/4 AA : 2/4 Aa : 1/4 aa.' },
+            { text: 'Nếu F1 thu được 120 cây con, theo tỉ lệ lí thuyết, số cây hoa trắng thu được khoảng 30 cây.', answer: true, explain: 'Hoa trắng aa = 1/4 × 120 = 30 cây.' },
+            { text: 'Cho một cây hoa tím bất kỳ ở F1 lai với cây hoa tím (P), luôn thu được tỉ lệ kiểu hình phân tính 3 hoa tím : 1 hoa trắng.', answer: false, explain: 'F1 hoa tím có thể là AA; AA × Aa cho 100% hoa tím, không phân tính 3 : 1.' }
+          ],
+          explain: 'Phép lai Aa × Aa cho 3 tím : 1 trắng; cây F1 tím có thể đồng hợp hoặc dị hợp.'
+        },
+        {
+          topic: 'Tương tác gene',
+          image: 'img/sinh/2/image7.png',
+          imageAlt: 'Sơ đồ hình thành màu hoa qua hai enzyme A và B',
+          q: 'Cho sơ đồ khái quát sự hình thành màu hoa ở một loài thực vật như sau. Giả sử rằng chất I và chất II có màu trắng, chất III có màu đỏ. Mỗi nhận định sau đây là Đúng hay Sai?',
+          statements: [
+            { text: 'Tính trạng màu hoa do hai gene không allele tương tác cộng gộp hình thành.', answer: false, explain: 'Đây là tương tác bổ sung (cần cả enzyme A và B), không phải cộng gộp.' },
+            { text: 'Kiểu hình hoa màu trắng trong quần thể có tối đa 5 kiểu gene quy định.', answer: true, explain: 'Hoa trắng gồm AAbb, Aabb, aaBB, aaBb, aabb = 5 kiểu gene.' },
+            { text: 'Phép lai AaBb × aabb cho đời con có kiểu hình hoa màu đỏ chiếm tỉ lệ 50%.', answer: false, explain: 'AaBb × aabb → AaBb (đỏ) = 1/4 = 25%, không phải 50%.' },
+            { text: 'Giao phấn giữa hai cây (P) đều có hoa màu trắng thuần chủng, thu được F1. Cho F1 tự thụ phấn, thu được F2. Chọn ngẫu nhiên hai cây có hoa màu đỏ ở F2 cho giao phấn với nhau. Cho biết không có đột biến xảy ra, tính theo lí thuyết, xác suất để xuất hiện cây hoa màu trắng có kiểu gene đồng hợp lặn ở F3 là 1/81.', answer: true, explain: 'F1 AaBb; F2 đỏ gồm 1 AABB : 2 AABb : 2 AaBB : 4 AaBb. Chọn 2 cây đỏ: chỉ AaBb × AaBb mới cho aabb, xác suất (4/9)² × 1/16 = 1/81.' }
+          ],
+          explain: 'Chất III đỏ chỉ được tạo khi có cả enzyme A và B → kiểu gene A–B– quy định hoa đỏ.'
+        }
+      ],
+      shortAnswer: [
+        {
+          topic: 'Di truyền phân tử',
+          image: 'img/sinh/2/image8.png',
+          imageAlt: 'Sơ đồ cơ chế tái bản DNA ở chạc ba tái bản',
+          q: 'Hình sau đây mô tả cơ chế tái bản DNA. Dựa vào sơ đồ, những phát biểu nào dưới đây chính xác? (Nếu có nhiều hơn 01 phát biểu đúng, hãy xác định đáp án theo đúng thứ tự lớn dần.)',
+          list: [
+            '[a], [c], [d] lần lượt là enzyme tháo xoắn, DNA polymerase, ligase.',
+            'Mô tả một nửa của một đơn vị tái bản.',
+            '[b] đoạn này có đầu 3’OH để nucleotide tự do đầu tiên của mạch mới gắn vào.',
+            'DNA polymerase tổng hợp mạch dẫn đầu và mạch gián đoạn đều theo chiều 3’ → 5’, nhưng mạch gián đoạn cần nhiều đoạn mồi RNA hơn.',
+            'Trình tự 12345 chính là CATGA.'
+          ],
+          answer: '1235',
+          accept: ['1235', '1-2-3-5', '1,2,3,5'],
+          explain: '1 đúng: a – helicase, c – DNA polymerase, d – ligase. 2 đúng: hình chỉ mô tả một chạc ba (một nửa đơn vị tái bản). 3 đúng: đoạn mồi RNA có đầu 3’OH để DNA polymerase gắn nucleotide. 4 sai: DNA polymerase tổng hợp cả hai mạch theo chiều 5’ → 3’. 5 đúng: mạch mới bổ sung với G T A C T là C A T G A → 12345 = CATGA.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Cho phép lai P: Aa × Aa. Nếu thu được 360 hợp tử phát triển bình thường, theo lý thuyết có bao nhiêu hợp tử mang kiểu gene aa ở đời F1?',
+          answer: '90',
+          accept: ['90'],
+          explain: 'Aa × Aa → 1/4 aa; 360 × 1/4 = 90 hợp tử.'
+        },
+        {
+          topic: 'Đột biến',
+          q: 'Trong trường hợp đột biến thay thế một cặp nucleotide xảy ra trong vùng mã hóa của gene (không tính bộ ba mở đầu và bộ ba kết thúc), nếu đột biến không làm xuất hiện sớm bộ ba kết thúc thì chuỗi polypeptide do gene mã hóa có nhiều nhất bao nhiêu amino acid bị thay đổi?',
+          answer: '1',
+          accept: ['1', 'một'],
+          explain: 'Thay thế một cặp nucleotide chỉ làm đổi một bộ ba, nên nhiều nhất 1 amino acid bị thay đổi.'
+        },
+        {
+          topic: 'Nhiễm sắc thể',
+          image: 'img/sinh/2/image9.png',
+          imageAlt: 'Đoạn sợi nhiễm sắc thể 10 nm gồm các nucleosome',
+          q: 'Cho một đoạn của sợi nhiễm sắc thể có đường kính 10 nm (sợi cơ bản) như hình dưới đây. Tính tổng số phân tử protein histone trong các nucleosome của đoạn sợi này.',
+          answer: '48',
+          accept: ['48'],
+          explain: 'Hình có 6 nucleosome; mỗi nucleosome chứa 8 phân tử histone → 6 × 8 = 48.'
+        },
+        {
+          topic: 'Điều hòa gene',
+          image: 'img/sinh/2/image10.png',
+          imageAlt: 'Sơ đồ điều hòa biểu hiện gene ở operon lac khi có lactose',
+          q: 'Hình dưới đây mô tả cơ chế điều hòa biểu hiện gene ở operon lac của vi khuẩn E. coli trong môi trường có lactose. Khi môi trường có lactose, protein ức chế sẽ không bám vào được vùng O, RNA polymerase liên kết vào P, nhờ đó quá trình phiên mã xảy ra. Vị trí nào là nguyên nhân khiến cho protein ức chế bị bất hoạt?',
+          answer: '3',
+          accept: ['3', 'vị trí 3', 'lactose'],
+          explain: 'Lactose (vị trí 3) gắn vào protein ức chế (vị trí 4) làm nó đổi cấu hình, không bám được vào vùng O.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Cho một cây có kiểu gene AaBbCc tự thụ phấn. Biết rằng các cặp gene phân li độc lập và các allele trội là trội hoàn toàn. Theo lí thuyết, tỉ lệ cây mang cả 3 tính trạng trội ở đời con là bao nhiêu (làm tròn kết quả đến hai chữ số thập phân)?',
+          answer: '0.42',
+          answerLabel: '0,42',
+          accept: ['0.42', '0,42', '42%', '0.421875', '0,421875', '27/64'],
+          explain: 'AaBbCc tự thụ: A–B–C– = (3/4)³ = 27/64 = 0,421875 ≈ 0,42.'
         }
       ]
     }

@@ -1,5 +1,6 @@
 /* ==========================================================================
-   TRẮC NGHIỆM SINH HỌC 12 — luyện tập & thi thử ABCD
+   TRẮC NGHIỆM SINH HỌC 12 — luyện tập & thi thử 3 phần
+   Phần I: ABCD · Phần II: đúng/sai · Phần III: trả lời ngắn.
    Không phụ thuộc renderer Tiếng Anh/Hóa học.
    - Tự động lưu bài đang làm theo từng đề + chế độ.
    - Đồng bộ tiến trình và điểm xếp hạng lên Firebase khi đăng nhập.
@@ -11,13 +12,20 @@
   if (!DATA || !DATA.exams || !DATA.exams.length) return;
 
   var LETTERS = ['A', 'B', 'C', 'D'];
+  var TF_LABELS = ['a', 'b', 'c', 'd'];
   var BEST_KEY = 'ontap:sinh-quiz-best';
   var PROGRESS_PREFIX = 'ontap:sinh-quiz-progress:';
   var MODES = ['exam', 'practice'];
   var MODE = { exam: 'Thi thử', practice: 'Luyện tập' };
+  var PART_LABEL = {
+    1: 'Phần I · ABCD',
+    2: 'Phần II · Đúng/Sai',
+    3: 'Phần III · Trả lời ngắn'
+  };
+  var PART_SHORT = { 1: 'Phần I', 2: 'Phần II', 3: 'Phần III' };
   var DESCS = {
-    mh: 'Đề minh họa HKI, mã 101: DNA – gene – mã di truyền – đột biến – công nghệ gene – Mendel – tương tác gene.',
-    de2: 'Đề cuối HKI, mã 111: di truyền phân tử, điều hòa operon Lac, đột biến, công nghệ gene và các quy luật di truyền.'
+    mh: 'Đề minh họa HKI, mã 101: 18 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn về DNA – gene – mã di truyền – đột biến – công nghệ gene – Mendel – tương tác gene.',
+    de2: 'Đề cuối HKI, mã 111: 17 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn về di truyền phân tử, điều hòa operon Lac, đột biến, công nghệ gene và các quy luật di truyền.'
   };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -51,6 +59,11 @@
     return rounded.toFixed(2).replace('.', ',');
   }
 
+  function fmtPoint(n) {
+    var rounded = Math.round((Number(n) || 0) * 100) / 100;
+    return String(rounded).replace('.', ',');
+  }
+
   function fmtDate(ts) {
     if (!ts) return '—';
     var d = new Date(ts);
@@ -66,6 +79,179 @@
   function cloudApi() { return window.OntapCloud || null; }
   function progressKey(id, mode) { return PROGRESS_PREFIX + id + ':' + mode; }
   function scoreCategory(id, mode) { return 'sinh:' + id + ':' + mode; }
+
+  /* ---------- Danh sách câu hỏi 3 phần ---------- */
+  var itemCache = {};
+
+  function examItems(exam) {
+    if (!exam) return [];
+    if (itemCache[exam.id]) return itemCache[exam.id];
+    var list = [];
+    (exam.questions || []).forEach(function (q) {
+      list.push({ type: 'mcq', part: 1, data: q });
+    });
+    (exam.trueFalse || []).forEach(function (q) {
+      list.push({ type: 'tf', part: 2, data: q });
+    });
+    (exam.shortAnswer || []).forEach(function (q) {
+      list.push({ type: 'short', part: 3, data: q });
+    });
+    itemCache[exam.id] = list;
+    return list;
+  }
+
+  function items() { return examItems(state.exam); }
+  function total() { return state.exam ? items().length : 0; }
+
+  function emptyAnswer(item) {
+    if (item.type === 'tf') return [null, null, null, null];
+    if (item.type === 'short') return '';
+    return null;
+  }
+
+  function normalizeAnswer(item, v) {
+    if (item.type === 'mcq') {
+      return (typeof v === 'number' && v >= 0 && v < item.data.options.length) ? v : null;
+    }
+    if (item.type === 'tf') {
+      var out = [null, null, null, null];
+      if (Array.isArray(v)) {
+        for (var i = 0; i < 4; i++) out[i] = (v[i] === true || v[i] === false) ? v[i] : null;
+      }
+      return out;
+    }
+    return typeof v === 'string' ? v : '';
+  }
+
+  function tfComplete(ans) {
+    return Array.isArray(ans) && ans.length === 4 && ans.every(function (v) {
+      return v === true || v === false;
+    });
+  }
+
+  function tfTouched(ans) {
+    return Array.isArray(ans) && ans.some(function (v) {
+      return v === true || v === false;
+    });
+  }
+
+  function isAnswered(item, ans) {
+    if (item.type === 'mcq') return ans != null;
+    if (item.type === 'tf') return tfComplete(ans);
+    return String(ans == null ? '' : ans).trim() !== '';
+  }
+
+  function isTouched(item, ans) {
+    if (item.type === 'mcq') return ans != null;
+    if (item.type === 'tf') return tfTouched(ans);
+    return String(ans == null ? '' : ans).trim() !== '';
+  }
+
+  function answeredCount() {
+    var list = items();
+    return state.answers.reduce(function (n, a, i) {
+      return n + (list[i] && isAnswered(list[i], a) ? 1 : 0);
+    }, 0);
+  }
+
+  function blankCount() {
+    var list = items();
+    return state.answers.reduce(function (n, a, i) {
+      return n + (list[i] && isTouched(list[i], a) ? 0 : 1);
+    }, 0);
+  }
+
+  /* ---------- Chấm điểm: P1 4,5 · P2 4,0 · P3 1,5 ---------- */
+  function part1Count() {
+    return state.exam && state.exam.questions ? state.exam.questions.length : 0;
+  }
+
+  function itemMax(item) {
+    if (item.type === 'mcq') return part1Count() ? 4.5 / part1Count() : 0;
+    if (item.type === 'tf') return 1;
+    return 0.25;
+  }
+
+  function tfPoints(correctCount) {
+    var table = [0, 0.1, 0.25, 0.5, 1];
+    var i = Math.max(0, Math.min(4, correctCount));
+    return table[i];
+  }
+
+  function normalizeShort(v) {
+    return String(v == null ? '' : v).trim().toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/[−–—]/g, '-')
+      .replace(/,/g, '.');
+  }
+
+  function shortMatches(input, q) {
+    var raw = normalizeShort(input);
+    if (!raw) return false;
+    var target = normalizeShort(q.answer);
+    var accepts = [target];
+    (q.accept || []).forEach(function (a) { accepts.push(normalizeShort(a)); });
+
+    var cands = [raw];
+    if (raw.charAt(raw.length - 1) === '%') cands.push(raw.slice(0, -1));
+    cands.push(raw.replace(/[^0-9.\-]/g, ''));
+    cands.push(raw.replace(/[^0-9]/g, ''));
+
+    for (var i = 0; i < cands.length; i++) {
+      if (cands[i] && accepts.indexOf(cands[i]) >= 0) return true;
+    }
+
+    var targetNum = parseFloat(target);
+    if (!isNaN(targetNum)) {
+      for (var j = 0; j < cands.length; j++) {
+        var n = parseFloat(cands[j]);
+        if (!isNaN(n) && Math.abs(n - targetNum) < 1e-9) return true;
+      }
+      if (raw.charAt(raw.length - 1) === '%') {
+        var p = parseFloat(raw);
+        if (!isNaN(p) && Math.abs(p / 100 - targetNum) < 1e-9) return true;
+      }
+    }
+    return false;
+  }
+
+  function itemPoints(item, ans) {
+    if (item.type === 'mcq') return ans === item.data.answer ? itemMax(item) : 0;
+    if (item.type === 'tf') {
+      var c = 0;
+      for (var i = 0; i < 4; i++) {
+        if (Array.isArray(ans) && ans[i] === item.data.statements[i].answer) c++;
+      }
+      return tfPoints(c);
+    }
+    return shortMatches(ans, item.data) ? 0.25 : 0;
+  }
+
+  function itemState(item, ans) {
+    var max = itemMax(item);
+    var pts = itemPoints(item, ans);
+    if (pts >= max - 1e-9) return 'full';
+    if (pts > 0) return 'partial';
+    return 'zero';
+  }
+
+  function partPoints(part) {
+    var sum = 0, max = 0;
+    var list = items();
+    list.forEach(function (item, i) {
+      if (item.part !== part) return;
+      sum += itemPoints(item, state.answers[i]);
+      max += itemMax(item);
+    });
+    return { points: sum, max: max };
+  }
+
+  function totalPoints() {
+    var sum = 0;
+    var list = items();
+    list.forEach(function (item, i) { sum += itemPoints(item, state.answers[i]); });
+    return Math.round(sum * 100) / 100;
+  }
 
   /* ---------- Kỷ lục theo đề + chế độ ---------- */
   function normalizeBest(raw) {
@@ -152,18 +338,14 @@
     result: null,
     freshStart: false,
     scoreKey: '',
-    cloudBaseAt: 0
+    cloudBaseAt: 0,
+    checked: {},
+    inputTimer: null
   };
 
   var els = {};
   var lbExam = DATA.exams[0].id;
   var lbMode = 'exam';
-
-  function total() { return state.exam ? state.exam.questions.length : 0; }
-
-  function answeredCount() {
-    return state.answers.reduce(function (n, a) { return n + (a == null ? 0 : 1); }, 0);
-  }
 
   function currentElapsed() {
     if (!state.exam) return 0;
@@ -189,11 +371,14 @@
     els.modeBadge = $('#sq-mode-badge');
     els.clock = $('#sq-clock');
     els.qTopic = $('#sq-q-topic');
+    els.qPart = $('#sq-q-part');
     els.qCount = $('#sq-q-count');
     els.qText = $('#sq-q-text');
     els.figure = $('#sq-figure');
     els.img = $('#sq-img');
     els.caption = $('#sq-caption');
+    els.qList = $('#sq-q-list');
+    els.tableWrap = $('#sq-table-wrap');
     els.options = $('#sq-options');
     els.explain = $('#sq-explain');
     els.prev = $('#sq-prev');
@@ -207,6 +392,7 @@
     els.score = $('#sq-score');
     els.resultNote = $('#sq-result-note');
     els.stats = $('#sq-stats');
+    els.parts = $('#sq-parts');
     els.topics = $('#sq-topics');
     els.reviewList = $('#sq-review-list');
     els.lbPicker = $('#sq-lb-picker');
@@ -225,23 +411,28 @@
   function renderExamList() {
     var best = readBest();
     els.list.innerHTML = DATA.exams.map(function (exam) {
-      var n = exam.questions.length;
+      var list = examItems(exam);
+      var n = list.length;
+      var n1 = (exam.questions || []).length;
+      var n2 = (exam.trueFalse || []).length;
+      var n3 = (exam.shortAnswer || []).length;
       var b = best[exam.id] || {};
       var bestBits = [];
       if (b.exam) bestBits.push('Thi thử ' + fmtScore(b.exam.score));
       if (b.practice) bestBits.push('Luyện tập ' + fmtScore(b.practice.score));
       var bestText = bestBits.length ? ('Kỷ lục: ' + bestBits.join(' · ')) : 'Chưa làm trên thiết bị này';
       var color = exam.id === 'mh' ? '#0f766e' : '#0891b2';
-      var desc = DESCS[exam.id] || 'Trắc nghiệm ABCD theo cấu trúc đề kiểm tra học kì I.';
+      var desc = DESCS[exam.id] || 'Bài kiểm tra 3 phần theo cấu trúc đề học kì I.';
       return ''
         + '<article class="sq-exam-card">'
         + '<div class="sq-exam-band" style="--band:' + color + '">'
-        + '<small>' + esc(exam.code) + ' · ' + n + ' CÂU ABCD</small>'
+        + '<small>' + esc(exam.code) + ' · ' + n + ' CÂU · 3 PHẦN</small>'
         + '<h3>' + esc(exam.name) + '</h3>'
         + '</div>'
         + '<div class="sq-exam-body">'
         + '<p>' + esc(desc) + '</p>'
-        + '<div class="sq-exam-meta"><span>' + n + ' câu</span><span>' + exam.minutes + ' phút</span>'
+        + '<div class="sq-exam-meta"><span>' + n1 + ' ABCD</span><span>' + n2 + ' đúng/sai</span>'
+        + '<span>' + n3 + ' trả lời ngắn</span><span>' + exam.minutes + ' phút</span>'
         + '<span class="sq-best">' + esc(bestText) + '</span></div>'
         + '<div class="btn-row">'
         + '<button type="button" class="btn small" data-start="' + esc(exam.id) + '" data-mode="exam">Thi thử →</button>'
@@ -253,12 +444,18 @@
   }
 
   function savedHTML(examId) {
+    var exam = findExam(examId);
+    if (!exam) return '';
+    var examTotal = examItems(exam).length;
+    var examList = examItems(exam);
     var rows = MODES.map(function (mode) {
       var p = loadProgress(examId, mode);
       if (!p) return '';
-      var done = p.answers.reduce(function (n, a) { return n + (a == null ? 0 : 1); }, 0);
+      var done = examList.reduce(function (n, item, i) {
+        return n + (isAnswered(item, p.answers[i]) ? 1 : 0);
+      }, 0);
       return '<div class="sq-saved-row">'
-        + '<span><b>' + MODE[mode] + '</b> · ' + done + '/' + findExam(examId).questions.length
+        + '<span><b>' + MODE[mode] + '</b> · ' + done + '/' + examTotal
         + ' câu · lưu ' + esc(fmtDate(p.updatedAt)) + '</span>'
         + '<span class="sq-saved-actions">'
         + '<button type="button" class="sq-mini" data-resume="' + esc(examId) + '" data-mode="' + mode + '">Tiếp tục</button>'
@@ -298,6 +495,12 @@
         choose(Number(opt.getAttribute('data-index')));
         return;
       }
+      var tfBtn = e.target.closest('[data-tf]');
+      if (tfBtn && els.options.contains(tfBtn)) {
+        chooseTf(Number(tfBtn.getAttribute('data-tf')), tfBtn.getAttribute('data-val') === 'true');
+        return;
+      }
+      if (e.target.closest('#sq-short-check')) { checkShort(); return; }
       var pal = e.target.closest('[data-goto]');
       if (pal && els.palette.contains(pal)) {
         go(Number(pal.getAttribute('data-goto')));
@@ -320,6 +523,12 @@
       if (e.target.closest('#sq-other')) { showIntro(); return; }
     });
 
+    document.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'sq-short-input') {
+        onShortInput(e.target.value);
+      }
+    });
+
     document.addEventListener('change', function (e) {
       if (e.target && e.target.id === 'sq-lb-exam') {
         lbExam = e.target.value;
@@ -332,12 +541,20 @@
 
     document.addEventListener('keydown', function (e) {
       if (!els.quiz || els.quiz.hidden || state.submitted) return;
-      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+        if (e.key === 'Enter' && e.target.id === 'sq-short-input') {
+          e.preventDefault();
+          checkShort();
+        }
+        return;
+      }
+      var item = items()[state.current];
+      if (!item) return;
       var k = e.key;
-      if (/^[a-dA-D]$/.test(k)) {
+      if (item.type === 'mcq' && /^[a-dA-D]$/.test(k)) {
         choose(LETTERS.indexOf(k.toUpperCase()));
         e.preventDefault();
-      } else if (/^[1-4]$/.test(k)) {
+      } else if (item.type === 'mcq' && /^[1-4]$/.test(k)) {
         choose(Number(k) - 1);
         e.preventDefault();
       } else if (k === 'ArrowRight') {
@@ -378,11 +595,11 @@
     stopTimer();
     state.exam = exam;
     state.mode = mode;
-    state.answers = exam.questions.map(function (q, i) {
+    state.answers = examItems(exam).map(function (item, i) {
       var v = saved && saved.answers ? saved.answers[i] : null;
-      return (typeof v === 'number' && v >= 0 && v < q.options.length) ? v : null;
+      return normalizeAnswer(item, v);
     });
-    state.current = Math.max(0, Math.min(exam.questions.length - 1,
+    state.current = Math.max(0, Math.min(examItems(exam).length - 1,
       saved && typeof saved.current === 'number' ? saved.current : 0));
     state.startedAt = saved && typeof saved.startedAt === 'number' ? saved.startedAt : Date.now();
     state.deadline = mode === 'exam'
@@ -400,6 +617,8 @@
     state.freshStart = !saved;
     state.scoreKey = '';
     state.cloudBaseAt = saved ? Number(saved.updatedAt) || 0 : 0;
+    state.checked = {};
+    if (state.inputTimer) { clearTimeout(state.inputTimer); state.inputTimer = null; }
 
     els.intro.hidden = true;
     els.result.hidden = true;
@@ -477,12 +696,46 @@
     }
   }
 
-  function renderQuestion() {
-    var q = state.exam.questions[state.current];
-    var chosen = state.answers[state.current];
-    var revealed = state.mode === 'practice' && chosen != null;
+  function figureHTML(q) {
+    if (!q || !q.image) return '';
+    return '<figure class="sq-figure">'
+      + '<img src="' + esc(q.image) + '" alt="' + esc(q.imageAlt || 'Hình minh họa câu hỏi') + '" loading="lazy">'
+      + (q.imageAlt ? '<figcaption>' + esc(q.imageAlt) + '</figcaption>' : '')
+      + '</figure>';
+  }
 
-    els.qTopic.textContent = q.topic;
+  function listHTML(q) {
+    if (!q || !q.list || !q.list.length) return '';
+    return '<ol class="sq-q-list">' + q.list.map(function (t) {
+      return '<li>' + esc(t) + '</li>';
+    }).join('') + '</ol>';
+  }
+
+  function tableHTML(q) {
+    if (!q || !q.table) return '';
+    var t = q.table;
+    var head = '<tr>' + (t.head || []).map(function (h) {
+      return '<th>' + esc(h) + '</th>';
+    }).join('') + '</tr>';
+    var rows = (t.rows || []).map(function (row) {
+      return '<tr>' + row.map(function (c) {
+        return '<td>' + esc(c) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<table class="sq-table">'
+      + (t.caption ? '<caption>' + esc(t.caption) + '</caption>' : '')
+      + '<thead>' + head + '</thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function renderQuestion() {
+    var item = items()[state.current];
+    if (!item) return;
+    var q = item.data;
+    var ans = state.answers[state.current];
+
+    els.qTopic.textContent = q.topic || '';
+    els.qPart.textContent = PART_LABEL[item.part];
+    els.qPart.setAttribute('data-part', item.part);
     els.qCount.textContent = 'Câu ' + (state.current + 1) + ' / ' + total();
     els.qText.textContent = q.q;
 
@@ -497,6 +750,25 @@
       els.img.alt = '';
       els.caption.textContent = '';
     }
+
+    els.qList.innerHTML = listHTML(q);
+    els.qList.hidden = !els.qList.innerHTML;
+    els.tableWrap.innerHTML = tableHTML(q);
+    els.tableWrap.hidden = !els.tableWrap.innerHTML;
+
+    if (item.type === 'mcq') renderMcq(item, ans);
+    else if (item.type === 'tf') renderTf(item, ans);
+    else renderShort(item, ans);
+
+    els.prev.disabled = state.current === 0;
+    els.next.disabled = state.current >= total() - 1;
+    var done = answeredCount();
+    els.footCount.textContent = 'Đã hoàn thành ' + done + '/' + total() + ' câu';
+  }
+
+  function renderMcq(item, chosen) {
+    var q = item.data;
+    var revealed = state.mode === 'practice' && chosen != null;
 
     els.options.innerHTML = q.options.map(function (text, i) {
       var cls = 'sq-option';
@@ -522,17 +794,133 @@
       els.explain.hidden = true;
       els.explain.innerHTML = '';
     }
+  }
 
-    els.prev.disabled = state.current === 0;
-    els.next.disabled = state.current >= total() - 1;
-    var done = answeredCount();
-    els.footCount.textContent = 'Đã chọn ' + done + '/' + total() + ' câu';
+  function renderTf(item, ans) {
+    var q = item.data;
+    var revealed = state.mode === 'practice';
+
+    els.options.innerHTML = '<div class="sq-tf-list">' + q.statements.map(function (st, i) {
+      var v = Array.isArray(ans) ? ans[i] : null;
+      var answered = v === true || v === false;
+      var rowCls = 'sq-tf-row';
+      if (answered && revealed) rowCls += (v === st.answer) ? ' is-correct' : ' is-wrong';
+
+      function btn(val, label) {
+        var cls = 'sq-tf-btn';
+        if (answered && v === val) cls += ' is-selected';
+        if (answered && revealed) {
+          if (st.answer === val) cls += ' is-correct';
+          else if (v === val) cls += ' is-wrong';
+        }
+        return '<button type="button" class="' + cls + '" data-tf="' + i + '" data-val="' + val + '" '
+          + 'aria-pressed="' + (answered && v === val) + '">' + label + '</button>';
+      }
+
+      return '<div class="' + rowCls + '">'
+        + '<span class="sq-tf-label">' + TF_LABELS[i] + ')</span>'
+        + '<p class="sq-tf-text">' + esc(st.text) + '</p>'
+        + '<div class="sq-tf-btns">'
+        + btn(true, 'Đúng')
+        + btn(false, 'Sai')
+        + '</div>'
+        + (answered && revealed
+          ? '<p class="sq-tf-explain">' + (v === st.answer ? 'Chính xác. ' : 'Chưa đúng. ') + esc(st.explain || '') + '</p>'
+          : '')
+        + '</div>';
+    }).join('') + '</div>';
+
+    if (revealed && tfComplete(ans)) {
+      els.explain.hidden = false;
+      els.explain.classList.remove('is-bad');
+      els.explain.innerHTML = '<b>Đã trả lời đủ 4 ý.</b> ' + esc(q.explain);
+    } else {
+      els.explain.hidden = true;
+      els.explain.innerHTML = '';
+    }
+  }
+
+  function renderShort(item, ans) {
+    var q = item.data;
+    var value = ans == null ? '' : String(ans);
+    var checked = !!state.checked[state.current];
+    var ok = checked && shortMatches(value, q);
+
+    els.options.innerHTML = '<div class="sq-short">'
+      + '<label for="sq-short-input">Nhập đáp án của bạn</label>'
+      + '<div class="sq-short-row">'
+      + '<input id="sq-short-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" '
+      + 'value="' + esc(value) + '" placeholder="Nhập số hoặc thứ tự...">'
+      + (state.mode === 'practice'
+        ? '<button type="button" class="btn small" id="sq-short-check">Xem đáp án</button>'
+        : '')
+      + '</div>'
+      + '</div>';
+
+    if (checked) {
+      els.explain.hidden = false;
+      els.explain.classList.toggle('is-bad', !ok);
+      els.explain.innerHTML = '<b>' + (ok ? 'Chính xác!' : 'Chưa đúng.') +
+        ' Đáp án: ' + esc(q.answerLabel || q.answer) + '.</b> ' + esc(q.explain || '');
+    } else {
+      els.explain.hidden = true;
+      els.explain.innerHTML = '';
+    }
   }
 
   function choose(index) {
     if (state.submitted || !state.exam) return;
-    if (index < 0 || index >= state.exam.questions[state.current].options.length) return;
+    var item = items()[state.current];
+    if (!item || item.type !== 'mcq') return;
+    if (index < 0 || index >= item.data.options.length) return;
     state.answers[state.current] = index;
+    renderQuestion();
+    renderPalette();
+    updateProgress();
+    saveProgress();
+  }
+
+  function chooseTf(statementIndex, val) {
+    if (state.submitted || !state.exam) return;
+    var item = items()[state.current];
+    if (!item || item.type !== 'tf') return;
+    if (statementIndex < 0 || statementIndex >= item.data.statements.length) return;
+    var ans = state.answers[state.current];
+    if (!Array.isArray(ans)) ans = [null, null, null, null];
+    ans[statementIndex] = val;
+    state.answers[state.current] = ans;
+    renderQuestion();
+    renderPalette();
+    updateProgress();
+    saveProgress();
+  }
+
+  function onShortInput(value) {
+    if (state.submitted || !state.exam) return;
+    var item = items()[state.current];
+    if (!item || item.type !== 'short') return;
+    state.answers[state.current] = value;
+    if (state.checked[state.current]) {
+      state.checked[state.current] = false;
+      els.explain.hidden = true;
+      els.explain.innerHTML = '';
+    }
+    renderPalette();
+    updateProgress();
+    if (state.inputTimer) clearTimeout(state.inputTimer);
+    state.inputTimer = setTimeout(function () {
+      state.inputTimer = null;
+      saveProgress();
+    }, 450);
+  }
+
+  function checkShort() {
+    if (state.mode !== 'practice' || state.submitted || !state.exam) return;
+    var item = items()[state.current];
+    if (!item || item.type !== 'short') return;
+    var input = $('#sq-short-input');
+    if (input) state.answers[state.current] = input.value;
+    state.checked[state.current] = true;
     renderQuestion();
     renderPalette();
     updateProgress();
@@ -542,6 +930,7 @@
   function go(index) {
     if (state.submitted || !state.exam) return;
     if (index < 0 || index >= total()) return;
+    if (state.inputTimer) { clearTimeout(state.inputTimer); state.inputTimer = null; }
     state.current = index;
     renderQuestion();
     renderPalette();
@@ -552,15 +941,22 @@
   }
 
   function renderPalette() {
-    els.palette.innerHTML = state.exam.questions.map(function (q, i) {
+    var list = items();
+    els.palette.innerHTML = list.map(function (item, i) {
+      var ans = state.answers[i];
       var cls = '';
-      if (state.answers[i] != null) cls += ' is-answered';
+      if (isAnswered(item, ans)) cls += ' is-answered';
+      else if (isTouched(item, ans)) cls += ' is-partial';
       if (i === state.current) cls += ' is-current';
       if (state.submitted) {
-        if (state.answers[i] === q.answer) cls += ' is-correct';
+        var st = itemState(item, ans);
+        if (st === 'full') cls += ' is-correct';
+        else if (st === 'partial') cls += ' is-partial-score';
         else cls += ' is-wrong';
       }
-      return '<button type="button" class="' + cls + '" data-goto="' + i + '" aria-label="Câu ' + (i + 1) + '">' + (i + 1) + '</button>';
+      return '<button type="button" class="' + cls + '" data-goto="' + i + '" data-part="' + item.part + '" '
+        + 'title="Câu ' + (i + 1) + ' · ' + PART_LABEL[item.part] + '" aria-label="Câu ' + (i + 1) + '">'
+        + (i + 1) + '</button>';
     }).join('');
   }
 
@@ -568,13 +964,13 @@
     var done = answeredCount();
     var pct = total() ? Math.round(done * 100 / total()) : 0;
     els.progressBar.style.width = pct + '%';
-    els.progressText.textContent = done + '/' + total() + ' câu đã chọn (' + pct + '%)';
+    els.progressText.textContent = done + '/' + total() + ' câu đã hoàn thành (' + pct + '%)';
   }
 
   function saveProgress() {
     if (!state.exam || state.submitted) return;
     var payload = {
-      v: 1,
+      v: 2,
       id: state.exam.id,
       mode: state.mode,
       answers: state.answers,
@@ -638,9 +1034,9 @@
 
   function confirmSubmit() {
     if (state.submitted) return;
-    var blank = total() - answeredCount();
-    if (blank > 0) {
-      var msg = 'Bạn còn ' + blank + ' câu chưa chọn. Vẫn nộp bài?';
+    var missing = total() - answeredCount();
+    if (missing > 0) {
+      var msg = 'Bạn còn ' + missing + ' câu chưa hoàn thành (có thể còn ý chưa chọn). Vẫn nộp bài?';
       if (!window.confirm(msg)) return;
     }
     submit(false);
@@ -654,16 +1050,26 @@
     state.submitted = true;
     state.auto = !!auto;
     stopTimer();
+    if (state.inputTimer) { clearTimeout(state.inputTimer); state.inputTimer = null; }
 
-    var correct = 0, wrong = 0, blank = 0;
-    state.exam.questions.forEach(function (q, i) {
-      if (state.answers[i] == null) blank++;
-      else if (state.answers[i] === q.answer) correct++;
-      else wrong++;
+    var full = 0, partial = 0, zero = 0;
+    var list = items();
+    list.forEach(function (item, i) {
+      var st = itemState(item, state.answers[i]);
+      if (st === 'full') full++;
+      else if (st === 'partial') partial++;
+      else zero++;
     });
-    var score = total() ? Math.round(correct * 1000 / total()) / 100 : 0;
+    var score = totalPoints();
 
-    state.result = { correct: correct, wrong: wrong, blank: blank, score: score, used: used };
+    state.result = {
+      correct: full,
+      partial: partial,
+      zero: zero,
+      blank: blankCount(),
+      score: score,
+      used: used
+    };
     removeProgress(examId, mode);
     saveBest(examId, mode, state.result);
     renderResult();
@@ -693,7 +1099,7 @@
     Promise.resolve(c.submitScore(scoreCategory(state.exam.id, state.mode), {
       score: r.score,
       max: 10,
-      percent: n ? Math.round(r.correct * 10000 / n) / 100 : 0,
+      percent: Math.round(r.score * 10 * 100) / 100,
       correct: r.correct,
       total: n,
       timeSec: r.used,
@@ -713,24 +1119,33 @@
     els.resultNote.textContent = state.auto
       ? 'Hết giờ — bài đã được nộp tự động. Xem lại các câu sai và lời giải bên dưới.'
       : r.blank > 0
-        ? 'Bạn còn ' + r.blank + ' câu chưa chọn. Hãy xem lại phần giải thích để nắm chắc kiến thức.'
-        : 'Bạn đã hoàn thành đủ ' + n + ' câu. Xem lại lời giải để củng cố kiến thức.';
+        ? 'Bạn còn ' + r.blank + ' câu chưa trả lời. Hãy xem lại phần giải thích để nắm chắc kiến thức.'
+        : r.partial > 0
+          ? 'Một số câu đúng/sai hoặc trả lời ngắn mới đạt điểm một phần. Xem lại lời giải để bổ sung.'
+          : 'Bạn đã hoàn thành đủ ' + n + ' câu. Xem lại lời giải để củng cố kiến thức.';
 
     els.stats.innerHTML = ''
-      + '<span>✅ Đúng ' + r.correct + '/' + n + '</span>'
-      + '<span>❌ Sai ' + r.wrong + '</span>'
-      + '<span>⬜ Bỏ trống ' + r.blank + '</span>'
+      + '<span>✅ Trọn điểm ' + r.correct + '/' + n + '</span>'
+      + '<span>◐ Một phần ' + r.partial + '</span>'
+      + '<span>❌ Chưa đạt ' + r.zero + '</span>'
       + '<span>⏱️ ' + fmtClock(r.used) + '</span>';
 
+    var p1 = partPoints(1), p2 = partPoints(2), p3 = partPoints(3);
+    els.parts.innerHTML = ''
+      + '<span>Phần I: ' + fmtPoint(p1.points) + '/' + fmtPoint(p1.max) + ' đ</span>'
+      + '<span>Phần II: ' + fmtPoint(p2.points) + '/' + fmtPoint(p2.max) + ' đ</span>'
+      + '<span>Phần III: ' + fmtPoint(p3.points) + '/' + fmtPoint(p3.max) + ' đ</span>';
+
     var topics = {};
-    state.exam.questions.forEach(function (q, i) {
-      if (!topics[q.topic]) topics[q.topic] = { correct: 0, total: 0 };
-      topics[q.topic].total++;
-      if (state.answers[i] === q.answer) topics[q.topic].correct++;
+    items().forEach(function (item, i) {
+      var name = item.data.topic || 'Khác';
+      if (!topics[name]) topics[name] = { points: 0, max: 0 };
+      topics[name].points += itemPoints(item, state.answers[i]);
+      topics[name].max += itemMax(item);
     });
     els.topics.innerHTML = Object.keys(topics).map(function (name) {
       var t = topics[name];
-      return '<span>' + esc(name) + ': ' + t.correct + '/' + t.total + '</span>';
+      return '<span>' + esc(name) + ': ' + fmtPoint(t.points) + '/' + fmtPoint(t.max) + ' đ</span>';
     }).join('');
 
     $$('.sq-filters button', els.result).forEach(function (b) {
@@ -752,27 +1167,55 @@
     });
   }
 
+  function reviewTag(item, ans) {
+    var st = itemState(item, ans);
+    if (st === 'full') return '<span class="tag-ok">Đúng</span>';
+    if (st === 'partial') {
+      return '<span class="tag-mid">Một phần · ' + fmtPoint(itemPoints(item, ans)) + '/' + fmtPoint(itemMax(item)) + ' đ</span>';
+    }
+    return '<span class="tag-bad">Chưa đạt</span>';
+  }
+
   function renderReview() {
     if (!state.result) return;
     var showWrong = state.filter === 'wrong';
-    var html = state.exam.questions.map(function (q, i) {
+    var html = items().map(function (item, i) {
+      var q = item.data;
       var chosen = state.answers[i];
-      var ok = chosen === q.answer;
-      if (showWrong && ok) return '';
-      var tag = chosen == null ? '<span class="tag-bad">Chưa chọn</span>' : ok ? '<span class="tag-ok">Đúng</span>' : '<span class="tag-bad">Sai</span>';
-      var opts = q.options.map(function (text, j) {
-        var cls = '';
-        if (j === q.answer) cls = 'is-correct';
-        else if (j === chosen) cls = 'is-chosen-bad';
-        return '<li class="' + cls + '"><b>' + LETTERS[j] + '.</b> ' + esc(text) + '</li>';
-      }).join('');
-      var fig = q.image ? '<div class="sq-figure"><img src="' + esc(q.image) + '" alt="' + esc(q.imageAlt || '') + '" loading="lazy"></div>' : '';
+      var st = itemState(item, chosen);
+      if (showWrong && st === 'full') return '';
+
+      var body = '';
+      if (item.type === 'mcq') {
+        body = '<ul class="sq-review-opts">' + q.options.map(function (text, j) {
+          var cls = '';
+          if (j === q.answer) cls = 'is-correct';
+          else if (j === chosen) cls = 'is-chosen-bad';
+          return '<li class="' + cls + '"><b>' + LETTERS[j] + '.</b> ' + esc(text) + '</li>';
+        }).join('') + '</ul>';
+      } else if (item.type === 'tf') {
+        body = '<ul class="sq-review-tf">' + q.statements.map(function (s, j) {
+          var v = Array.isArray(chosen) ? chosen[j] : null;
+          var cls = v == null ? 'is-blank' : (v === s.answer ? 'is-correct' : 'is-wrong');
+          return '<li class="' + cls + '"><b>' + TF_LABELS[j] + ')</b> ' + esc(s.text)
+            + '<span class="sq-review-ans">Bạn chọn: ' + (v == null ? '—' : (v ? 'Đúng' : 'Sai'))
+            + ' · Đáp án: ' + (s.answer ? 'Đúng' : 'Sai') + '</span>'
+            + (s.explain ? '<em>' + esc(s.explain) + '</em>' : '')
+            + '</li>';
+        }).join('') + '</ul>';
+      } else {
+        body = '<p class="sq-review-short"><b>Bạn trả lời:</b> ' + esc(chosen || '—')
+          + ' · <b>Đáp án:</b> ' + esc(q.answerLabel || q.answer) + '</p>';
+      }
+
       return ''
         + '<article class="sq-review-item">'
-        + '<header><span>Câu ' + (i + 1) + ' · ' + esc(q.topic) + '</span>' + tag + '</header>'
+        + '<header><span>Câu ' + (i + 1) + ' · ' + PART_SHORT[item.part] + ' · ' + esc(q.topic || '') + '</span>' + reviewTag(item, chosen) + '</header>'
         + '<h4>' + esc(q.q) + '</h4>'
-        + fig
-        + '<ul class="sq-review-opts">' + opts + '</ul>'
+        + figureHTML(q)
+        + listHTML(q)
+        + (q.table ? '<div class="sq-table-wrap">' + tableHTML(q) + '</div>' : '')
+        + body
         + '<p class="sq-review-explain"><b>Giải thích:</b> ' + esc(q.explain) + '</p>'
         + '</article>';
     }).join('');
@@ -825,6 +1268,8 @@
     state.submitted = true;
     state.result = null;
     state.exam = null;
+    state.checked = {};
+    if (state.inputTimer) { clearTimeout(state.inputTimer); state.inputTimer = null; }
     els.quiz.hidden = true;
     els.result.hidden = true;
     els.intro.hidden = false;
