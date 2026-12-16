@@ -10,9 +10,10 @@
   window.LS_DATA = {
     meta: {
       title: 'Hành trình Lịch sử 12',
-      subtitle: 'Tung xúc xắc qua 24 ô đất từ 1945 đến nay',
+      subtitle: 'Vòng lặp vô tận qua 24 ô đất từ 1945 đến nay',
       source: 'Đề cương ôn tập HK1 môn Lịch sử – Khối 12, năm học 2026–2027 (THPT Chuyên Lê Quý Đôn)',
-      finishIndex: 23
+      loop: true,
+      lapBonus: 300
     },
 
     eras: {
@@ -23,7 +24,7 @@
     },
 
     board: [
-      { id: 'khoi-hanh', name: 'Khởi hành', year: '1945', era: 'phap', kind: 'start', icon: '🚩', hint: 'Mùa thu lịch sử. Tung xúc xắc để bắt đầu.' },
+      { id: 'khoi-hanh', name: 'Khởi hành', year: '1945', era: 'phap', kind: 'start', challenge: 'timeline', icon: '🚩', hint: 'Vòng lặp vô tận bắt đầu tại đây — mỗi lần dừng chân rút một thử thách sắp xếp mốc thời gian.' },
       { id: 'ianta', name: 'Hội nghị Ianta', year: '2/1945', era: 'phap', kind: 'timeline', icon: '🕰️', hint: 'Ba cường quốc bàn về trật tự thế giới sau chiến tranh.' },
       { id: 'hien-chuong', name: 'Hiến chương LHQ', year: '1945', era: 'phap', kind: 'match', icon: '🧩', hint: 'Xan Phranxixco, 26/6/1945.' },
       { id: 'cmt8', name: 'Cách mạng tháng Tám', year: '8/1945', era: 'phap', kind: 'timeline', icon: '🕰️', hint: 'Thời cơ “ngàn năm có một”.' },
@@ -46,7 +47,7 @@
       { id: 'bien-gioi-bien-dong', name: 'Biên giới & Biển Đông', year: '1975–1989', era: 'xay-dung', kind: 'match', icon: '🧩', hint: 'Bảo vệ Tổ quốc sau ngày thống nhất.' },
       { id: 'doi-moi', name: 'Đổi mới', year: '12/1986', era: 'doi-moi', kind: 'timeline', icon: '🕰️', hint: 'Lấy phát triển kinh tế làm trọng điểm.' },
       { id: 'hoi-nhap', name: 'Hội nhập', year: '1995–nay', era: 'doi-moi', kind: 'tf', icon: '⚖️', hint: 'ASEAN, Cộng đồng ASEAN và Biển Đông.' },
-      { id: 'dich', name: 'Việt Nam hôm nay', year: '2026', era: 'doi-moi', kind: 'finish', icon: '🏆', hint: 'Về đích! Tổng kết hành trình của bạn.' }
+      { id: 'dich', name: 'Việt Nam hôm nay', year: '2026', era: 'doi-moi', kind: 'finish', challenge: 'tf', icon: '🔁', hint: 'Không còn là đích cuối — hoàn thành mỗi vòng nhận +300 điểm rồi tiếp tục qua ô 1.' }
     ],
 
     /* ------------------------------------------------------------------

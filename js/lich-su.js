@@ -11,8 +11,8 @@
   var BEST_KEY = 'ontap:ls-best';
   var SOUND_KEY = 'ontap:ls-sound';
   var AVATAR_KEY = 'ontap:ls-avatar';
-  var TILE_COUNT = D.board.length; // 24
-  var FINISH = D.meta.finishIndex; // 23
+  var TILE_COUNT = D.board.length; // 24 ô, đi vòng lặp vô tận
+  var LAP_BONUS = (D.meta && typeof D.meta.lapBonus === 'number') ? D.meta.lapBonus : 300;
 
   var AVATARS = [
     { id: 'top-hat', emoji: '🎩', name: 'Mũ chóp', color: '#f5b800' },
@@ -105,6 +105,8 @@
   function newState() {
     return {
       pos: 0,
+      lap: 1,
+      laps: 0,
       score: 0,
       streak: 0,
       bestStreak: 0,
@@ -118,7 +120,8 @@
       log: [],
       moving: false,
       over: false,
-      used: { timeline: [], match: [], tf: [] }
+      used: { timeline: [], match: [], tf: [], lucky: [] },
+      lastPick: { timeline: null, match: null, tf: null, lucky: null }
     };
   }
 
@@ -392,11 +395,14 @@
     setText('#ls-streak', String(state.streak));
     renderHearts();
 
-    var pct = Math.round((state.pos / FINISH) * 100);
+    var pct = TILE_COUNT > 1 ? Math.round((state.pos / (TILE_COUNT - 1)) * 100) : 0;
     var bar = $('#ls-progress');
     if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
     var here = D.board[state.pos];
-    setText('#ls-pos', 'Ô ' + (state.pos + 1) + '/' + TILE_COUNT + (here ? ' · ' + here.name : ''));
+    var posText = 'Vòng ' + state.lap + ' · Ô ' + (state.pos + 1) + '/' + TILE_COUNT + (here ? ' · ' + here.name : '');
+    setText('#ls-pos', posText);
+    var posEl = $('#ls-pos');
+    if (posEl) posEl.title = posText;
     setText('#ls-best', formatScore(best.score));
     setText('#ls-m-score', formatScore(state.score));
     renderBuffs();
@@ -472,21 +478,41 @@
   }
 
   /* ------------------------------------------------------------------
-     Chọn thử thách không lặp
+     Chọn câu ngẫu nhiên không lặp (túi xáo trộn theo từng loại)
+     Mỗi câu chỉ được rút một lần cho tới khi cả kho của loại đó đã dùng hết;
+     khi xáo lại túi mới, câu vừa rút cuối cùng không được lên đầu ngay.
      ------------------------------------------------------------------ */
   function pickItem(kind) {
     var pool = D[kind];
     if (!pool || !pool.length) return null;
+    if (!state.used[kind]) state.used[kind] = [];
+    if (!state.lastPick) state.lastPick = {};
     var used = state.used[kind];
     if (used.length >= pool.length) used.length = 0;
-    var idx = 0;
-    var guard = 0;
-    do {
-      idx = Math.floor(Math.random() * pool.length);
-      guard += 1;
-    } while (used.indexOf(idx) !== -1 && guard < 200);
+
+    var lastId = state.lastPick[kind];
+    var avail = [];
+    for (var i = 0; i < pool.length; i++) {
+      if (used.indexOf(i) !== -1) continue;
+      if (used.length === 0 && pool.length > 1 && pool[i].id === lastId) continue;
+      avail.push(i);
+    }
+    if (!avail.length) {
+      for (var j = 0; j < pool.length; j++) {
+        if (used.indexOf(j) === -1) avail.push(j);
+      }
+    }
+    if (!avail.length) return null;
+
+    var idx = avail[Math.floor(Math.random() * avail.length)];
     used.push(idx);
+    state.lastPick[kind] = pool[idx].id;
     return pool[idx];
+  }
+
+  function challengeKindFor(tile) {
+    if (!tile) return '';
+    return tile.challenge || tile.kind;
   }
 
   /* ------------------------------------------------------------------
@@ -542,30 +568,43 @@
     state.rolls += 1;
     var from = state.pos;
     if (from > 0) markTrail(from);
-    var target = Math.min(FINISH, from + value);
-    var steps = target - from;
-    addLog('🎲 Xúc xắc ra <b>' + value + '</b> · tiến ' + steps + ' ô');
-    live('Xúc xắc ra ' + value + '. Tiến ' + steps + ' ô.');
 
-    for (var i = from + 1; i <= target; i++) {
-      state.pos = i;
+    var target = from;
+    var lapsGained = 0;
+    addLog('🎲 Xúc xắc ra <b>' + value + '</b> · tiến ' + value + ' ô');
+    live('Xúc xắc ra ' + value + '. Tiến ' + value + ' ô.');
+
+    for (var step = 1; step <= value; step++) {
+      var raw = from + step;
+      target = raw % TILE_COUNT;
+      if (raw >= TILE_COUNT * (state.laps + 1)) {
+        state.laps += 1;
+        state.lap = state.laps + 1;
+        lapsGained += 1;
+      }
+      state.pos = target;
       updateBoardState();
-      paintToken(i, true);
-      if (i < target) sfx('step');
-      await sleep(i === target ? 0 : 125);
+      paintToken(target, true);
+      if (step < value) sfx('step');
+      await sleep(step === value ? 0 : 125);
+    }
+
+    var lapBonus = lapsGained * LAP_BONUS;
+    if (lapsGained > 0) {
+      state.score += lapBonus;
+      $$('.ls-token--trail').forEach(function (mark) { mark.remove(); });
+      addLog('🔁 Hoàn thành vòng ' + state.laps + ' · +' + formatScore(lapBonus) + ' điểm', 'ok');
+      sfx('lucky');
     }
 
     renderState();
-    state.moving = false;
-    updateControls();
-    live('Bạn đang ở ô ' + (target + 1) + ': ' + D.board[target].name + '.');
-    addLog('📍 Dừng ở ô ' + (target + 1) + ' · ' + D.board[target].name);
 
-    if (target >= FINISH) {
-      await sleep(320);
-      finishGame(true);
-      return;
-    }
+    var landed = D.board[target];
+    var lapLive = lapsGained > 0
+      ? ' Hoàn thành vòng ' + state.laps + ', nhận ' + formatScore(lapBonus) + ' điểm thưởng!'
+      : '';
+    live('Bạn đang ở ô ' + (target + 1) + ': ' + landed.name + '.' + lapLive);
+    addLog('📍 Dừng ở ô ' + (target + 1) + ' · ' + esc(landed.name) + (state.lap > 1 ? ' · Vòng ' + state.lap : ''));
 
     if (window.matchMedia('(max-width: 700px)').matches) {
       var current = $('.ls-tile[data-index="' + target + '"]');
@@ -573,22 +612,20 @@
       await sleep(480);
     }
 
+    state.moving = false;
+    updateControls();
     openTile(target);
   }
 
   function openTile(index) {
     var tile = D.board[index];
     if (!tile) return;
-    if (tile.kind === 'finish') {
-      finishGame(true);
-      return;
-    }
-    if (tile.kind === 'start') return;
-    if (tile.kind === 'lucky') {
+    var kind = challengeKindFor(tile);
+    if (kind === 'lucky') {
       openLucky();
       return;
     }
-    openChallenge(tile);
+    if (CHALLENGE_META[kind]) openChallenge(tile, kind);
   }
 
   /* ------------------------------------------------------------------
@@ -600,24 +637,27 @@
     tf: { kicker: 'ĐÚNG / SAI', label: 'Phán đoán', color: '#146c32' }
   };
 
-  function openChallenge(tile) {
-    var item = pickItem(tile.kind);
+  function openChallenge(tile, kind) {
+    kind = kind || challengeKindFor(tile);
+    var meta = CHALLENGE_META[kind];
+    if (!meta) return;
+    var item = pickItem(kind);
     if (!item) return;
 
     state.challenges += 1;
     activeChallenge = {
-      kind: tile.kind,
+      kind: kind,
       item: item,
+      tile: state.pos,
       done: false,
       finished: false,
       heartLost: false
     };
 
-    var meta = CHALLENGE_META[tile.kind];
     if (challengeDialog) challengeDialog.style.setProperty('--ch-color', meta.color);
-    setText('#ls-ch-kicker', 'THỬ THÁCH · ' + meta.kicker + ' · Ô ' + (state.pos + 1));
+    setText('#ls-ch-kicker', 'THỬ THÁCH · ' + meta.kicker + ' · Ô ' + (state.pos + 1) + (state.lap > 1 ? ' · Vòng ' + state.lap : ''));
     setText('#ls-ch-title', item.title || item.label || meta.label);
-    setText('#ls-ch-prompt', item.prompt || (tile.kind === 'tf' ? 'Đọc kỹ câu khẳng định rồi chọn ĐÚNG hoặc SAI.' : ''));
+    setText('#ls-ch-prompt', item.prompt || (kind === 'tf' ? 'Đọc kỹ câu khẳng định rồi chọn ĐÚNG hoặc SAI.' : ''));
 
     var fb = $('#ls-ch-feedback');
     if (fb) { fb.hidden = true; fb.className = 'ls-feedback'; fb.innerHTML = ''; }
@@ -631,8 +671,8 @@
       stage.onclick = null;
     }
 
-    if (tile.kind === 'timeline') renderTimeline(item);
-    else if (tile.kind === 'match') renderMatch(item);
+    if (kind === 'timeline') renderTimeline(item);
+    else if (kind === 'match') renderMatch(item);
     else renderTF(item);
 
     openDialog(challengeDialog);
@@ -928,11 +968,24 @@
      Ô may mắn
      ------------------------------------------------------------------ */
   function openLucky() {
-    var picks = shuffle(D.lucky.slice()).slice(0, 3);
-    activeChallenge = { kind: 'lucky', done: false, finished: false };
+    // Rút 3 lá từ túi may mắn: không lá nào lặp lại cho tới khi hết 6 lá.
+    var picks = [];
+    for (var c = 0; c < 3; c++) {
+      var drawn = pickItem('lucky');
+      if (drawn) picks.push(drawn);
+    }
+    if (!picks.length) return;
+    picks = shuffle(picks);
+    activeChallenge = {
+      kind: 'lucky',
+      tile: state.pos,
+      done: false,
+      finished: false,
+      picks: picks.map(function (p) { return p.id; })
+    };
 
     if (challengeDialog) challengeDialog.style.setProperty('--ch-color', '#b88600');
-    setText('#ls-ch-kicker', 'Ô ĐẶC BIỆT · Ô ' + (state.pos + 1));
+    setText('#ls-ch-kicker', 'Ô ĐẶC BIỆT · Ô ' + (state.pos + 1) + (state.lap > 1 ? ' · Vòng ' + state.lap : ''));
     setText('#ls-ch-title', 'Lá bài may mắn');
     setText('#ls-ch-prompt', 'Chọn một lá bài úp. Phần thưởng sẽ hiện ra sau khi lật.');
 
@@ -1013,21 +1066,18 @@
   /* ------------------------------------------------------------------
      Kết thúc
      ------------------------------------------------------------------ */
-  function rankFor(score, win) {
-    if (!win) return 'TẬP SỰ LỊCH SỬ';
+  function rankFor(score) {
     if (score >= 3200) return 'BẬC THẦY LỊCH SỬ';
     if (score >= 2400) return 'NHÀ SỬ HỌC';
     if (score >= 1500) return 'NHÀ NGHIÊN CỨU TRẺ';
     return 'TẬP SỰ LỊCH SỬ';
   }
 
-  function finishGame(win) {
+  function finishGame() {
     if (state.over) return;
     state.over = true;
     state.moving = false;
     closeDialog(challengeDialog);
-
-    if (win) state.score += 300;
 
     var newRecord = false;
     if (state.score > (best.score || 0)) {
@@ -1035,7 +1085,8 @@
         score: state.score,
         date: new Date().toISOString(),
         correct: state.correct,
-        challenges: state.challenges
+        challenges: state.challenges,
+        laps: state.laps
       };
       writeJSON(BEST_KEY, best);
       newRecord = true;
@@ -1045,21 +1096,22 @@
 
     var total = state.challenges;
     var accuracy = total ? Math.round((state.correct / total) * 100) : 0;
-    var tile = D.board[state.pos];
+    var tile = D.board[state.pos] || D.board[0];
+    var lapText = state.laps > 0
+      ? 'Bạn đã hoàn thành ' + state.laps + ' vòng và dừng'
+      : 'Bạn dừng';
 
-    setText('#ls-result-kicker', win ? 'HÀNH TRÌNH HOÀN THÀNH' : 'HÀNH TRÌNH DỪNG BƯỚC');
-    setText('#ls-result-title', win ? 'Về đích!' : 'Dừng chân tại ô ' + (state.pos + 1));
-    setText('#ls-result-sub', win
-      ? 'Bạn đã đi hết 24 ô đất và chạm tới Việt Nam hôm nay.'
-      : 'Bạn dừng ở ' + tile.name + '. Mở sổ tay, đọc lời giải và thử lại nhé.');
+    setText('#ls-result-kicker', 'HÀNH TRÌNH KẾT THÚC');
+    setText('#ls-result-title', 'Dừng chân tại ô ' + (state.pos + 1));
+    setText('#ls-result-sub', lapText + ' ở ' + tile.name + '. Hết trái tim — mở sổ tay, đọc lời giải và thử lại nhé.');
     setText('#ls-result-score', formatScore(state.score));
-    setText('#ls-result-rank', rankFor(state.score, win) + (newRecord ? ' · KỶ LỤC MỚI' : ''));
+    setText('#ls-result-rank', rankFor(state.score) + (newRecord ? ' · KỶ LỤC MỚI' : ''));
 
     var stats = [
       { value: state.correct + '/' + total, label: 'Thử thách đúng' },
       { value: accuracy + '%', label: 'Tỉ lệ chính xác' },
       { value: String(state.bestStreak), label: 'Chuỗi dài nhất' },
-      { value: String(state.rolls), label: 'Lượt tung' }
+      { value: String(state.laps), label: 'Vòng hoàn thành' }
     ];
     var statsHost = $('#ls-result-stats');
     if (statsHost) {
@@ -1082,11 +1134,11 @@
       }
     }
 
-    addLog(win ? '🏆 Về đích! +300 điểm' : '💔 Hết trái tim — hành trình dừng', win ? 'ok' : 'bad');
+    addLog('💔 Hết trái tim — hành trình dừng sau ' + state.laps + ' vòng', 'bad');
     openDialog(resultDialog);
-    sfx(win ? 'win' : 'bad');
-    if (win) confetti();
-    live(win ? 'Chúc mừng! Bạn đã về đích với ' + state.score + ' điểm.' : 'Hành trình dừng lại. Bạn được ' + state.score + ' điểm.');
+    sfx('bad');
+    if (newRecord) confetti();
+    live('Hành trình dừng lại sau ' + state.laps + ' vòng. Bạn được ' + state.score + ' điểm.');
   }
 
   function confetti() {
@@ -1288,7 +1340,7 @@
     closeDialog(challengeDialog);
     activeChallenge = null;
     renderState();
-    if (state.hearts <= 0) finishGame(false);
+    if (state.hearts <= 0) finishGame();
   }
 
   /* ------------------------------------------------------------------
@@ -1374,10 +1426,12 @@
 
     if (/[?&]debug=1/.test(window.location.search)) {
       window.__lsDebug = {
-        open: function (kind) { openChallenge({ kind: kind }); },
+        open: function (kind) { openChallenge({ kind: kind }, kind); },
         lucky: openLucky,
         finish: finishGame,
         restart: restartGame,
+        draw: function (kind) { return pickItem(kind); },
+        active: function () { return activeChallenge; },
         state: function () { return state; }
       };
     }

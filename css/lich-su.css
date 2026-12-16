@@ -11,6 +11,7 @@
   --ls-felt: #0f381e;
   --ls-gold: var(--mono-gold);
 }
+.ls-page [hidden] { display: none !important; }
 
 /* ---------- Hero ---------- */
 .ls-head {
@@ -169,6 +170,7 @@
   align-items: center;
   gap: .6rem;
   margin-top: .85rem;
+  min-width: 0;
 }
 .ls-progress-track {
   flex: 1;
@@ -185,9 +187,15 @@
   transition: width .35s ease;
 }
 .ls-progress-line span {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 78%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: .68rem;
   font-weight: 800;
   letter-spacing: .04em;
+  text-align: right;
   white-space: nowrap;
 }
 .ls-best-line {
