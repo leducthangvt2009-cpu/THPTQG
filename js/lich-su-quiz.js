@@ -13,6 +13,7 @@
 
   var BEST_KEY = 'ontap:ls-quiz-best';
   var PROGRESS_PREFIX = 'ontap:ls-quiz-progress:';
+  var LAST_SHUFFLE_KEY = 'ontap:ls-quiz-last-shuffle';
   var EXAM_ID = 'hk1';
   var MODES = ['exam', 'practice'];
   var MODE = { exam: 'Thi thử', practice: 'Luyện tập' };
@@ -180,17 +181,17 @@
   function progressKey(mode) { return PROGRESS_PREFIX + mode; }
   function scoreCategory(mode) { return 'ls:' + EXAM_ID + ':' + mode; }
 
-  /* ---------- Xáo thứ tự lựa chọn ABCD (giữ nguyên thứ tự ý đúng/sai) ---------- */
-  function shuffledOrder(n) {
+  /* ---------- Xáo thứ tự câu hỏi & lựa chọn ABCD theo lượt làm ---------- */
+  function identityOrder(n) {
     var order = [];
     for (var i = 0; i < n; i++) order.push(i);
-    for (var j = n - 1; j > 0; j--) {
-      var k = Math.floor(Math.random() * (j + 1));
-      var tmp = order[j];
-      order[j] = order[k];
-      order[k] = tmp;
-    }
     return order;
+  }
+
+  function sameOrder(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
   }
 
   function validOrder(order, n) {
@@ -202,6 +203,88 @@
       seen[v] = true;
     }
     return true;
+  }
+
+  function shuffledValues(baseList, avoids) {
+    var base = baseList.slice();
+    var n = base.length;
+    if (n <= 1) return base;
+    var avoidPerms = [];
+    (avoids || [base]).forEach(function (a) {
+      if (!Array.isArray(a) || a.length !== n) return;
+      var idx = {};
+      base.forEach(function (v, i) { idx[v] = i; });
+      var perm = [];
+      for (var i = 0; i < n; i++) {
+        var v = a[i];
+        if (!Object.prototype.hasOwnProperty.call(idx, v)) return;
+        perm.push(idx[v]);
+      }
+      if (!validOrder(perm, n)) return;
+      for (var j = 0; j < avoidPerms.length; j++) if (sameOrder(avoidPerms[j], perm)) return;
+      avoidPerms.push(perm);
+    });
+    if (!avoidPerms.length) avoidPerms.push(identityOrder(n));
+
+    function randomPerm() {
+      var perm = identityOrder(n);
+      for (var j = n - 1; j > 0; j--) {
+        var k = Math.floor(Math.random() * (j + 1));
+        var tmp = perm[j]; perm[j] = perm[k]; perm[k] = tmp;
+      }
+      return perm;
+    }
+    function allowed(p, arr) {
+      for (var i = 0; i < arr.length; i++) if (sameOrder(p, arr[i])) return false;
+      return true;
+    }
+    for (var t = 0; t < 60; t++) {
+      var p = randomPerm();
+      if (allowed(p, avoidPerms)) return p.map(function (idx) { return base[idx]; });
+    }
+    for (var t2 = 0; t2 < 20; t2++) {
+      var q = randomPerm();
+      if (!sameOrder(q, avoidPerms[0])) return q.map(function (idx) { return base[idx]; });
+    }
+    return base;
+  }
+
+  function shuffledOrder(n, avoids) {
+    return shuffledValues(identityOrder(n), avoids === undefined ? [identityOrder(n)] : avoids);
+  }
+
+  function makeAttemptShuffle(prev) {
+    prev = prev && typeof prev === 'object' ? prev : {};
+    var nMcq = (DATA.questions || []).length;
+    var nTf = (DATA.trueFalse || []).length;
+    var mcqBase = identityOrder(nMcq);
+    var tfBase = [];
+    for (var t = 0; t < nTf; t++) tfBase.push(nMcq + t);
+
+    var prevQ = validOrder(prev.qorder, TOTAL) ? prev.qorder : null;
+    var prevMcq = prevQ ? prevQ.slice(0, nMcq) : null;
+    var prevTf = prevQ ? prevQ.slice(nMcq) : null;
+    if (prevMcq && !prevMcq.every(function (v) { return v < nMcq; })) prevMcq = null;
+    if (prevTf && !prevTf.every(function (v) { return v >= nMcq; })) prevTf = null;
+    var mcqAvoids = [];
+    if (prevMcq) mcqAvoids.push(prevMcq);
+    mcqAvoids.push(mcqBase);
+    var tfAvoids = [];
+    if (prevTf) tfAvoids.push(prevTf);
+    tfAvoids.push(tfBase);
+    var qorder = shuffledValues(mcqBase, mcqAvoids).concat(shuffledValues(tfBase, tfAvoids));
+
+    var prevOrders = Array.isArray(prev.orders) ? prev.orders : [];
+    var orders = RAW_ITEMS.map(function (item, i) {
+      if (item.type !== 'mcq') return null;
+      var n = item.data.options.length;
+      var base = identityOrder(n);
+      var avoids = [];
+      if (validOrder(prevOrders[i], n)) avoids.push(prevOrders[i].slice());
+      avoids.push(base);
+      return shuffledOrder(n, avoids);
+    });
+    return { qorder: qorder, orders: orders };
   }
 
   function makeOrders() {
@@ -221,13 +304,19 @@
     });
   }
 
-  function buildQuestions(orders) {
-    return RAW_ITEMS.map(function (item, qi) {
+  function normalizeQOrder(rawOrder) {
+    return validOrder(rawOrder, TOTAL) ? rawOrder.slice() : identityOrder(TOTAL);
+  }
+
+  function buildQuestions(orders, qorder) {
+    var qord = validOrder(qorder, TOTAL) ? qorder : identityOrder(TOTAL);
+    return qord.map(function (rawIdx) {
+      var item = RAW_ITEMS[rawIdx];
       if (item.type === 'tf') {
         return { type: 'tf', part: 2, data: item.data };
       }
       var q = item.data;
-      var order = orders && orders[qi];
+      var order = orders && orders[rawIdx];
       if (!validOrder(order, q.options.length)) order = shuffledOrder(q.options.length);
       return {
         type: 'mcq',
@@ -282,6 +371,7 @@
     if (!p || typeof p !== 'object' || p.mode !== mode || p.v !== 2) return false;
     if (!Array.isArray(p.answers) || p.answers.length !== TOTAL) return false;
     if (!Array.isArray(p.orders) || p.orders.length !== TOTAL) return false;
+    if (p.qorder !== undefined && p.qorder !== null && !validOrder(p.qorder, TOTAL)) return false;
     return true;
   }
 
@@ -295,8 +385,9 @@
     var done = 0;
     var touched = 0;
     var partial = 0;
+    var view = buildQuestions(normalizeOrders(p && p.orders), normalizeQOrder(p && p.qorder));
     for (var i = 0; i < TOTAL; i++) {
-      var item = RAW_ITEMS[i];
+      var item = view[i];
       var ans = normalizeAnswer(item, p && p.answers ? p.answers[i] : null);
       if (itemCompleted(item, ans)) done++;
       if (itemTouched(item, ans)) touched++;
@@ -315,6 +406,7 @@
   var state = {
     mode: 'exam',
     orders: null,
+    qorder: null,
     answers: [],
     current: 0,
     startedAt: 0,
@@ -604,8 +696,16 @@
 
     clearInterval(state.timerId);
     state.mode = mode;
-    state.orders = normalizeOrders(saved && Array.isArray(saved.orders) ? saved.orders : makeOrders());
-    QUESTIONS = buildQuestions(state.orders);
+    if (saved) {
+      state.orders = normalizeOrders(saved.orders);
+      state.qorder = normalizeQOrder(saved.qorder);
+    } else {
+      var sh = makeAttemptShuffle(readJSON(LAST_SHUFFLE_KEY, null));
+      state.orders = sh.orders;
+      state.qorder = sh.qorder;
+      writeJSON(LAST_SHUFFLE_KEY, { qorder: sh.qorder, orders: sh.orders });
+    }
+    QUESTIONS = buildQuestions(state.orders, state.qorder);
     state.answers = QUESTIONS.map(function (item, i) {
       var v = saved && saved.answers ? saved.answers[i] : null;
       return normalizeAnswer(item, v);
@@ -711,6 +811,7 @@
       v: 2,
       mode: state.mode,
       orders: state.orders,
+      qorder: state.qorder,
       answers: state.answers,
       current: state.current,
       startedAt: state.startedAt,

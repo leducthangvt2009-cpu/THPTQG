@@ -839,11 +839,133 @@
     function progressCategory(id) { return 'anh:' + id; }
     function scoreCategory(id, mode) { return 'anh:' + id + ':' + (mode === 'exam' ? 'exam' : 'practice'); }
 
+    /* ---------- Xáo trộn câu hỏi & phương án theo từng lượt làm ---------- */
+    function shuffleStoreKey(id) { return 'ontap:shuffle:en:' + id; }
+    function identityPerm(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+    function sameOrder(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+      return true;
+    }
+    function validPerm(p, n) {
+      if (!Array.isArray(p) || p.length !== n) return false;
+      var seen = {};
+      for (var i = 0; i < n; i++) {
+        var v = p[i];
+        if (typeof v !== 'number' || v % 1 !== 0 || v < 0 || v >= n || seen[v]) return false;
+        seen[v] = true;
+      }
+      return true;
+    }
+    function shuffledPerm(n, avoids) {
+      var base = identityPerm(n);
+      if (n <= 1) return base;
+      var list = [];
+      (avoids || []).forEach(function (a) {
+        if (!validPerm(a, n)) return;
+        for (var i = 0; i < list.length; i++) if (sameOrder(list[i], a)) return;
+        list.push(a.slice());
+      });
+      if (!list.length) list.push(base.slice());
+      function randomPerm() {
+        var p = base.slice();
+        for (var j = n - 1; j > 0; j--) {
+          var k = Math.floor(Math.random() * (j + 1));
+          var tmp = p[j]; p[j] = p[k]; p[k] = tmp;
+        }
+        return p;
+      }
+      function allowed(p, arr) {
+        for (var i = 0; i < arr.length; i++) if (sameOrder(p, arr[i])) return false;
+        return true;
+      }
+      for (var t = 0; t < 60; t++) {
+        var p = randomPerm();
+        if (allowed(p, list)) return p;
+      }
+      for (var t2 = 0; t2 < 20; t2++) {
+        var q = randomPerm();
+        if (!sameOrder(q, list[0])) return q;
+      }
+      return base;
+    }
+    function permFromPrev(prevList, baseList) {
+      if (!Array.isArray(prevList) || prevList.length !== baseList.length) return null;
+      var idx = {};
+      baseList.forEach(function (v, i) { idx[v] = i; });
+      var perm = [];
+      for (var i = 0; i < prevList.length; i++) {
+        var v = prevList[i];
+        if (!Object.prototype.hasOwnProperty.call(idx, v)) return null;
+        perm.push(idx[v]);
+      }
+      return validPerm(perm, baseList.length) ? perm : null;
+    }
+    function makeNewShuffle(test, qids, canon) {
+      var included = {};
+      qids.forEach(function (n) { included[n] = 1; });
+      var prev = store.get(shuffleStoreKey(test.id), null) || {};
+      var prevBlocks = (prev && prev.blocks && typeof prev.blocks === 'object') ? prev.blocks : {};
+      var prevOpts = (prev && prev.opts && typeof prev.opts === 'object') ? prev.opts : {};
+      var nextBlocks = {}, nextOpts = {}, optOrders = {}, order = [];
+      Object.keys(prevBlocks).forEach(function (k) { nextBlocks[k] = prevBlocks[k]; });
+      Object.keys(prevOpts).forEach(function (k) { nextOpts[k] = prevOpts[k]; });
+
+      test.blocks.forEach(function (b) {
+        var baseNs = [];
+        b.questions.forEach(function (q) { if (included[q.n]) baseNs.push(q.n); });
+        if (!baseNs.length) return;
+        var avoids = [];
+        var prevPerm = permFromPrev(prevBlocks[b.id], baseNs);
+        if (prevPerm) avoids.push(prevPerm);
+        avoids.push(identityPerm(baseNs.length));
+        var ord = shuffledPerm(baseNs.length, avoids).map(function (i) { return baseNs[i]; });
+        nextBlocks[b.id] = ord;
+        order = order.concat(ord);
+        ord.forEach(function (n) {
+          var len = canon[n].q.opts.length;
+          var optAvoids = [];
+          var prevOpt = prevOpts[n];
+          if (validPerm(prevOpt, len)) optAvoids.push(prevOpt.slice());
+          optAvoids.push(identityPerm(len));
+          var optPerm = shuffledPerm(len, optAvoids);
+          optOrders[n] = optPerm;
+          nextOpts[n] = optPerm;
+        });
+      });
+      store.set(shuffleStoreKey(test.id), { v: 1, blocks: nextBlocks, opts: nextOpts });
+      return { order: order, optOrders: optOrders };
+    }
+    function buildViewMap(test, canon, order, optOrders) {
+      var m = {};
+      var L = ['A', 'B', 'C', 'D'];
+      order.forEach(function (n) {
+        var entry = canon[n];
+        if (!entry) return;
+        var q = entry.q;
+        var perm = optOrders && validPerm(optOrders[n], q.opts.length) ? optOrders[n] : identityPerm(q.opts.length);
+        var ansIdx = q.ans && q.ans.charCodeAt ? q.ans.charCodeAt(0) - 65 : -1;
+        var viewQ = {};
+        for (var k in q) if (Object.prototype.hasOwnProperty.call(q, k)) viewQ[k] = q[k];
+        viewQ.opts = perm.map(function (i) { return q.opts[i]; });
+        viewQ.ans = L[perm.indexOf(ansIdx)] || q.ans;
+        m[n] = { q: viewQ, bi: entry.bi };
+      });
+      return m;
+    }
+    function canonicalIds(test, included) {
+      var out = [];
+      test.blocks.forEach(function (b) {
+        b.questions.forEach(function (q) { if (included[q.n]) out.push(q.n); });
+      });
+      return out;
+    }
+
     var selectedTestId = TESTS[0].id;
     var lbMode = 'exam';
     var lbTest = TESTS[0].id;
     var S = {
-      test: null, qmap: null, mode: 'practice', label: '', qids: [], answers: {}, flags: {}, blockIdx: 0,
+      test: null, qmap: null, mode: 'practice', label: '', qids: [], order: [], optOrders: {}, answers: {}, flags: {}, blockIdx: 0,
       startMs: 0, secs: 0, submitted: false, review: false, onlyWrong: false, result: null, timer: null, paletteOpen: false,
       scoreKey: ''
     };
@@ -920,7 +1042,15 @@
     function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
 
     function startAttempt(test, mode, qids, label) {
-      S.test = test; S.qmap = buildMap(test); S.mode = mode; S.qids = qids.slice(); S.label = label || '';
+      var canon = buildMap(test);
+      var included = {};
+      (qids || []).forEach(function (n) { if (canon[n]) included[n] = 1; });
+      var list = canonicalIds(test, included);
+      if (!list.length) return;
+      var sh = makeNewShuffle(test, list, canon);
+      S.test = test; S.mode = mode; S.label = label || ''; S.qids = list;
+      S.order = sh.order; S.optOrders = sh.optOrders;
+      S.qmap = buildViewMap(test, canon, sh.order, sh.optOrders);
       S.answers = {}; S.flags = {}; S.blockIdx = 0; S.secs = 0; S.startMs = Date.now();
       S.submitted = false; S.review = false; S.onlyWrong = false; S.result = null; S.paletteOpen = false; S.scoreKey = '';
       saveProgress();
@@ -930,7 +1060,33 @@
     function resumeAttempt(test) {
       var p = store.get(progKey(test.id), null);
       if (!p || !p.qids || !p.qids.length) return false;
-      S.test = test; S.qmap = buildMap(test); S.mode = p.mode || 'practice'; S.qids = p.qids; S.label = p.label || '';
+      var canon = buildMap(test);
+      var included = {};
+      p.qids.forEach(function (n) { if (canon[n]) included[n] = 1; });
+      var qids = canonicalIds(test, included);
+      if (!qids.length) return false;
+      var order = null, optOrders = null;
+      if (Array.isArray(p.order) && p.order.length === qids.length) {
+        var seen = {}, okOrder = true;
+        p.order.forEach(function (n) { if (!included[n] || seen[n]) okOrder = false; else seen[n] = 1; });
+        if (okOrder) {
+          var okOpts = true, loadedOpts = {};
+          qids.forEach(function (n) {
+            var perm = p.optOrders && p.optOrders[n];
+            if (!validPerm(perm, canon[n].q.opts.length)) okOpts = false;
+            else loadedOpts[n] = perm.slice();
+          });
+          if (okOpts) { order = p.order.slice(); optOrders = loadedOpts; }
+        }
+      }
+      if (!order) {
+        order = qids.slice();
+        optOrders = {};
+        qids.forEach(function (n) { optOrders[n] = identityPerm(canon[n].q.opts.length); });
+      }
+      S.test = test; S.mode = p.mode || 'practice'; S.label = p.label || '';
+      S.qids = qids; S.order = order; S.optOrders = optOrders;
+      S.qmap = buildViewMap(test, canon, order, optOrders);
       S.answers = p.answers || {}; S.flags = p.flags || {}; S.blockIdx = p.blockIdx || 0; S.secs = p.secs || 0;
       S.startMs = Date.now() - S.secs * 1000;
       S.submitted = false; S.review = false; S.onlyWrong = false; S.result = null; S.paletteOpen = false; S.scoreKey = '';
@@ -941,7 +1097,7 @@
     function saveProgress() {
       if (!S.test || S.submitted) return;
       var payload = {
-        v: 1, mode: S.mode, label: S.label, qids: S.qids,
+        v: 1, mode: S.mode, label: S.label, qids: S.qids, order: S.order, optOrders: S.optOrders,
         answers: S.answers, flags: S.flags, blockIdx: S.blockIdx, secs: S.secs,
         updatedAt: Date.now()
       };
@@ -964,14 +1120,22 @@
 
     function reveal(n) { return S.submitted || (S.mode === 'practice' && !!S.answers[n]); }
     function visibleQids() {
-      var ids = S.qids;
+      var ids = (S.order && S.order.length ? S.order : S.qids).slice();
       if (S.review && S.onlyWrong) ids = ids.filter(function (n) { return S.answers[n] !== S.qmap[n].q.ans; });
       return ids;
     }
     function visibleBlocks() {
-      var set = {}; visibleQids().forEach(function (n) { set[n] = 1; });
-      return S.test.blocks.map(function (b, i) { return { b: b, i: i, qs: b.questions.filter(function (q) { return set[q.n]; }) }; })
-        .filter(function (x) { return x.qs.length; });
+      var ids = visibleQids();
+      var pos = {};
+      ids.forEach(function (n, i) { pos[n] = i; });
+      return S.test.blocks.map(function (b, i) {
+        return {
+          b: b, i: i,
+          qs: b.questions.filter(function (q) { return Object.prototype.hasOwnProperty.call(pos, q.n); })
+            .sort(function (a, c) { return pos[a.n] - pos[c.n]; })
+            .map(function (q) { return (S.qmap && S.qmap[q.n] && S.qmap[q.n].q) ? S.qmap[q.n].q : q; })
+        };
+      }).filter(function (x) { return x.qs.length; });
     }
     function answeredCount() { return S.qids.filter(function (n) { return !!S.answers[n]; }).length; }
 

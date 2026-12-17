@@ -15,6 +15,7 @@
   var TF_LABELS = ['a', 'b', 'c', 'd'];
   var BEST_KEY = 'ontap:sinh-quiz-best';
   var PROGRESS_PREFIX = 'ontap:sinh-quiz-progress:';
+  var LAST_SHUFFLE_PREFIX = 'ontap:sinh-quiz-last-shuffle:';
   var MODES = ['exam', 'practice'];
   var MODE = { exam: 'Thi thử', practice: 'Luyện tập' };
   var PART_LABEL = {
@@ -100,8 +101,134 @@
     return list;
   }
 
-  function items() { return examItems(state.exam); }
+  function items() { return (state.itemsView && state.itemsView.length) ? state.itemsView : examItems(state.exam); }
   function total() { return state.exam ? items().length : 0; }
+
+  /* ---------- Xáo trộn câu hỏi & phương án theo từng lượt làm ---------- */
+  function identityPerm(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+  function sameOrder(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function validPerm(p, n) {
+    if (!Array.isArray(p) || p.length !== n) return false;
+    var seen = {};
+    for (var i = 0; i < n; i++) {
+      var v = p[i];
+      if (typeof v !== 'number' || v % 1 !== 0 || v < 0 || v >= n || seen[v]) return false;
+      seen[v] = true;
+    }
+    return true;
+  }
+  function shuffledPerm(n, avoids) {
+    var base = identityPerm(n);
+    if (n <= 1) return base;
+    var list = [];
+    (avoids || []).forEach(function (a) {
+      if (!validPerm(a, n)) return;
+      for (var i = 0; i < list.length; i++) if (sameOrder(list[i], a)) return;
+      list.push(a.slice());
+    });
+    if (!list.length) list.push(base.slice());
+    function randomPerm() {
+      var p = base.slice();
+      for (var j = n - 1; j > 0; j--) {
+        var k = Math.floor(Math.random() * (j + 1));
+        var tmp = p[j]; p[j] = p[k]; p[k] = tmp;
+      }
+      return p;
+    }
+    function allowed(p, arr) {
+      for (var i = 0; i < arr.length; i++) if (sameOrder(p, arr[i])) return false;
+      return true;
+    }
+    for (var t = 0; t < 60; t++) {
+      var p = randomPerm();
+      if (allowed(p, list)) return p;
+    }
+    for (var t2 = 0; t2 < 20; t2++) {
+      var q = randomPerm();
+      if (!sameOrder(q, list[0])) return q;
+    }
+    return base;
+  }
+  function lastShuffleKey(examId) { return LAST_SHUFFLE_PREFIX + examId; }
+  function readLastShuffle(examId) {
+    try { var raw = localStorage.getItem(lastShuffleKey(examId)); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function writeLastShuffle(examId, sh) {
+    try { localStorage.setItem(lastShuffleKey(examId), JSON.stringify(sh)); } catch (e) { /* bo qua */ }
+  }
+  function canonicalShuffle(exam) {
+    var opt = {};
+    (exam.questions || []).forEach(function (q, i) { opt[i] = identityPerm(q.options.length); });
+    return {
+      v: 1,
+      order: {
+        mcq: identityPerm((exam.questions || []).length),
+        tf: identityPerm((exam.trueFalse || []).length),
+        short: identityPerm((exam.shortAnswer || []).length)
+      },
+      opt: opt
+    };
+  }
+  function shuffleValid(exam, sh) {
+    if (!sh || typeof sh !== 'object' || !sh.order || typeof sh.order !== 'object') return false;
+    var qs = exam.questions || [], tfs = exam.trueFalse || [], shorts = exam.shortAnswer || [];
+    if (!validPerm(sh.order.mcq, qs.length) || !validPerm(sh.order.tf, tfs.length) || !validPerm(sh.order.short, shorts.length)) return false;
+    if (!sh.opt || typeof sh.opt !== 'object') return false;
+    for (var i = 0; i < qs.length; i++) {
+      if (!validPerm(sh.opt[i], qs[i].options.length)) return false;
+    }
+    return true;
+  }
+  function makeNewShuffle(exam) {
+    var prev = readLastShuffle(exam.id) || {};
+    var sh = { v: 1, order: {}, opt: {} };
+    [['mcq', exam.questions || []], ['tf', exam.trueFalse || []], ['short', exam.shortAnswer || []]].forEach(function (pair) {
+      var type = pair[0], len = pair[1].length;
+      var avoids = [];
+      if (prev.order && validPerm(prev.order[type], len)) avoids.push(prev.order[type].slice());
+      avoids.push(identityPerm(len));
+      sh.order[type] = shuffledPerm(len, avoids);
+    });
+    (exam.questions || []).forEach(function (q, i) {
+      var n = q.options.length;
+      var avoids = [];
+      var prevOpt = prev.opt && prev.opt[i];
+      if (validPerm(prevOpt, n)) avoids.push(prevOpt.slice());
+      avoids.push(identityPerm(n));
+      sh.opt[i] = shuffledPerm(n, avoids);
+    });
+    writeLastShuffle(exam.id, sh);
+    return sh;
+  }
+  function applyExamShuffle(exam, sh) {
+    var view = [];
+    var qs = exam.questions || [], tfs = exam.trueFalse || [], shorts = exam.shortAnswer || [];
+    sh.order.mcq.forEach(function (origIdx) {
+      var q = qs[origIdx];
+      var perm = (sh.opt && sh.opt[origIdx]) || identityPerm(q.options.length);
+      var nq = {};
+      for (var k in q) if (Object.prototype.hasOwnProperty.call(q, k)) nq[k] = q[k];
+      nq.options = perm.map(function (oi) { return q.options[oi]; });
+      nq.answer = perm.indexOf(q.answer);
+      view.push({ type: 'mcq', part: 1, rawIndex: origIdx, data: nq });
+    });
+    sh.order.tf.forEach(function (origIdx) {
+      view.push({ type: 'tf', part: 2, rawIndex: origIdx, data: tfs[origIdx] });
+    });
+    sh.order.short.forEach(function (origIdx) {
+      view.push({ type: 'short', part: 3, rawIndex: origIdx, data: shorts[origIdx] });
+    });
+    return view;
+  }
+  function resolveShuffle(exam, saved) {
+    if (!saved) return makeNewShuffle(exam);
+    if (shuffleValid(exam, saved.shuffle)) return saved.shuffle;
+    return canonicalShuffle(exam);
+  }
 
   function emptyAnswer(item) {
     if (item.type === 'tf') return [null, null, null, null];
@@ -321,6 +448,8 @@
 
   var state = {
     exam: null,
+    itemsView: [],
+    shuffle: null,
     mode: 'practice',
     answers: [],
     current: 0,
@@ -595,11 +724,14 @@
     stopTimer();
     state.exam = exam;
     state.mode = mode;
-    state.answers = examItems(exam).map(function (item, i) {
+    state.shuffle = resolveShuffle(exam, saved);
+    state.itemsView = applyExamShuffle(exam, state.shuffle);
+    var view = state.itemsView;
+    state.answers = view.map(function (item, i) {
       var v = saved && saved.answers ? saved.answers[i] : null;
       return normalizeAnswer(item, v);
     });
-    state.current = Math.max(0, Math.min(examItems(exam).length - 1,
+    state.current = Math.max(0, Math.min(view.length - 1,
       saved && typeof saved.current === 'number' ? saved.current : 0));
     state.startedAt = saved && typeof saved.startedAt === 'number' ? saved.startedAt : Date.now();
     state.deadline = mode === 'exam'
@@ -973,6 +1105,7 @@
       v: 2,
       id: state.exam.id,
       mode: state.mode,
+      shuffle: state.shuffle,
       answers: state.answers,
       current: state.current,
       startedAt: state.startedAt,
@@ -1268,6 +1401,8 @@
     state.submitted = true;
     state.result = null;
     state.exam = null;
+    state.itemsView = [];
+    state.shuffle = null;
     state.checked = {};
     if (state.inputTimer) { clearTimeout(state.inputTimer); state.inputTimer = null; }
     els.quiz.hidden = true;

@@ -107,7 +107,118 @@
   }
 
   function pKey(id, mode) { return 'hoaExam:v1:progress:' + id + ':' + mode; }
+  function shuffleMemoryKey(id) { return 'hoaExam:v1:lastshuffle:' + id; }
   function cloudCategory(id, mode) { return 'hoa:' + id + ':' + mode; }
+
+  /* ---------- Xáo trộn câu hỏi & phương án theo từng lượt làm ---------- */
+  function identityPerm(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+  function sameOrder(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function validPerm(p, n) {
+    if (!Array.isArray(p) || p.length !== n) return false;
+    var seen = {};
+    for (var i = 0; i < n; i++) {
+      var v = p[i];
+      if (typeof v !== 'number' || v % 1 !== 0 || v < 0 || v >= n || seen[v]) return false;
+      seen[v] = true;
+    }
+    return true;
+  }
+  function shuffledPerm(n, avoids) {
+    var base = identityPerm(n);
+    if (n <= 1) return base;
+    var list = [];
+    (avoids || []).forEach(function (a) {
+      if (!validPerm(a, n)) return;
+      for (var i = 0; i < list.length; i++) if (sameOrder(list[i], a)) return;
+      list.push(a.slice());
+    });
+    if (!list.length) list.push(base.slice());
+    function randomPerm() {
+      var p = base.slice();
+      for (var j = n - 1; j > 0; j--) {
+        var k = Math.floor(Math.random() * (j + 1));
+        var tmp = p[j]; p[j] = p[k]; p[k] = tmp;
+      }
+      return p;
+    }
+    function allowed(p, arr) {
+      for (var i = 0; i < arr.length; i++) if (sameOrder(p, arr[i])) return false;
+      return true;
+    }
+    for (var t = 0; t < 60; t++) {
+      var p = randomPerm();
+      if (allowed(p, list)) return p;
+    }
+    for (var t2 = 0; t2 < 20; t2++) {
+      var q = randomPerm();
+      if (!sameOrder(q, list[0])) return q;
+    }
+    return base;
+  }
+  function shuffleValid(orig, sh) {
+    if (!sh || typeof sh !== 'object' || !sh.order || typeof sh.order !== 'object') return false;
+    if (!validPerm(sh.order.mcq, orig.mcq.length)) return false;
+    if (!validPerm(sh.order.tf, orig.tf.length)) return false;
+    if (!validPerm(sh.order.short, orig.short.length)) return false;
+    if (!sh.opt || typeof sh.opt !== 'object') return false;
+    for (var i = 0; i < orig.mcq.length; i++) {
+      if (!validPerm(sh.opt[i], orig.mcq[i].options.length)) return false;
+    }
+    return true;
+  }
+  function canonicalShuffle(orig) {
+    var opt = {};
+    orig.mcq.forEach(function (q, i) { opt[i] = identityPerm(q.options.length); });
+    return {
+      v: 1,
+      order: { mcq: identityPerm(orig.mcq.length), tf: identityPerm(orig.tf.length), short: identityPerm(orig.short.length) },
+      opt: opt
+    };
+  }
+  function makeNewShuffle(meta) {
+    var orig = dataOf(meta);
+    var prev = lsGet(shuffleMemoryKey(meta.id)) || {};
+    var sh = { v: 1, order: {}, opt: {} };
+    ['mcq', 'tf', 'short'].forEach(function (type) {
+      var n = orig[type].length;
+      var avoids = [];
+      if (prev.order && validPerm(prev.order[type], n)) avoids.push(prev.order[type].slice());
+      avoids.push(identityPerm(n));
+      sh.order[type] = shuffledPerm(n, avoids);
+    });
+    orig.mcq.forEach(function (q, i) {
+      var n = q.options.length;
+      var avoids = [];
+      var prevOpt = prev.opt && prev.opt[i];
+      if (validPerm(prevOpt, n)) avoids.push(prevOpt.slice());
+      avoids.push(identityPerm(n));
+      sh.opt[i] = shuffledPerm(n, avoids);
+    });
+    lsSet(shuffleMemoryKey(meta.id), sh);
+    return sh;
+  }
+  function applyShuffle(meta, sh) {
+    var data = dataOf(meta);
+    var mcq = sh.order.mcq.map(function (origIdx) {
+      var q = data.mcq[origIdx];
+      var perm = sh.opt[origIdx] || identityPerm(q.options.length);
+      var nq = {};
+      for (var k in q) if (Object.prototype.hasOwnProperty.call(q, k)) nq[k] = q[k];
+      nq.options = perm.map(function (oi) { return q.options[oi]; });
+      nq.answer = perm.indexOf(q.answer);
+      return nq;
+    });
+    var tf = sh.order.tf.map(function (origIdx) { return data.tf[origIdx]; });
+    var short = sh.order.short.map(function (origIdx) { return data.short[origIdx]; });
+    data.mcq = mcq;
+    data.tf = tf;
+    data.short = short;
+    return data;
+  }
 
   function cloudApi() { return g.OntapCloud || null; }
 
@@ -182,7 +293,7 @@
       var remoteAt = Number(rec.updatedAt || 0);
       var localAt = Number(state.cloudBaseAt || 0);
       if (remoteAt <= localAt) return;
-      var restored = mergeSaved(makeState(H.byId(id), mode), rec.payload);
+      var restored = stateFromSaved(H.byId(id), mode, rec.payload, false);
       restored.phase = 'room';
       restored.freshStart = false;
       restored.scoreKey = '';
@@ -265,6 +376,18 @@
     return s;
   }
 
+  function stateFromSaved(meta, mode, saved, fresh) {
+    var orig = dataOf(meta);
+    var sh;
+    if (!saved || fresh) sh = makeNewShuffle(meta);
+    else if (shuffleValid(orig, saved.shuffle)) sh = saved.shuffle;
+    else sh = canonicalShuffle(orig);
+    var s = makeState(meta, mode);
+    s.shuffle = sh;
+    s.data = applyShuffle(meta, sh);
+    return mergeSaved(s, saved);
+  }
+
   function loadProgress(id, mode) {
     var p = lsGet(pKey(id, mode));
     return (p && typeof p === 'object') ? p : null;
@@ -274,7 +397,7 @@
     if (!state) return;
     state.updatedAt = Date.now();
     var payload = {
-      v: 1, id: state.id, mode: state.mode,
+      v: 1, id: state.id, mode: state.mode, shuffle: state.shuffle,
       answers: state.answers, flags: state.flags, checked: state.checked,
       startedAt: state.startedAt, deadline: state.deadline, updatedAt: state.updatedAt
     };
@@ -741,7 +864,7 @@
     if (!meta) { renderLanding(); return; }
     mode = (mode === 'luyen') ? 'luyen' : 'thi';
     var saved = opts.fresh ? null : loadProgress(id, mode);
-    var s = mergeSaved(makeState(meta, mode), saved);
+    var s = stateFromSaved(meta, mode, saved, !!opts.fresh);
     s.freshStart = !!opts.fresh;
     s.scoreKey = '';
     s.cloudBaseAt = saved ? Number(saved.updatedAt || 0) : 0;

@@ -31,10 +31,11 @@ Tài liệu bàn giao cho model AI/người tiếp nhận dự án **Ôn tập T
 
 - Landing `index.html` dạng bàn cờ với 5 thẻ môn: Đề Tiếng Anh, Từ vựng & Idioms, Hóa học, Lịch sử 12, Sinh học 12.
 - Nền tương tác "Bàn cờ sống": aurora, hạt sáng, token pixel; có nút bật/tắt, lưu lựa chọn trong `localStorage`, tự giảm tải trên mobile và tôn trọng `prefers-reduced-motion`.
-- Tiếng Anh: 6 đề **Giữa HKI** (290 câu) gộp trong một mục duy nhất, thi thử/luyện tập, bảng xếp hạng riêng từng đề/chế độ, kèm PDF + DOCX.
-- Hóa học: lý thuyết Ester–Lipid, Carbohydrate; 11 đề tương tác (308 câu); 10 bộ tài liệu PDF/DOCX (280 câu); mô phỏng phản ứng.
+- Tiếng Anh: 6 đề **Giữa HKI** (290 câu) gộp trong một mục duy nhất, thi thử/luyện tập, bảng xếp hạng riêng từng đề/chế độ, kèm PDF + DOCX; mỗi lượt làm mới/làm lại xáo câu trong từng khối và đáp án ABCD, lưu cách xáo vào tiến trình để resume đúng.
+- Hóa học: lý thuyết Ester–Lipid, Carbohydrate; 11 đề tương tác (308 câu), mỗi lượt làm mới/làm lại xáo câu trong từng phần và đáp án ABCD; 10 bộ tài liệu PDF/DOCX (280 câu); mô phỏng phản ứng.
 - Từ vựng: tách 2 bộ **Từ vựng** và **Idioms**; mỗi bộ có flashcard, phát âm, cột phụ lục riêng và đánh dấu tiến trình; đã bỏ khung quiz "Thử thách phản xạ nhanh".
-- Lịch sử: hai chế độ trong `lich-su.html` — **Hành trình Lịch sử 12** (`lich-su-game.html`) là game bàn cờ 24 ô từ 1945 đến nay theo **vòng lặp vô tận** (hết ô 24 quay về ô 1, mỗi vòng +300 điểm), mỗi lần dừng chân rút ngẫu nhiên câu hỏi không trùng theo túi xáo trộn của 3 kiểu thử thách (sắp xếp mốc, ghép cặp, đúng – sai), ô may mắn (3 lá khác nhau), sổ tay tra cứu, 3 trái tim và kỷ lục cục bộ; **Trắc nghiệm ABCD + Đúng/Sai** (`lich-su-trac-nghiem.html`) gồm 48 câu ABCD + 8 câu đúng/sai (mỗi câu 4 ý a–d, kèm tư liệu/bảng), hai chế độ Thi thử 45 phút và Luyện tập chấm ngay, thang điểm 10 (0,125 điểm/câu hoặc ý), lưu tiến trình, đồng bộ Firestore và bảng xếp hạng riêng từng chế độ. Nội dung bám đề cương HK1 và đáp án chính thức.
+- Lịch sử: hai chế độ trong `lich-su.html` — **Hành trình Lịch sử 12** (`lich-su-game.html`) là game bàn cờ 24 ô từ 1945 đến nay theo **vòng lặp vô tận** (hết ô 24 quay về ô 1, mỗi vòng +300 điểm), mỗi lần dừng chân rút ngẫu nhiên câu hỏi không trùng theo túi xáo trộn của 3 kiểu thử thách (sắp xếp mốc, ghép cặp, đúng – sai), ô may mắn (3 lá khác nhau), sổ tay tra cứu, 3 trái tim và kỷ lục cục bộ; **Trắc nghiệm ABCD + Đúng/Sai** (`lich-su-trac-nghiem.html`) gồm 48 câu ABCD + 8 câu đúng/sai (mỗi câu 4 ý a–d, kèm tư liệu/bảng), hai chế độ Thi thử 45 phút và Luyện tập chấm ngay, thang điểm 10 (0,125 điểm/câu hoặc ý), mỗi lượt xáo thứ tự câu/đáp án ABCD và thứ tự câu đúng/sai, lưu tiến trình, đồng bộ Firestore và bảng xếp hạng riêng từng chế độ. Nội dung bám đề cương HK1 và đáp án chính thức.
+- Sinh học 12: `sinh.html` là cổng 2 thẻ; `sinh-de-thi.html` gồm 2 đề 3 phần (18/17 ABCD + 4 đúng/sai × 4 ý + 6 trả lời ngắn) theo thang điểm 4,5 + 4,0 + 1,5 = 10, luyện tập/thi thử, lưu tiến trình, đồng bộ Firestore và bảng xếp hạng riêng từng đề/chế độ; mỗi lượt làm mới/làm lại xáo câu trong từng phần và đáp án ABCD; `sinh-pdf.html` là kho PDF/DOCX.
 - Quản trị: dashboard riêng, soạn nội dung động, đăng lên GitHub, Quản lí Users chỉ đọc từ dữ liệu công khai của bảng xếp hạng.
 
 ---
@@ -81,12 +82,13 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
   - `mode` không hợp lệ sẽ mặc định là `exam`.
 - Hash nội bộ: `#lam-bai` (phòng thi) và `#ket-qua` (kết quả).
 - Kết quả có điểm thang 10, số đúng/sai/bỏ trống, thời gian, thống kê từng phần, xem lại bài, làm lại câu sai, làm lại từ đầu và bảng xếp hạng của đề/chế độ tương ứng.
+- **Xáo trộn mỗi lượt**: mỗi lần bắt đầu/làm lại, thứ tự câu được xáo trong từng khối (giữ nguyên đoạn văn/bối cảnh và `n` gốc của câu) và thứ tự đáp án ABCD được xáo. Bài đang làm lưu `order`/`optOrders` trong tiến trình để resume/chấm/xem lại đúng; tiến trình cũ thiếu các trường này mở theo thứ tự gốc. Lần xáo gần nhất theo đề lưu cục bộ ở `ontap:shuffle:en:<testId>`.
 
 **Thi thử và luyện tập:**
 
 - **Thi thử:** bấm giờ, đánh dấu câu `⚑`, xác nhận trước khi nộp, không lộ đáp án trong lúc làm.
 - **Luyện tập:** chấm ngay sau mỗi câu, hiện đáp án đúng và lời giải; hỗ trợ điều hướng bằng phím mũi tên và Enter/Space.
-- Tiến trình được lưu tự động vào `localStorage`, đồng bộ Firestore khi đăng nhập Firebase; lịch sử lưu tối đa 60 lượt gần nhất.
+- Tiến trình được lưu tự động vào `localStorage`, đồng bộ Firestore khi đăng nhập Firebase; lịch sử lưu tối đa 60 lượt gần nhất. Payload tiến trình Tiếng Anh giữ `v: 1` kèm `order`/`optOrders` tùy chọn; bài cũ không có hai trường này vẫn đọc được theo thứ tự gốc.
 - Bảng xếp hạng chỉ ghi nhận khi làm **đủ toàn bộ đề**; điểm cao nhất theo tài khoản được giữ.
 
 **Tài liệu PDF/DOCX:**
@@ -107,6 +109,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 | `ester-lipid.html` | Lý thuyết Ester – Lipid, mô phỏng phản ứng |
 
 - Dữ liệu đề Hóa nằm trong `js/exams-hoa/de8.js` … `de19.js` (trừ de13) và `setup.js`; logic trong `js/hoa-exam.js`; giao diện trong `css/hoa-exam.css`.
+- Mỗi lượt bắt đầu/làm lại xáo thứ tự câu trong từng phần (ABCD, đúng/sai, trả lời ngắn) và đáp án ABCD; `state.shuffle` (`v: 1`, gồm `order` và `opt`) được lưu trong payload tiến trình `hoaExam:v1:progress:<id>:<mode>` để resume/chấm đúng, tiến trình cũ thiếu `shuffle` khôi phục theo thứ tự gốc. Lần xáo gần nhất lưu cục bộ ở `hoaExam:v1:lastshuffle:<id>`.
 - Không thay đổi cấu trúc đề Hóa khi làm việc với Tiếng Anh, trừ khi có yêu cầu riêng.
 
 ### 2.4. Từ vựng & Idioms
@@ -126,16 +129,35 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 | `js/lich-su-data.js` | Nội dung game: 24 ô, 4 thời kỳ, 10 thử thách sắp xếp, 9 thử thách ghép cặp, 28 câu đúng/sai, 6 lá may mắn, 8 mục sổ tay; `meta.loop = true`, `meta.lapBonus = 300`; ô 0 (`start`) có `challenge: 'timeline'`, ô 23 (`finish`) có `challenge: 'tf'` |
 | `js/lich-su.js` | Xúc xắc, di chuyển vòng lặp `(from + n) % 24` + thưởng mỗi vòng, túi rút câu không lặp theo từng kiểu (`pickItem`), 3 luồng thử thách, điểm/chuỗi/3 trái tim, buff, kết quả, lưu kỷ lục, sổ tay |
 | `js/lich-su-quiz-data.js` | `window.LS_QUIZ`: 48 câu ABCD + 8 câu đúng/sai (4 ý a–d, tư liệu/bảng), 5 chủ đề, đáp án + giải thích + nguồn |
-| `js/lich-su-quiz.js` | Xáo đáp án ABCD (giữ thứ tự ý đúng/sai), chọn A–D/Đúng–Sai, đồng hồ 45 phút tự nộp, palette 56 câu, chấm từng ý (0,125/đơn vị), thống kê, lọc xem lại, lưu tiến trình `v: 2`, đồng bộ cloud + bảng xếp hạng, kỷ lục |
+| `js/lich-su-quiz.js` | Xáo thứ tự câu & đáp án ABCD mỗi lượt (lưu `qorder`/`orders`), chọn A–D/Đúng–Sai, đồng hồ 45 phút tự nộp, palette 56 câu, chấm từng ý (0,125/đơn vị), thống kê, lọc xem lại, lưu tiến trình `v: 2`, đồng bộ cloud + bảng xếp hạng, kỷ lục |
 | `css/lich-su.css` | Bàn cờ 7×7 kiểu Monopoly, hub trung tâm, dialog, layout tablet/mobile, reduced motion; landing + nút chuyển chế độ |
 | `css/lich-su-quiz.css` | Giao diện trắc nghiệm: thẻ câu, đáp án, đồng hồ, palette, kết quả, review, responsive |
 
 - Nguồn nội dung: **Đề cương ôn tập HK1 môn Lịch sử – Khối 12, năm học 2026–2027** (THPT Chuyên Lê Quý Đôn) và bảng đáp án chính thức. Mọi câu hỏi phải khớp đáp án; sự kiện ngoài đề cương chỉ dùng kiến thức SGK chuẩn.
 - Game đi theo trình tự thời gian 1945 → nay trên **vòng lặp vô tận** 24 ô (`meta.loop = true`, không còn `finishIndex`): mỗi bước `target = raw % 24`; khi `raw >= 24 * (laps + 1)` thì tăng `state.laps`, `state.lap` (bắt đầu `lap = 1`) và cộng **+300 điểm** (`meta.lapBonus`). Không có ô kết thúc — hành trình chỉ dừng khi hết 3 trái tim (`finishGame()`), kết quả hiển thị số vòng hoàn thành và lưu `laps` vào kỷ lục. Mỗi ô có `kind`: `start`, `finish`, `timeline`, `match`, `tf`, `lucky`; `challengeKindFor(tile)` ưu tiên `tile.challenge` nếu có, nên ô 0 Khởi hành rút `timeline` còn ô 23 Việt Nam hôm nay rút `tf`. Câu hỏi rút bằng túi xáo trộn theo từng kiểu (`state.used[kind]`, `state.lastPick[kind]`, `pickItem(kind)`): không câu nào lặp lại cho tới khi dùng hết kho của kiểu đó (10 timeline, 9 match, 28 tf, 6 lucky); khi xáo túi mới, câu vừa rút cuối cùng không được lên đầu ngay; ô may mắn gọi `pickItem('lucky')` 3 lần để chắc chắn 3 lá khác nhau. Điểm: sắp xếp đúng **+130**, ghép cặp **+30/cặp** và **+40** nếu không sai lần nào, đúng/sai **+110**, mỗi vòng hoàn thành **+300**; chuỗi đúng cộng tối đa **+75**; ô may mắn cho điểm, ×2, lá chắn hoặc hồi tim. Xếp hạng theo mốc điểm 1500/2400/3200. Kỷ lục `ontap:ls-best`, âm thanh `ontap:ls-sound`.
-- Quiz: 48 câu ABCD (câu 1–48) + 8 câu đúng/sai (câu 49–56, mỗi câu 4 ý a–d); mỗi câu/ý đúng **0,125 điểm** (48 + 32 = 80 đơn vị → tối đa 10 điểm), có điểm một phần cho câu đúng/sai; 45 phút và tự nộp khi hết giờ; câu/ý bỏ trống không được điểm nhưng thống kê riêng; thứ tự đáp án ABCD được xáo mỗi lần bắt đầu, không sửa `answer` trong data để đổi vị trí hiển thị; câu đúng/sai giữ nguyên thứ tự ý. Kỷ lục `ontap:ls-quiz-best` (`v: 2`).
-- Game chỉ lưu cục bộ (`ontap:ls-best`) và không ghi Firestore. Quiz lưu tiến trình đang làm theo chế độ (`ontap:ls-quiz-progress:{exam|practice}`, payload `v: 2`, tự động loại bỏ bản `v: 1` 40 câu cũ), đồng bộ Firestore khi đăng nhập, gửi điểm và gắn bảng xếp hạng theo category `ls:hk1:exam` / `ls:hk1:practice`; vẫn chơi được khi không đăng nhập.
+- Quiz: 48 câu ABCD (câu 1–48) + 8 câu đúng/sai (câu 49–56, mỗi câu 4 ý a–d); mỗi câu/ý đúng **0,125 điểm** (48 + 32 = 80 đơn vị → tối đa 10 điểm), có điểm một phần cho câu đúng/sai; 45 phút và tự nộp khi hết giờ; câu/ý bỏ trống không được điểm nhưng thống kê riêng. Mỗi lượt bắt đầu/làm lại xáo thứ tự 48 câu ABCD (kèm thứ tự đáp án A–D) và xáo thứ tự 8 câu đúng/sai (giữ nguyên thứ tự 4 ý a–d trong từng câu, không sửa `answer` gốc trong data); map xáo lưu trong payload tiến trình dưới dạng `qorder` (mảng 56 vị trí, 48 phần tử đầu là hoán vị câu ABCD, 8 phần tử cuối là hoán vị câu đúng/sai) và `orders`, bài cũ `v: 2` thiếu các trường này khôi phục theo thứ tự gốc, còn bản `v: 1` 40 câu cũ bị loại bỏ. Lần xáo gần nhất lưu cục bộ ở `ontap:ls-quiz-last-shuffle`. Kỷ lục `ontap:ls-quiz-best` (`v: 2`).
+- Game chỉ lưu cục bộ (`ontap:ls-best`) và không ghi Firestore. Quiz lưu tiến trình đang làm theo chế độ (`ontap:ls-quiz-progress:{exam|practice}`, payload `v: 2` có `qorder`/`orders` tùy chọn), đồng bộ Firestore khi đăng nhập, gửi điểm và gắn bảng xếp hạng theo category `ls:hk1:exam` / `ls:hk1:practice`; vẫn chơi được khi không đăng nhập.
 - Debug game: mở `lich-su-game.html?debug=1` để dùng `window.__lsDebug` (`open(kind)`, `lucky()`, `finish()`, `restart()`, `draw(kind)`, `active()`, `state()`).
 - Không dùng renderer Tiếng Anh/Hóa cho hai trang này; quiz có logic và CSS riêng, không dùng chung trạng thái bàn cờ.
+
+### 2.5.1. Sinh học 12 — luyện tập & thi thử 3 phần
+
+| Thành phần | Vai trò |
+|---|---|
+| `sinh.html` | Landing 2 thẻ: luyện tập/thi thử → `sinh-de-thi.html`, kho PDF → `sinh-pdf.html` |
+| `sinh-de-thi.html` | Quiz 3 phần tương tác cho 2 đề HKI |
+| `sinh-pdf.html` | Kho PDF/DOCX của 2 đề |
+| `js/sinh-quiz-data.js` | `window.SINH_QUIZ`: đề `mh` (mã 101, 18 ABCD + 4 đúng/sai + 6 trả lời ngắn, 45 phút) và `de2` (mã 111, 17 + 4 + 6, 50 phút; bỏ Câu 12 gốc vì dữ kiện/đáp án không khớp) |
+| `js/sinh-quiz.js` | Logic 3 phần, xáo trộn câu/đáp án, chấm điểm, lưu/đồng bộ tiến trình, bảng xếp hạng, kỷ lục |
+| `css/sinh-quiz.css` | Giao diện quiz, palette, kết quả, xem lại, responsive |
+| `img/sinh/1/`, `img/sinh/2/` | Hình, bảng, danh sách của câu hỏi (đề 2: câu 6 dùng `image1.png` và hình chép `image5.jpg`…) |
+| `bai-tap/sinh/` | 2 bộ PDF + DOCX gốc của đề minh họa HKI và đề cuối HKI – Đề 2 |
+
+- Thang điểm: Phần I **4,5 điểm** (chia đều cho số câu ABCD của đề), Phần II **4,0 điểm** (mỗi câu 1,0 điểm theo số ý đúng: 0 ý → 0; 1 ý → 0,1; 2 ý → 0,25; 3 ý → 0,5; 4 ý → 1,0), Phần III **1,5 điểm** (0,25/câu trả lời ngắn); tổng 10.
+- **Luyện tập** hiện đáp án/lời giải ngay sau mỗi câu (MCQ, từng ý đúng/sai, kiểm tra trả lời ngắn); **Thi thử** đếm ngược, tự nộp khi hết giờ và ẩn đáp án. Trả lời ngắn được chuẩn hóa khoảng trắng, dấu phẩy/chấm, dấu gạch và chấp nhận các đáp án trong `accept`.
+- Mỗi lượt bắt đầu/làm lại xáo thứ tự câu trong từng phần (ABCD, đúng/sai, trả lời ngắn) và đáp án ABCD; giữ nguyên 4 ý a–d của câu đúng/sai và nội dung câu trả lời ngắn. `state.shuffle` (`v: 1`, gồm `order.mcq`/`order.tf`/`order.short` và `opt` theo từng câu MCQ) lưu trong payload tiến trình `v: 2` để resume/chấm/xem lại đúng; tiến trình cũ thiếu `shuffle` khôi phục theo thứ tự gốc. Lần xáo gần nhất mỗi đề lưu cục bộ ở `ontap:sinh-quiz-last-shuffle:<examId>`.
+- Tiến trình: `ontap:sinh-quiz-progress:{mh|de2}:{exam|practice}` (`v: 2`), đồng bộ Firestore qua `OntapCloud`; bảng xếp hạng `sinh:{mh|de2}:{exam|practice}`; kỷ lục thiết bị `ontap:sinh-quiz-best`; kết quả có điểm từng phần, thống kê chủ đề, lọc xem lại và làm lại.
+- Không dùng renderer Tiếng Anh/Hóa/Lịch sử; không đổi id `mh`/`de2` và giữ ổn định `img/sinh/2/image1.png`, `img/sinh/2/image5.jpg`.
 
 ### 2.6. Xác thực, tiến trình và bảng xếp hạng
 
@@ -167,7 +189,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 
 ## 3. About us
 
-**Ôn tập THPT** là dự án website học tập phi thương mại, được xây dựng và vận hành bởi **leducthangvt2009-cpu** nhằm giúp học sinh lớp 12 ôn tập Tiếng Anh, Từ vựng, Hóa học và Lịch sử thuận tiện hơn.
+**Ôn tập THPT** là dự án website học tập phi thương mại, được xây dựng và vận hành bởi **leducthangvt2009-cpu** nhằm giúp học sinh lớp 12 ôn tập Tiếng Anh, Từ vựng, Hóa học, Lịch sử và Sinh học thuận tiện hơn.
 
 - Định hướng: nội dung bám sát cấu trúc THPT, dễ dùng trên điện thoại, miễn phí và không cần cài đặt.
 - Không thu thập email/số điện thoại của người học; tên hiển thị trên bảng xếp hạng là nickname do người dùng đặt.
@@ -196,7 +218,9 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 13. **Kiểm tra mobile:** breakpoint chung `max-width: 959px`; không để tràn ngang; thanh làm bài mobile chỉ hiện lại khi ở đầu trang.
 14. **Không đổi URL live** của các trang hiện có; có thể thêm query/hash nhưng phải giữ đường dẫn cũ hoạt động.
 15. **Tôn trọng dữ liệu người dùng:** không xóa tiến trình/lịch sử/điểm của người khác; thao tác xóa chỉ dành cho chủ tài khoản hoặc admin đúng phạm vi đã định.
-16. **Giữ Lịch sử thành hai chế độ:** `lich-su.html` là landing 2 thẻ; game `lich-su-game.html` giữ bàn cờ 24 ô dạng **vòng lặp vô tận** (đi qua ô 24 quay về ô 1, mỗi vòng +300 điểm, không có ô kết thúc; chỉ dừng khi hết 3 trái tim), 3 kiểu thử thách rút ngẫu nhiên không trùng theo túi xáo trộn từng kiểu (`timeline`/`match`/`tf`/`lucky`), ô Khởi hành và ô Việt Nam hôm nay cũng là thử thách, và sổ tay; quiz `lich-su-trac-nghiem.html` là trang riêng 48 câu ABCD + 8 câu đúng/sai (4 ý mỗi câu, tư liệu/bảng), không chia sẻ trạng thái bàn cờ. Mọi câu hỏi phải khớp đề cương HK1 và bảng đáp án chính thức; không route Lịch sử qua renderer Tiếng Anh/Hóa/Sinh. Game chỉ lưu cục bộ (`ontap:ls-best`), không ghi Firestore; quiz lưu tiến trình/kỷ lục cục bộ (`ontap:ls-quiz-progress:{exam|practice}`, `ontap:ls-quiz-best`) và đồng bộ Firestore + bảng xếp hạng riêng từng chế độ (`ls:hk1:exam`, `ls:hk1:practice`).
+16. **Giữ Lịch sử thành hai chế độ:** `lich-su.html` là landing 2 thẻ; game `lich-su-game.html` giữ bàn cờ 24 ô dạng **vòng lặp vô tận** (đi qua ô 24 quay về ô 1, mỗi vòng +300 điểm, không có ô kết thúc; chỉ dừng khi hết 3 trái tim), 3 kiểu thử thách rút ngẫu nhiên không trùng theo túi xáo trộn từng kiểu (`timeline`/`match`/`tf`/`lucky`), ô Khởi hành và ô Việt Nam hôm nay cũng là thử thách, và sổ tay; quiz `lich-su-trac-nghiem.html` là trang riêng 48 câu ABCD + 8 câu đúng/sai (4 ý mỗi câu, tư liệu/bảng), không chia sẻ trạng thái bàn cờ. Mọi câu hỏi phải khớp đề cương HK1 và bảng đáp án chính thức; không route Lịch sử qua renderer Tiếng Anh/Hóa/Sinh. Game chỉ lưu cục bộ (`ontap:ls-best`), không ghi Firestore; quiz lưu tiến trình/kỷ lục cục bộ (`ontap:ls-quiz-progress:{exam|practice}`, `ontap:ls-quiz-best`) và đồng bộ Firestore + bảng xếp hạng riêng từng chế độ (`ls:hk1:exam`, `ls:hk1:practice`). Mỗi lượt quiz mới phải xáo thứ tự 48 câu ABCD kèm đáp án A–D và thứ tự 8 câu đúng/sai (giữ nguyên 4 ý a–d), lưu `qorder`/`orders` trong payload `v: 2`, tiến trình cũ thiếu các trường này khôi phục theo thứ tự gốc.
+17. **Xáo trộn theo từng lượt làm (Tiếng Anh, Hóa học, Lịch sử quiz, Sinh học):** mỗi lần bắt đầu/làm lại phải xáo thứ tự câu trong từng khối/phần hiện có và xáo đáp án ABCD; lưu map xáo trong tiến trình để resume/chấm/xem lại đúng, tiến trình cũ thiếu map mở theo thứ tự gốc. Không xáo thứ tự đoạn văn, 4 ý đúng/sai, nội dung câu trả lời ngắn, không đảo phần và không sửa đáp án gốc trong data. Helper lưu lần xáo gần nhất chỉ để cục bộ: `ontap:shuffle:en:<testId>`, `hoaExam:v1:lastshuffle:<id>`, `ontap:ls-quiz-last-shuffle`, `ontap:sinh-quiz-last-shuffle:<examId>`.
+18. **Giữ Sinh học tách riêng:** `sinh.html` là landing 2 thẻ; `sinh-de-thi.html` là quiz 3 phần với 2 đề `mh` (18 + 4 + 6, 45 phút) và `de2` (17 + 4 + 6, 50 phút, bỏ Câu 12 gốc); thang điểm 4,5 + 4,0 + 1,5 = 10; không đổi id đề, giữ `img/sinh/2/image1.png` và `img/sinh/2/image5.jpg`, lưu tiến trình `ontap:sinh-quiz-progress:{mh|de2}:{exam|practice}` (`v: 2`), bảng xếp hạng `sinh:{mh|de2}:{exam|practice}` và kỷ lục `ontap:sinh-quiz-best`.
 
 ### 4.2. Quy ước khi sửa Tiếng Anh
 
@@ -204,6 +228,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 - Mỗi block có `id`, `short`, `part`, `title`, `instruction`, tùy chọn `passageTitle`, `paras`, `source`, và `questions`.
 - Mỗi câu có `n`, `stem`, `opts` (4 đáp án), `ans` (A/B/C/D), `exp`.
 - Câu sắp xếp đoạn văn dùng `stem` nhiều dòng; không tự ý đổi thứ tự đáp án nếu chưa cập nhật `ans` và lời giải.
+- Xáo trộn không sửa dữ liệu gốc: `startAttempt` tạo map `order` (theo khối, giữ id `q.n`) và `optOrders` (hoán vị đáp án từng câu), lưu vào tiến trình `v: 1`; `visibleQids`/`visibleBlocks` đọc map để render đúng thứ tự, còn câu trả lời lưu theo vị trí đáp án đã xáo. Bài cũ thiếu map dùng thứ tự gốc; lần xáo gần nhất lưu ở `ontap:shuffle:en:<testId>` để lượt làm lại không trùng lượt trước.
 - Landing `anh.html` và trang tài liệu `anh-bai-tap.html` là HTML tĩnh; không cần `js/content.js`.
 - Trang luyện đề dùng CSS của Hóa (`css/hoa-exam.css`) cho hero/card/leaderboard; phần runner dùng CSS sẵn có của `style.css`.
 - Giữ hành vi `?test=<id>&mode=exam|practice`; nếu thêm đề mới, cập nhật đồng thời 6 thẻ ở `anh-bai-tap.html` và tài liệu tương ứng.
@@ -212,15 +237,17 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 
 1. Mở `index.html` → `anh.html` → `anh-de-thi.html` → `anh-bai-tap.html`.
 2. Kiểm tra đủ 6 thẻ đề trong mục **Giữa HKI**; không còn `.part-list` hoặc tab luyện từng phần.
-3. Bấm **Thi thử**, **Luyện tập**, **Tiếp tục**; kiểm tra đồng hồ, chọn đáp án, nộp bài, xem kết quả, xem lại bài.
+3. Bấm **Thi thử**, **Luyện tập**, **Tiếp tục**; kiểm tra đồng hồ, chọn đáp án, nộp bài, xem kết quả, xem lại bài. Mỗi lượt bắt đầu/làm lại phải xáo thứ tự câu trong từng khối và thứ tự đáp án ABCD (khác lượt trước và không trùng thứ tự gốc); tải lại trang phải giữ nguyên cách xáo đã lưu, còn tiến trình cũ thiếu `order`/`optOrders` phải mở theo thứ tự gốc và chấm đúng.
 4. Mở `?test=anh-test-02&mode=practice`; kiểm tra vào đúng đề và đúng chế độ.
 5. Đổi select đề/chế độ ở bảng xếp hạng; kiểm tra tiêu đề leaderboard thay đổi.
 6. Kiểm tra 6 PDF và 6 DOCX trả về HTTP 200, đúng MIME; DOCX mở được và có đáp án.
 7. Kiểm tra mobile 390px: không tràn ngang, thẻ đề/hero/leaderboard/runner hiển thị được.
 8. Kiểm tra console không có lỗi; kiểm tra `localStorage`/Firestore không bị mất tiến trình cũ.
-9. Lịch sử: mở `lich-su.html`, thấy đúng 2 thẻ. Game: `lich-su-game.html` đủ 24 ô, đúng thứ tự thời gian, bàn cờ 7×7 trên desktop và 3 cột trên mobile; tung xúc xắc nhiều lượt qua mốc ô 24 (ví dụ 6→12→18→24→1) và kiểm tra quay vòng, dòng `Vòng N`, thưởng +300 mỗi vòng thay vì kết thúc ở ô 24, ô 24 (`dich`) rút thử thách đúng/sai và ô 1 rút sắp xếp mốc; thử cả 3 kiểu thử thách, ô may mắn (3 lá khác nhau), sổ tay (mở được từ hub/trong thử thách), kết quả khi hết tim, chơi lại và kỷ lục; kiểm tra rút câu không trùng cho tới khi hết kho từng kiểu và không lặp ngay câu cuối khi xáo túi mới. Quiz: `lich-su-trac-nghiem.html` đủ 48 câu ABCD + 8 câu đúng/sai (palette 56 câu, trạng thái làm dở), đồng hồ 45:00, nộp bài (hộp thoại xử lý câu trống/làm dở), điểm thang 10 theo 0,125/đơn vị, thống kê và điểm theo chủ đề, lọc xem lại (tất cả/đúng/một phần/sai/bỏ trống), lời giải từng ý, lưu tiến trình `v: 2` với Tiếp tục/Hủy, bỏ qua bản `v: 1` 40 câu cũ, bảng xếp hạng theo chế độ `ls:hk1:exam`/`ls:hk1:practice` và kỷ lục `ontap:ls-quiz-best`.
-10. Kiểm tra trang chủ có 5 thẻ môn, mọi trang công khai có link **Lịch sử**, không có link admin; kiểm tra 390px không tràn ngang.
-11. Chạy `agent.md` này như checklist bàn giao trước khi push.
+9. Lịch sử: mở `lich-su.html`, thấy đúng 2 thẻ. Game: `lich-su-game.html` đủ 24 ô, đúng thứ tự thời gian, bàn cờ 7×7 trên desktop và 3 cột trên mobile; tung xúc xắc nhiều lượt qua mốc ô 24 (ví dụ 6→12→18→24→1) và kiểm tra quay vòng, dòng `Vòng N`, thưởng +300 mỗi vòng thay vì kết thúc ở ô 24, ô 24 (`dich`) rút thử thách đúng/sai và ô 1 rút sắp xếp mốc; thử cả 3 kiểu thử thách, ô may mắn (3 lá khác nhau), sổ tay (mở được từ hub/trong thử thách), kết quả khi hết tim, chơi lại và kỷ lục; kiểm tra rút câu không trùng cho tới khi hết kho từng kiểu và không lặp ngay câu cuối khi xáo túi mới. Quiz: `lich-su-trac-nghiem.html` đủ 48 câu ABCD + 8 câu đúng/sai (palette 56 câu, trạng thái làm dở), đồng hồ 45:00, nộp bài (hộp thoại xử lý câu trống/làm dở), điểm thang 10 theo 0,125/đơn vị, thống kê và điểm theo chủ đề, lọc xem lại (tất cả/đúng/một phần/sai/bỏ trống), lời giải từng ý, lưu tiến trình `v: 2` với Tiếp tục/Hủy, bỏ qua bản `v: 1` 40 câu cũ, bảng xếp hạng theo chế độ `ls:hk1:exam`/`ls:hk1:practice` và kỷ lục `ontap:ls-quiz-best`. Kiểm tra thêm: lượt practice/exam mới xáo thứ tự 48 câu ABCD kèm đáp án A–D (48 câu vẫn đứng trước 8 câu đúng/sai) và xáo thứ tự 8 câu đúng/sai nhưng giữ nguyên 4 ý a–d; `qorder`/`orders` lưu trong payload `v: 2`; reload giữ nguyên cách xáo, đáp án đã chọn và feedback; bản `v: 2` cũ không có `qorder` mở theo thứ tự gốc; làm lại tạo cách xáo khác lượt trước và cập nhật `ontap:ls-quiz-last-shuffle`.
+10. Hóa học: mở `hoa-de-thi.html`, bắt đầu/làm lại một đề ở cả thi thử/luyện tập; kiểm tra thứ tự câu trong từng phần và đáp án ABCD được xáo, `shuffle` nằm trong payload tiến trình, reload giữ nguyên cách xáo/feedback/điểm, tiến trình cũ thiếu `shuffle` mở theo thứ tự gốc, và làm lại khác lượt trước.
+11. Sinh học: mở `sinh.html` thấy đúng 2 thẻ; `sinh-de-thi.html` có 2 đề, mỗi đề 18/17 ABCD + 4 đúng/sai + 6 trả lời ngắn; luyện tập hiện đáp án/lời giải ngay (kể cả từng ý đúng/sai và kiểm tra trả lời ngắn), thi thử đếm ngược và tự nộp khi hết giờ, palette nhảy câu và đánh dấu câu làm dở, nộp bài xử lý câu trống, kết quả có điểm/10 kèm điểm từng phần và theo chủ đề, lọc xem lại, làm lại, lưu tiến trình `v: 2` với Tiếp tục/Hủy theo từng đề + chế độ và bảng xếp hạng `sinh:{mh|de2}:{exam|practice}` + kỷ lục `ontap:sinh-quiz-best`. Kiểm tra xáo trộn: mỗi lượt mới xáo câu trong từng phần và đáp án ABCD (giữ nguyên 4 ý đúng/sai, nội dung trả lời ngắn), `shuffle` lưu trong payload, reload giữ nguyên cách xáo/feedback, bản cũ thiếu `shuffle` mở theo thứ tự gốc; kiểm tra bảng/danh sách câu đúng/sai, chuẩn hóa trả lời ngắn (ví dụ `0,42` = `0.42`), hình đề 2 câu 6 (`img/sinh/2/image1.png`, `img/sinh/2/image5.jpg`) và 2 bộ PDF/DOCX trả về 200 đúng MIME.
+12. Kiểm tra trang chủ có 5 thẻ môn, mọi trang công khai có link **Lịch sử** và **Sinh học**, không có link admin; kiểm tra 390px không tràn ngang và không có lỗi console.
+13. Chạy `agent.md` này như checklist bàn giao trước khi push.
 
 ### 4.4. Quy trình phát hành
 
@@ -248,6 +275,9 @@ THPTQG-main/
 ├─ lich-su.html                # Landing chọn chế độ Lịch sử 12 (2 thẻ)
 ├─ lich-su-game.html           # Game Hành trình Lịch sử 12 (bàn cờ 24 ô vòng lặp vô tận)
 ├─ lich-su-trac-nghiem.html    # Trắc nghiệm Lịch sử 12 (48 ABCD + 8 đúng/sai, 4 ý/câu)
+├─ sinh.html                    # Cổng Sinh học 12 (2 thẻ: luyện tập/thi thử + PDF)
+├─ sinh-de-thi.html             # Quiz Sinh học 12: 2 đề × 3 phần (ABCD, đúng/sai, trả lời ngắn)
+├─ sinh-pdf.html                # Kho PDF/DOCX 2 đề Sinh học 12
 ├─ hoa.html                    # Cổng Hóa học 12
 ├─ hoa-de-thi.html             # 11 đề Hóa tương tác
 ├─ hoa-bai-tap.html            # 10 bộ tài liệu Hóa PDF/DOCX
@@ -266,8 +296,10 @@ THPTQG-main/
 │  │  ├─ gk1-anh-12-minh-hoa-le-quy-don.docx
 │  │  ├─ gk1-anh-12-de-01.pdf ... gk1-anh-12-de-05.pdf
 │  │  └─ gk1-anh-12-de-01.docx ... gk1-anh-12-de-05.docx
-│  └─ hoa/
-│     └─ 10 bộ PDF + DOCX (bài 4–7, đề ôn chương 2, 6 đề GK1)
+│  ├─ hoa/
+│  │  └─ 10 bộ PDF + DOCX (bài 4–7, đề ôn chương 2, 6 đề GK1)
+│  └─ sinh/
+│     └─ 2 bộ PDF + DOCX (đề minh họa HKI, đề cuối HKI – Đề 2)
 │
 ├─ content/
 │  ├─ english.json             # Nội dung Tiếng Anh động do admin đăng
@@ -281,6 +313,7 @@ THPTQG-main/
 │  ├─ vocab.css                # Cổng + trang học Từ vựng/Idioms (phụ lục, flashcard)
 │  ├─ lich-su.css              # Game Lịch sử: bàn cờ, hub, dialog, sổ tay, responsive
 │  ├─ lich-su-quiz.css         # Trắc nghiệm Lịch sử: câu hỏi, đồng hồ, palette, kết quả
+│  ├─ sinh-quiz.css            # Quiz Sinh học 3 phần: câu hỏi, figure/bảng, palette, kết quả, review
 │  ├─ ly-thuyet.css            # Trang lý thuyết Hóa
 │  └─ admin.css                # Dashboard quản trị
 │
@@ -301,12 +334,15 @@ THPTQG-main/
 │  ├─ lich-su-data.js          # 24 ô vòng lặp, 10 timeline, 9 match, 28 đúng/sai, 6 may mắn, sổ tay
 │  ├─ lich-su.js               # Logic game Lịch sử: xúc xắc, vòng lặp + thưởng vòng, túi câu không lặp, thử thách, điểm, kỷ lục
 │  ├─ lich-su-quiz-data.js     # 48 ABCD + 8 đúng/sai Lịch sử HK1 (tư liệu/bảng) + giải thích + nguồn
-│  ├─ lich-su-quiz.js          # Logic trắc nghiệm: xáo ABCD, đồng hồ, chấm từng ý, review, progress v2, cloud/leaderboard
+│  ├─ lich-su-quiz.js          # Logic trắc nghiệm: xáo câu/ABCD + đúng/sai, đồng hồ, chấm từng ý, review, progress v2, cloud/leaderboard
+│  ├─ sinh-quiz-data.js        # window.SINH_QUIZ: 2 đề mh/de2 (18/17 ABCD + 4 đúng/sai + 6 trả lời ngắn), giải thích, hình/bảng
+│  ├─ sinh-quiz.js             # Logic Sinh: xáo câu/đáp án theo lượt, 3 phần, đếm giờ, chấm điểm 4,5+4,0+1,5, resume v2, cloud/leaderboard
 │  ├─ admin.js                 # Toàn bộ dashboard quản trị + GitHub publish
 │  └─ background.js            # Nền tương tác, token, reduced motion, toggle
 │
 └─ img/
    ├─ gk1/                     # Hình ảnh đề GK1 Hóa
+   ├─ sinh/                    # Hình/bảng câu hỏi Sinh (1/: đề mh, 2/: đề de2; image1.png, image5.jpg…)
    ├─ glucose-dang.png
    ├─ fructose-dang.png
    ├─ maltose.png
@@ -334,10 +370,10 @@ index.html
 - `initEnglishApp()` — khởi tạo trang Tiếng Anh, chờ `OntapContentReady`.
 - `renderEnglish()` — hero, mục **Giữa HKI**, 6 `exam-card`, leaderboard, nút tải tài liệu.
 - `mountEnglishLeaderboard()` — mount leaderboard theo `lbTest` + `lbMode`.
-- `startAttempt()` / `resumeAttempt()` — bắt đầu hoặc khôi phục bài làm.
-- `renderRunner()` — phòng thi, câu hỏi, palette, điều hướng phần.
+- `startAttempt()` / `resumeAttempt()` — bắt đầu hoặc khôi phục bài làm; lượt mới gọi `makeNewShuffle` (tránh thứ tự gốc và lượt trước), lượt resume đọc `order`/`optOrders` từ tiến trình rồi dựng map hiển thị bằng `buildViewMap`/`canonicalIds`.
+- `renderRunner()` — phòng thi, câu hỏi, palette, điều hướng phần; `visibleQids`/`visibleBlocks` ánh xạ câu theo `S.order` và đáp án theo `S.optOrders`.
 - `finish()` / `doFinish()` — xác nhận và chấm điểm.
-- `renderResult()` — kết quả, thống kê từng phần, xem lại, làm lại.
+- `renderResult()` — kết quả, thống kê từng phần, xem lại, làm lại (đáp án đã chọn/lời giải luôn đối chiếu theo map đáp án đã xáo của lượt đó).
 - `route()` — điều hướng `#lam-bai` / `#ket-qua`; đọc `?test=&mode=` khi mở trang.
 - Các sự kiện `click`/`change`/`keydown` trong `app.js` xử lý chọn đáp án, đổi đề leaderboard, nộp bài, palette và phím tắt.
 
@@ -347,4 +383,6 @@ index.html
 - `js/app.js` và `js/hoa-exam.js` độc lập; trang Hóa không gọi `initEnglishApp`, trang Tiếng Anh không gọi logic Hóa.
 - `js/content.js` chỉ hợp nhất nội dung khi có `window.TESTS` / `window.HoaExams`; nếu GitHub Raw lỗi, dùng bản local/cache.
 - Tất cả tài liệu DOCX Tiếng Anh được tạo từ dữ liệu `window.TESTS`; nếu cần tái tạo, dùng script OOXML trong lịch sử dự án (không dùng Word COM vì môi trường Word có thể bị treo/không bản quyền).
+- Xáo trộn theo lượt: Tiếng Anh dùng `makeNewShuffle`/`buildViewMap` với helper cục bộ `ontap:shuffle:en:<testId>`; Hóa dùng `makeNewShuffle`/`applyShuffle`/`stateFromSaved` với `state.shuffle` và `hoaExam:v1:lastshuffle:<id>`; Lịch sử quiz dùng `makeAttemptShuffle`/`buildQuestions` với `qorder`/`orders` và `ontap:ls-quiz-last-shuffle`; Sinh dùng `canonicalShuffle`/`makeNewShuffle`/`applyExamShuffle`/`resolveShuffle` với `state.shuffle` và `ontap:sinh-quiz-last-shuffle:<examId>`. Mọi hàm kiểm tra hoán vị hợp lệ; bài cũ thiếu trường xáo dùng hoán vị đồng nhất (thứ tự gốc). Không xáo thứ tự đoạn văn, 4 ý đúng/sai, nội dung câu trả lời ngắn hay đảo thứ tự các phần.
+- Sinh học: `sinh-quiz.js` dựng `state.itemsView` từ `state.shuffle` (thứ tự câu từng phần + phương án ABCD đã xáo) và lưu cả `answers` theo view đã xáo; khi resume phải dùng lại đúng `state.shuffle` trước khi render feedback/lời giải. Kết quả chia điểm Phần I theo `4.5 / số câu ABCD`, Phần II theo bảng `[0, 0.1, 0.25, 0.5, 1]`, Phần III `0.25/câu`.
 - Không thêm link admin vào menu người dùng; admin chỉ truy cập trực tiếp bằng URL và đăng nhập Google đúng email.
