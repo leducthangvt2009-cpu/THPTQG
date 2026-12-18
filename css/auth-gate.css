@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Cổng kiểm tra đăng nhập bắt buộc & trang đăng nhập / đăng ký
+   - .auth-boot: lớp phủ giữ trang kín cho tới khi Firebase Auth xác nhận.
+   - .auth-page-*: giao diện trang dang-nhap.html (dùng lại các lớp .auth-*
+     đã có trong style.css).
+   ========================================================================== */
+
+/* ---------- Lớp phủ kiểm tra đăng nhập ---------- */
+/* Khóa cuộn trang phía sau trong lúc chờ xác minh đăng nhập. */
+html.auth-pending,
+html.auth-pending body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.auth-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background:
+    radial-gradient(circle at 82% 10%, rgba(245, 184, 0, .28), transparent 45%),
+    var(--mono-board, #cde6d0);
+  color: var(--text, #111613);
+  font-family: var(--font-sans, "Be Vietnam Pro", system-ui, sans-serif);
+  text-align: center;
+}
+.auth-boot[hidden],
+.auth-boot [hidden],
+.auth-page [hidden] { display: none !important; }
+.auth-boot-card {
+  width: min(100%, 24rem);
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  padding: 1.5rem 1.25rem;
+  background: var(--white, #fff);
+  border: 4px solid var(--line, #111613);
+  box-shadow: 8px 8px 0 var(--line, #111613);
+}
+.auth-boot-card strong {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.auth-boot-card small {
+  color: var(--muted, #3d5245);
+  font-size: .84rem;
+  line-height: 1.45;
+}
+.auth-boot-spinner {
+  width: 36px;
+  height: 36px;
+  border: 4px solid var(--mono-board, #cde6d0);
+  border-top-color: var(--mono-red, #d9232a);
+  border-radius: 50%;
+  animation: auth-boot-spin .8s linear infinite;
+}
+.auth-boot.is-error .auth-boot-spinner { display: none; }
+.auth-boot-retry { margin-top: .4rem; }
+@keyframes auth-boot-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .auth-boot-spinner { animation-duration: 2s; }
+}
+
+/* ---------- Trang đăng nhập / đăng ký ---------- */
+.auth-page-body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.auth-page {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 1.5rem) calc(clamp(2rem, 5vw, 3.5rem) + env(safe-area-inset-bottom, 0px));
+}
+.auth-card {
+  width: min(100%, 28rem);
+  background: var(--surface, #fff);
+  border: 4px solid var(--line, #111613);
+  box-shadow: 10px 10px 0 var(--line, #111613);
+}
+.auth-card .auth-head {
+  padding: 1rem 1.15rem;
+  align-items: center;
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-width: 0;
+}
+.auth-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: var(--mono-gold, #f5b800);
+  color: var(--line, #111613);
+  border: 2px solid var(--line, #111613);
+  box-shadow: 2px 2px 0 var(--line, #111613);
+  font-size: 1.15rem;
+}
+.auth-brand-text {
+  display: grid;
+  gap: .1rem;
+  min-width: 0;
+}
+.auth-brand-text small {
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  opacity: .85;
+}
+.auth-head .auth-brand-text strong {
+  font-size: 1rem;
+  line-height: 1.25;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.auth-lead {
+  margin: 0;
+  padding: 1rem 1.25rem .2rem;
+  color: var(--muted, #3d5245);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.auth-page-msg {
+  margin: .85rem 1.25rem 0;
+  overflow-wrap: anywhere;
+}
+.auth-page .auth-body { padding-top: 1rem; }
+.auth-page .auth-submit {
+  width: 100%;
+  margin-top: .15rem;
+}
+.auth-page .auth-submit:disabled,
+.auth-page .auth-tab:disabled,
+.auth-page .auth-forgot:disabled,
+.auth-page .auth-google:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+.auth-alt {
+  display: grid;
+  gap: .7rem;
+  padding: 0 1.25rem 1rem;
+}
+.auth-alt .auth-google { width: 100%; }
+.auth-retry-row {
+  display: flex;
+  justify-content: center;
+  padding: 0 1.25rem 1rem;
+}
+.auth-page .auth-status {
+  margin: 0;
+  padding: 0 1.25rem 1.15rem;
+}
+@media (max-width: 480px) {
+  .auth-card { box-shadow: 6px 6px 0 var(--line, #111613); }
+  .auth-brand-mark { width: 36px; height: 36px; }
+  .auth-head .auth-brand-text strong { font-size: .92rem; }
+}

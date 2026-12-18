@@ -22,8 +22,10 @@
       } catch (e) { /* bo qua */ }
     })();
   </script>
+<link rel="stylesheet" href="css/auth-gate.css?v=20261218c">
 </head>
 <body class="ls-page" data-bg-theme="board">
+<div id="auth-boot" class="auth-boot" role="status" aria-live="polite"><div class="auth-boot-card"><span class="auth-boot-spinner" aria-hidden="true"></span><strong data-boot-title>Đang kiểm tra đăng nhập…</strong><small data-boot-note>Vui lòng chờ trong giây lát để vào trang.</small><button type="button" class="btn small ghost auth-boot-retry" hidden>🔄 Thử lại</button><noscript><small>Trình duyệt cần bật JavaScript để kiểm tra đăng nhập.</small></noscript></div></div>
   <div id="bg-scene" aria-hidden="true">
     <div class="bg-aurora bg-aurora-a"></div>
     <div class="bg-aurora bg-aurora-b"></div>
@@ -134,6 +136,7 @@
 
 <script src="js/firebase-config.js?v=20261102a"></script>
 <script src="js/cloud.js?v=20261104c"></script>
+<script src="js/auth-gate.js?v=20261218c"></script>
 <script src="js/app.js?v=20261217a"></script>
 <script src="js/background.js?v=20261102c"></script>
 </body>

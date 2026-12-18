@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Đăng nhập · Ôn tập THPT</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261209b">
+  <link rel="stylesheet" href="css/background.css?v=20261102c">
+  <link rel="stylesheet" href="css/auth-gate.css?v=20261218c">
+  <script>
+    (function () {
+      try {
+        var k = localStorage.getItem('ontap:bg');
+        if (k === 'off' || (!k && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          document.documentElement.setAttribute('data-bg', 'off');
+        }
+      } catch (e) { /* bo qua */ }
+    })();
+  </script>
+</head>
+<body class="auth-page-body" data-bg-theme="board">
+  <div id="bg-scene" aria-hidden="true">
+    <div class="bg-aurora bg-aurora-a"></div>
+    <div class="bg-aurora bg-aurora-b"></div>
+    <div class="bg-aurora bg-aurora-c"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-grid"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <div id="auth-boot" class="auth-boot" role="status" aria-live="polite">
+    <div class="auth-boot-card">
+      <span class="auth-boot-spinner" aria-hidden="true"></span>
+      <strong data-boot-title>Đang kiểm tra đăng nhập…</strong>
+      <small data-boot-note>Vui lòng chờ trong giây lát.</small>
+      <button type="button" class="btn small ghost auth-boot-retry" hidden>🔄 Thử lại</button>
+      <noscript><small>Trình duyệt cần bật JavaScript để kiểm tra đăng nhập và sử dụng trang.</small></noscript>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">
+        <svg class="logo-icon" viewBox="0 0 9 9" width="20" height="20" aria-hidden="true">
+          <rect width="9" height="9" fill="#ffffff" stroke="#111613" stroke-width="1"/>
+          <rect x="2" y="2" width="1.5" height="1.5" fill="#111613"/>
+          <rect x="5.5" y="2" width="1.5" height="1.5" fill="#111613"/>
+          <rect x="3.75" y="3.75" width="1.5" height="1.5" fill="#d9232a"/>
+          <rect x="2" y="5.5" width="1.5" height="1.5" fill="#111613"/>
+          <rect x="5.5" y="5.5" width="1.5" height="1.5" fill="#111613"/>
+        </svg>
+        <span>Ôn tập THPT</span>
+      </a>
+      <nav class="nav" aria-label="Menu chính">
+        <a href="index.html">Bàn cờ</a>
+        <a href="anh.html">Tiếng Anh</a>
+        <a href="tu-vung.html">Từ vựng</a>
+        <a href="hoa.html">Hóa học</a>
+        <a href="lich-su.html">Lịch sử</a>
+        <a href="sinh.html">Sinh học</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-page" id="auth-page">
+    <section class="auth-card" id="auth-card" aria-labelledby="auth-page-title">
+      <div class="auth-head">
+        <span class="auth-brand">
+          <span class="auth-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 9 9" width="22" height="22" aria-hidden="true">
+              <rect width="9" height="9" fill="#ffffff" stroke="#111613" stroke-width="1"/>
+              <rect x="2" y="2" width="1.5" height="1.5" fill="#111613"/>
+              <rect x="5.5" y="2" width="1.5" height="1.5" fill="#111613"/>
+              <rect x="3.75" y="3.75" width="1.5" height="1.5" fill="#d9232a"/>
+              <rect x="2" y="5.5" width="1.5" height="1.5" fill="#111613"/>
+              <rect x="5.5" y="5.5" width="1.5" height="1.5" fill="#111613"/>
+            </svg>
+          </span>
+          <span class="auth-brand-text">
+            <small>Ôn tập THPT · Cờ Tỷ Phú Edition</small>
+            <strong id="auth-page-title">Đăng nhập để tiếp tục</strong>
+          </span>
+        </span>
+      </div>
+
+      <p class="auth-lead">Bạn cần đăng nhập hoặc tạo tài khoản để vào khu vực học tập. Tiến trình làm bài, lịch sử và bảng xếp hạng sẽ được đồng bộ theo tài khoản.</p>
+
+      <p class="auth-page-msg auth-msg err" id="auth-page-msg" role="alert" aria-live="polite" hidden></p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Đăng nhập hoặc đăng ký">
+        <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true" aria-controls="login-form" data-tab="login">Đăng nhập</button>
+        <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false" aria-controls="register-form" data-tab="register">Đăng ký</button>
+      </div>
+
+      <form class="auth-body" id="login-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+        <div class="auth-field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" name="email" autocomplete="email" inputmode="email" placeholder="tenban@gmail.com" maxlength="254" required>
+        </div>
+        <div class="auth-field">
+          <label for="login-pass">Mật khẩu</label>
+          <input type="password" id="login-pass" name="password" autocomplete="current-password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" maxlength="128" required>
+        </div>
+        <button type="button" class="auth-forgot" id="auth-forgot">Quên mật khẩu?</button>
+        <button type="submit" class="btn auth-submit" id="login-submit">🎲 Vào bàn cờ ngay</button>
+      </form>
+
+      <form class="auth-body" id="register-form" role="tabpanel" aria-labelledby="tab-register" novalidate hidden>
+        <div class="auth-field">
+          <label for="reg-nick">Biệt danh của bạn</label>
+          <input type="text" id="reg-nick" name="nickname" autocomplete="nickname" placeholder="VD: LEGIT" maxlength="28" required>
+        </div>
+        <div class="auth-field">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" name="email" autocomplete="email" inputmode="email" placeholder="tenban@gmail.com" maxlength="254" required>
+        </div>
+        <div class="auth-field">
+          <label for="reg-pass">Mật khẩu</label>
+          <input type="password" id="reg-pass" name="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" maxlength="128" required>
+        </div>
+        <button type="submit" class="btn auth-submit" id="register-submit">✓ Tạo tài khoản</button>
+      </form>
+
+      <div class="auth-alt">
+        <div class="auth-or">hoặc</div>
+        <button type="button" class="auth-google" id="auth-google">
+          <span class="auth-google-mark" aria-hidden="true">G</span>
+          Tiếp tục với Google
+        </button>
+      </div>
+
+      <div class="auth-retry-row">
+        <button type="button" class="btn small" id="auth-retry" hidden>🔄 Thử lại</button>
+      </div>
+
+      <p class="auth-status">Bảo mật bởi <b>Firebase Authentication</b> · Tiến trình &amp; bảng xếp hạng đồng bộ theo tài khoản.</p>
+    </section>
+  </main>
+
+  <script src="js/firebase-config.js?v=20261102a"></script>
+  <script src="js/cloud.js?v=20261104c"></script>
+  <script src="js/auth-page.js?v=20261218c"></script>
+  <script src="js/background.js?v=20261102c"></script>
+</body>
+</html>

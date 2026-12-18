@@ -2,9 +2,9 @@
 
 Tài liệu bàn giao cho model AI/người tiếp nhận dự án **Ôn tập THPT (Cờ Tỷ Phú Edition)**.
 
-- Cập nhật lần cuối: **2026-12-09**
+- Cập nhật lần cuối: **2026-12-18**
 - Ngôn ngữ giao diện: Tiếng Việt; nội dung đề Tiếng Anh dùng tiếng Anh.
-- Trạng thái: website tĩnh, chạy trực tiếp trên GitHub Pages, không có bước build.
+- Trạng thái: website tĩnh, chạy trực tiếp trên GitHub Pages, không có bước build; bắt buộc đăng nhập/đăng ký trước khi vào 18 trang học tập công khai.
 
 ---
 
@@ -12,7 +12,7 @@ Tài liệu bàn giao cho model AI/người tiếp nhận dự án **Ôn tập T
 
 **Tên dự án:** Ôn tập THPT — Cờ Tỷ Phú Edition.
 
-**Mục đích:** website hỗ trợ học sinh lớp 12 ôn thi THPT môn **Tiếng Anh**, **Từ vựng**, **Hóa học** và **Lịch sử**, kết hợp lý thuyết, luyện đề tương tác, game ôn tập, lưu tiến trình, bảng xếp hạng và tài liệu PDF/DOCX.
+**Mục đích:** website hỗ trợ học sinh lớp 12 ôn thi THPT môn **Tiếng Anh**, **Từ vựng**, **Hóa học**, **Lịch sử** và **Sinh học**, kết hợp lý thuyết, luyện đề tương tác, game ôn tập, lưu tiến trình, bảng xếp hạng và tài liệu PDF/DOCX.
 
 **Thông tin vận hành:**
 
@@ -46,7 +46,7 @@ Tài liệu bàn giao cho model AI/người tiếp nhận dự án **Ôn tập T
 
 - Học sinh THPT, chủ yếu lớp 12, tự ôn thi giữa học kì 1 và thi THPT.
 - Giáo viên/quản trị viên dùng `admin.html` để cập nhật đề, từ vựng và xem thống kê người học.
-- Website không có backend riêng; dữ liệu người dùng nằm ở Firebase (hoặc `localStorage` khi chưa cấu hình Firebase).
+- Website không có backend riêng; dữ liệu người dùng nằm ở Firebase (`nham-19561`). Cổng đăng nhập bắt buộc cần Firebase Auth hoạt động; khi Firebase lỗi/chưa cấu hình, trang đăng nhập khóa biểu mẫu, báo lỗi và cho **Thử lại** (không có lối tắt vào trang khi chưa đăng nhập).
 
 ### 2.2. Tiếng Anh — cấu trúc mới
 
@@ -159,11 +159,14 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 - Tiến trình: `ontap:sinh-quiz-progress:{mh|de2|mh2}:{exam|practice}` (`v: 2`), đồng bộ Firestore qua `OntapCloud`; bảng xếp hạng `sinh:{mh|de2|mh2}:{exam|practice}`; kỷ lục thiết bị `ontap:sinh-quiz-best`; kết quả có điểm từng phần, thống kê chủ đề, lọc xem lại và làm lại.
 - Không dùng renderer Tiếng Anh/Hóa/Lịch sử; không đổi id `mh`/`de2`/`mh2` và giữ ổn định `img/sinh/2/image1.png`, `img/sinh/2/image5.jpg`.
 
-### 2.6. Xác thực, tiến trình và bảng xếp hạng
+### 2.6. Xác thực, cổng đăng nhập bắt buộc, tiến trình và bảng xếp hạng
 
 - Cấu hình Firebase Web App: `js/firebase-config.js` (project `nham-19561`).
 - Logic xác thực, đồng bộ, leaderboard: `js/cloud.js`.
-- Khi Firebase chưa cấu hình hoặc lỗi mạng, ứng dụng fallback sang tài khoản cục bộ SHA-256, lưu trong `localStorage`.
+- **Cổng đăng nhập bắt buộc:** cả 18 trang công khai đều có `#auth-boot` (ngay sau `<body>`), `css/auth-gate.css` (trước `</head>`) và `js/auth-gate.js` (ngay sau `js/cloud.js`). `sinh-pdf.html` được bổ sung thêm `js/firebase-config.js`, `js/cloud.js`, `js/app.js` trước `js/background.js`. `js/auth-gate.js` thêm `html.auth-pending` khóa cuộn, đặt `inert` cho mọi phần tử body khác (MutationObserver giữ `inert` cả với node chèn muộn như `#bg-toggle`), chờ `OntapCloud.ready`/`onAuthChange`; chỉ mở trang khi có người dùng Firebase đăng nhập (gỡ lớp phủ, `inert`, khóa cuộn), còn lại `location.replace('dang-nhap.html?next=' + encodeURIComponent(pathname + search + hash))`. Khi đăng xuất hoặc quay lại từ bfcache/tab, cổng kiểm tra lại và đưa về đăng nhập; sau 12 giây chưa xác thực hiện nút **Thử lại**.
+- **Trang đăng nhập/đăng ký:** `dang-nhap.html` + `js/auth-page.js` + `css/auth-gate.css` (không nạp `auth-gate.js`/`app.js`). Chờ `cloud.ready`; nếu `cloud.status().mode !== 'firebase'` hoặc có `sdkError` thì báo lỗi, khóa biểu mẫu, hiện **Thử lại**; nếu đã đăng nhập thì chuyển ngay tới `next`. Hỗ trợ đăng nhập email/mật khẩu, đăng ký (biệt danh 2–28 ký tự, email hợp lệ, mật khẩu ≥ 6), Google popup, quên mật khẩu; sau 12 giây chờ hiện trợ giúp chậm + **Thử lại**. `onAuthChange` chỉ tự chuyển trang khi `pageReady && !busy` (tránh điều hướng sớm lúc `signUp` đang ghi `displayName`/`users/{uid}`); các thao tác đăng nhập/đăng ký/Google chuyển trang sau khi `await` hoàn tất. Tham số `next` chỉ nhận đường dẫn tuyệt đối nội bộ cùng miền (chặn `//...`, scheme, dấu `\`/ký tự điều khiển, vòng lặp `dang-nhap.html`); không hợp lệ thì quay về `index.html`.
+- `admin.html` giữ nguyên cổng quản trị Google riêng, không bị chèn cổng đăng nhập người dùng và không có link công khai.
+- Khi Firebase chưa cấu hình hoặc lỗi mạng, `js/cloud.js` vẫn có fallback cục bộ cho tiến trình/BXH, nhưng cổng bắt buộc không cho phép vào trang nếu chưa xác thực được qua Firebase.
 - Firestore:
   - `users/{userId}/**`: chỉ chủ tài khoản đọc/ghi.
   - `leaderboards/{category}/entries/{userId}`: đọc công khai; chỉ chủ tài khoản được tạo/sửa/xóa entry của mình và `uid` phải khớp.
@@ -192,7 +195,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 **Ôn tập THPT** là dự án website học tập phi thương mại, được xây dựng và vận hành bởi **leducthangvt2009-cpu** nhằm giúp học sinh lớp 12 ôn tập Tiếng Anh, Từ vựng, Hóa học, Lịch sử và Sinh học thuận tiện hơn.
 
 - Định hướng: nội dung bám sát cấu trúc THPT, dễ dùng trên điện thoại, miễn phí và không cần cài đặt.
-- Không thu thập email/số điện thoại của người học; tên hiển thị trên bảng xếp hạng là nickname do người dùng đặt.
+- Email chỉ dùng để đăng nhập/khôi phục mật khẩu qua Firebase Auth và không hiển thị trên bảng xếp hạng hay tab Quản lí Users; tên hiển thị công khai là nickname do người dùng đặt.
 - Không có quảng cáo, không bán dữ liệu, không có mục đích thương mại.
 - Kênh liên hệ/kỹ thuật: GitHub repository `leducthangvt2009-cpu/THPTQG`.
 - Quản trị viên duy nhất: **leducthangvt2009@gmail.com** (chỉ dùng cho đăng nhập Google vào trang quản trị; không hiển thị công khai trong giao diện người học).
@@ -221,6 +224,7 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 16. **Giữ Lịch sử thành hai chế độ:** `lich-su.html` là landing 2 thẻ; game `lich-su-game.html` giữ bàn cờ 24 ô dạng **vòng lặp vô tận** (đi qua ô 24 quay về ô 1, mỗi vòng +300 điểm, không có ô kết thúc; chỉ dừng khi hết 3 trái tim), 3 kiểu thử thách rút ngẫu nhiên không trùng theo túi xáo trộn từng kiểu (`timeline`/`match`/`tf`/`lucky`), ô Khởi hành và ô Việt Nam hôm nay cũng là thử thách, và sổ tay; quiz `lich-su-trac-nghiem.html` là trang riêng 48 câu ABCD + 8 câu đúng/sai (4 ý mỗi câu, tư liệu/bảng), không chia sẻ trạng thái bàn cờ. Mọi câu hỏi phải khớp đề cương HK1 và bảng đáp án chính thức; không route Lịch sử qua renderer Tiếng Anh/Hóa/Sinh. Game chỉ lưu cục bộ (`ontap:ls-best`), không ghi Firestore; quiz lưu tiến trình/kỷ lục cục bộ (`ontap:ls-quiz-progress:{exam|practice}`, `ontap:ls-quiz-best`) và đồng bộ Firestore + bảng xếp hạng riêng từng chế độ (`ls:hk1:exam`, `ls:hk1:practice`). Mỗi lượt quiz mới phải xáo thứ tự 48 câu ABCD kèm đáp án A–D và thứ tự 8 câu đúng/sai (giữ nguyên 4 ý a–d), lưu `qorder`/`orders` trong payload `v: 2`, tiến trình cũ thiếu các trường này khôi phục theo thứ tự gốc.
 17. **Xáo trộn theo từng lượt làm (Tiếng Anh, Hóa học, Lịch sử quiz, Sinh học):** mỗi lần bắt đầu/làm lại phải xáo thứ tự câu trong từng khối/phần hiện có và xáo đáp án ABCD; lưu map xáo trong tiến trình để resume/chấm/xem lại đúng, tiến trình cũ thiếu map mở theo thứ tự gốc. Không xáo thứ tự đoạn văn, 4 ý đúng/sai, nội dung câu trả lời ngắn, không đảo phần và không sửa đáp án gốc trong data. Helper lưu lần xáo gần nhất chỉ để cục bộ: `ontap:shuffle:en:<testId>`, `hoaExam:v1:lastshuffle:<id>`, `ontap:ls-quiz-last-shuffle`, `ontap:sinh-quiz-last-shuffle:<examId>`.
 18. **Giữ Sinh học tách riêng:** `sinh.html` là landing 2 thẻ; `sinh-de-thi.html` là quiz 3 phần với 3 đề `mh` (18 + 4 + 6, 45 phút), `de2` (17 + 4 + 6, 50 phút, bỏ Câu 12 gốc) và `mh2` (18 + 4 + 6, 45 phút); thang điểm 4,5 + 4,0 + 1,5 = 10; không đổi id đề, giữ `img/sinh/2/image1.png` và `img/sinh/2/image5.jpg`, lưu tiến trình `ontap:sinh-quiz-progress:{mh|de2|mh2}:{exam|practice}` (`v: 2`), bảng xếp hạng `sinh:{mh|de2|mh2}:{exam|practice}` và kỷ lục `ontap:sinh-quiz-best`.
+19. **Cổng đăng nhập bắt buộc trên mọi trang công khai:** không gỡ hoặc làm yếu `#auth-boot`, `css/auth-gate.css`, `js/auth-gate.js`, `dang-nhap.html`, `js/auth-page.js`; mọi trang công khai mới phải có overlay ngay sau `<body>`, CSS trước `</head>`, script cổng ngay sau `js/cloud.js` (và nạp `firebase-config.js`/`cloud.js`/`app.js` như `sinh-pdf.html`). Chưa đăng nhập phải chuyển tới `dang-nhap.html?next=<đường dẫn hiện tại đã encode>`; `next` chỉ nhận đường dẫn nội bộ cùng miền (chặn `//`, scheme, `\`, ký tự điều khiển, vòng lặp trang đăng nhập), sai thì về `index.html`. Cổng giữ `inert` cho mọi phần tử body khác (kể cả nút chèn muộn như `#bg-toggle`) và khóa cuộn trang tới khi Firebase Auth xác nhận; đăng xuất/quay lại tab phải kiểm tra lại và đưa về đăng nhập. `dang-nhap.html` không nạp `auth-gate.js`/`app.js`; `admin.html` giữ cổng quản trị Google riêng, không bị chèn cổng người dùng và không có link công khai. Không chuyển trang từ `onAuthChange` khi biểu mẫu đang bận xử lý đăng nhập/đăng ký.
 
 ### 4.2. Quy ước khi sửa Tiếng Anh
 
@@ -247,7 +251,8 @@ Tổng: **290 câu**. Không còn giao diện luyện riêng từng phần; mỗ
 10. Hóa học: mở `hoa-de-thi.html`, bắt đầu/làm lại một đề ở cả thi thử/luyện tập; kiểm tra thứ tự câu trong từng phần và đáp án ABCD được xáo, `shuffle` nằm trong payload tiến trình, reload giữ nguyên cách xáo/feedback/điểm, tiến trình cũ thiếu `shuffle` mở theo thứ tự gốc, và làm lại khác lượt trước.
 11. Sinh học: mở `sinh.html` thấy đúng 2 thẻ; `sinh-de-thi.html` có 3 đề (18/17/18 ABCD + 4 đúng/sai + 6 trả lời ngắn); luyện tập hiện đáp án/lời giải ngay (kể cả từng ý đúng/sai và kiểm tra trả lời ngắn), thi thử đếm ngược và tự nộp khi hết giờ, palette nhảy câu và đánh dấu câu làm dở, nộp bài xử lý câu trống, kết quả có điểm/10 kèm điểm từng phần và theo chủ đề, lọc xem lại, làm lại, lưu tiến trình `v: 2` với Tiếp tục/Hủy theo từng đề + chế độ và bảng xếp hạng `sinh:{mh|de2|mh2}:{exam|practice}` + kỷ lục `ontap:sinh-quiz-best`. Kiểm tra xáo trộn: mỗi lượt mới xáo câu trong từng phần và đáp án ABCD (giữ nguyên 4 ý đúng/sai, nội dung trả lời ngắn), `shuffle` lưu trong payload, reload giữ nguyên cách xáo/feedback, bản cũ thiếu `shuffle` mở theo thứ tự gốc; kiểm tra bảng/danh sách câu đúng/sai, chuẩn hóa trả lời ngắn (ví dụ `0,42` = `0.42`), hình đề 2 câu 6 (`img/sinh/2/image1.png`, `img/sinh/2/image5.jpg`), hình đề `mh2` (`img/sinh/3/image1.png`–`image4.png`) và 2 bộ PDF/DOCX trả về 200 đúng MIME.
 12. Kiểm tra trang chủ có 5 thẻ môn, mọi trang công khai có link **Lịch sử** và **Sinh học**, không có link admin; kiểm tra 390px không tràn ngang và không có lỗi console.
-13. Chạy `agent.md` này như checklist bàn giao trước khi push.
+13. Cổng đăng nhập: đăng xuất/xóa phiên Firebase rồi mở lần lượt 18 trang công khai kèm query/hash → phải chuyển tới `dang-nhap.html?next=...` đúng đường dẫn đã encode; khi chưa xác minh xong, `#auth-boot` phủ kín màn hình, khóa cuộn (`html.auth-pending`) và mọi phần tử body khác (kể cả `#bg-toggle` chèn sau) đều `inert`. Trên `dang-nhap.html`: tab Đăng nhập/Đăng ký chỉ mở khóa sau khi `OntapCloud.status().mode === 'firebase'`; kiểm tra validate (biệt danh 2–28, email hợp lệ, mật khẩu ≥ 6), đăng ký/đăng nhập bằng tài khoản Firebase tạm rồi xóa tài khoản Auth + `users/{uid}` sau khi thử, sai mật khẩu báo lỗi tiếng Việt, có nút Google, quên mật khẩu; kiểm tra `next` (`//evil`, `https://evil`, `/\evil`, `javascript:`, `/dang-nhap.html`, `/a/../dang-nhap.html` → `index.html`; đường dẫn nội bộ hợp lệ được giữ nguyên). Khi đã đăng nhập: cả 18 trang mở được không bị chuyển hướng, overlay ẩn, không còn `inert`/khóa cuộn, nút điều hướng hiện đúng biệt danh và không có link admin; sau đăng ký phải giữ đúng biệt danh đã nhập; `sinh-pdf.html` cũng nạp Firebase/cloud/app/gate; đăng xuất từ hồ sơ → quay lại đăng nhập kèm `next` gốc. Chặn `*.gstatic.com` → trang đăng nhập báo lỗi, khóa biểu mẫu, có **Thử lại**; bỏ chặn và bấm Thử lại phải hồi phục. Không lỗi console, không tràn ngang ở 390px.
+14. Chạy `agent.md` này như checklist bàn giao trước khi push.
 
 ### 4.4. Quy trình phát hành
 
@@ -283,7 +288,8 @@ THPTQG-main/
 ├─ hoa-bai-tap.html            # 10 bộ tài liệu Hóa PDF/DOCX
 ├─ carbohydrate.html           # Lý thuyết Carbohydrate + mô phỏng
 ├─ ester-lipid.html            # Lý thuyết Ester – Lipid + mô phỏng
-├─ admin.html                  # Dashboard quản trị (noindex)
+├─ dang-nhap.html            # Trang đăng nhập/đăng ký bắt buộc (noindex, không nạp cổng/app.js)
+├─ admin.html                  # Dashboard quản trị (noindex, cổng Google riêng)
 ├─ firestore.rules             # Security rules cho users + leaderboards
 ├─ .nojekyll                   # Tắt Jekyll cho GitHub Pages
 ├─ README.md                   # Giới thiệu, tính năng, hướng dẫn chung
@@ -307,6 +313,7 @@ THPTQG-main/
 │  └─ vocab.json               # Từ vựng/idiom động (mã >= 1000)
 │
 ├─ css/
+│  ├─ auth-gate.css           # Lớp phủ cổng đăng nhập, khóa cuộn, giao diện trang đăng nhập
 │  ├─ style.css                # Giao diện chung, header, card, runner, responsive
 │  ├─ background.css           # Nền "Bàn cờ sống", token, aurora
 │  ├─ hoa-exam.css             # Hero/card/leaderboard kiểu Hóa; dùng lại cho Tiếng Anh
@@ -318,6 +325,8 @@ THPTQG-main/
 │  └─ admin.css                # Dashboard quản trị
 │
 ├─ js/
+│  ├─ auth-gate.js             # Cổng kiểm tra Firebase Auth trên 18 trang công khai (overlay, inert, khóa cuộn, redirect)
+│  ├─ auth-page.js             # Logic dang-nhap.html: ready/fatal, đăng nhập/đăng ký/Google/quên mật khẩu, next, Thử lại
 │  ├─ app.js                   # Logic chung + toàn bộ luồng Tiếng Anh
 │  ├─ data-anh.js              # window.TESTS: 6 đề Tiếng Anh, 290 câu
 │  ├─ hoa-exam.js              # Logic 11 đề Hóa tương tác
@@ -386,3 +395,4 @@ index.html
 - Xáo trộn theo lượt: Tiếng Anh dùng `makeNewShuffle`/`buildViewMap` với helper cục bộ `ontap:shuffle:en:<testId>`; Hóa dùng `makeNewShuffle`/`applyShuffle`/`stateFromSaved` với `state.shuffle` và `hoaExam:v1:lastshuffle:<id>`; Lịch sử quiz dùng `makeAttemptShuffle`/`buildQuestions` với `qorder`/`orders` và `ontap:ls-quiz-last-shuffle`; Sinh dùng `canonicalShuffle`/`makeNewShuffle`/`applyExamShuffle`/`resolveShuffle` với `state.shuffle` và `ontap:sinh-quiz-last-shuffle:<examId>`. Mọi hàm kiểm tra hoán vị hợp lệ; bài cũ thiếu trường xáo dùng hoán vị đồng nhất (thứ tự gốc). Không xáo thứ tự đoạn văn, 4 ý đúng/sai, nội dung câu trả lời ngắn hay đảo thứ tự các phần.
 - Sinh học: `sinh-quiz.js` dựng `state.itemsView` từ `state.shuffle` (thứ tự câu từng phần + phương án ABCD đã xáo) và lưu cả `answers` theo view đã xáo; khi resume phải dùng lại đúng `state.shuffle` trước khi render feedback/lời giải. Kết quả chia điểm Phần I theo `4.5 / số câu ABCD`, Phần II theo bảng `[0, 0.1, 0.25, 0.5, 1]`, Phần III `0.25/câu`.
 - Không thêm link admin vào menu người dùng; admin chỉ truy cập trực tiếp bằng URL và đăng nhập Google đúng email.
+- Cổng đăng nhập: `js/auth-gate.js` chạy ngay sau `js/cloud.js`, thêm `html.auth-pending` (CSS khóa cuộn), đặt `inert` cho các phần tử body khác và dùng `MutationObserver` giữ `inert` cho node chèn muộn; chỉ gỡ khi có `currentUser`, ngược lại `location.replace('dang-nhap.html?next=...')`. `js/auth-page.js` không chuyển trang từ `onAuthChange` lúc đang bận (`busy`) để tránh điều hướng sớm trước khi `signUp` ghi xong `displayName`/`users/{uid}`; chỉ chuyển khi `pageReady && !busy`, khi `ready` thấy đã đăng nhập, hoặc sau khi `await signIn`/`signUp`/`signInWithGoogle` hoàn tất. Khi `cloud.status().mode !== 'firebase'` hoặc có `sdkError`, khóa biểu mẫu, báo lỗi và hiện **Thử lại**; overlay chờ quá 12 giây cũng hiện trợ giúp chậm + **Thử lại**.
