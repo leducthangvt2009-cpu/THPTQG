@@ -33,6 +33,7 @@
   var redirecting = false;
   var slowTimer = null;
   var target = 'index.html';
+  var VERIFIED_KEY = 'ontap:auth:verified';
 
   function trim(v) { return String(v === undefined || v === null ? '' : v).trim(); }
 
@@ -96,6 +97,15 @@
     if (overlay) overlay.hidden = true;
   }
 
+  /* Đánh dấu tab đã xác minh để các trang sau vào thẳng, không hiện lại lớp kiểm tra. */
+  function markVerified() {
+    try { if (g.sessionStorage) g.sessionStorage.setItem(VERIFIED_KEY, '1'); } catch (e) { /* bỏ qua */ }
+  }
+
+  function clearVerified() {
+    try { if (g.sessionStorage) g.sessionStorage.removeItem(VERIFIED_KEY); } catch (e) { /* bỏ qua */ }
+  }
+
   function bootSlowHelp() {
     if (pageReady || redirecting) return;
     if (!overlay) return;
@@ -111,6 +121,7 @@
   function fatal(message) {
     pageReady = false;
     busy = false;
+    clearVerified();
     syncControls();
     showMsg(message, false);
     if (retryBtn) retryBtn.hidden = false;
@@ -121,6 +132,7 @@
     if (redirecting) return;
     redirecting = true;
     busy = true;
+    markVerified();
     syncControls();
     g.location.replace(target);
   }
@@ -162,6 +174,7 @@
   function onAuthChange(user) {
     /* Trong lúc đăng nhập/đăng ký/Google, chờ thao tác hiện tại hoàn tất rồi mới chuyển trang. */
     if (user && pageReady && !busy) redirectNext();
+    else if (!user && !busy) clearVerified();
   }
 
   if (tabLogin) tabLogin.addEventListener('click', function () { setTab('login'); });
@@ -294,6 +307,7 @@
         redirectNext();
         return;
       }
+      clearVerified();
       pageReady = true;
       hideBoot();
       syncControls();

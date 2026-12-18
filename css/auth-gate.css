@@ -27,6 +27,8 @@ html.auth-pending body {
   font-family: var(--font-sans, "Be Vietnam Pro", system-ui, sans-serif);
   text-align: center;
 }
+/* Tab đã xác minh ở lần vào đầu tiên: không hiện lại lớp kiểm tra ở các trang sau. */
+html.auth-verified .auth-boot { display: none !important; }
 .auth-boot[hidden],
 .auth-boot [hidden],
 .auth-page [hidden] { display: none !important; }

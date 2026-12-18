@@ -1,22 +1,29 @@
 /* ==========================================================================
    Cổng kiểm tra đăng nhập bắt buộc cho các trang học tập
    --------------------------------------------------------------------------
-   - Lớp phủ #auth-boot giữ trang kín cho tới khi Firebase Auth xác nhận.
+   - Lần đầu vào web trong tab: hiện lớp phủ #auth-boot và giữ trang kín cho
+     tới khi Firebase Auth xác nhận.
    - Chưa đăng nhập → chuyển sang dang-nhap.html?next=<đường dẫn hiện tại>.
-   - Đã đăng nhập → gỡ lớp phủ và cho phép sử dụng trang.
-   - Đăng xuất → quay lại trang đăng nhập.
+   - Đã đăng nhập → gỡ lớp phủ, ghi nhớ tab đã xác minh (sessionStorage).
+   - Các trang sau trong cùng tab: không hiện lại lớp kiểm tra, nhưng vẫn kiểm
+     tra Firebase ngầm; phiên hết hạn/đăng xuất → quay lại trang đăng nhập.
    ========================================================================== */
 (function (g) {
   'use strict';
 
   var doc = g.document;
   var LOGIN_PAGE = 'dang-nhap.html';
+  var VERIFIED_KEY = 'ontap:auth:verified';
   var overlay = doc.getElementById('auth-boot');
   var cloud = g.OntapCloud;
   var redirecting = false;
   var revealed = false;
   var slowTimer = null;
   var bodyObserver = null;
+  var verifiedEntry = false;
+  try {
+    verifiedEntry = !!(g.sessionStorage && g.sessionStorage.getItem(VERIFIED_KEY) === '1');
+  } catch (e) { verifiedEntry = false; }
 
   function isLoginPage() {
     return /(^|\/)dang-nhap\.html$/.test(g.location.pathname);
@@ -26,9 +33,19 @@
     return g.location.pathname + g.location.search + g.location.hash;
   }
 
+  function markVerified() {
+    try { if (g.sessionStorage) g.sessionStorage.setItem(VERIFIED_KEY, '1'); } catch (e) { /* bỏ qua */ }
+    try { doc.documentElement.classList.add('auth-verified'); } catch (e) { /* bỏ qua */ }
+  }
+
+  function clearVerified() {
+    try { if (g.sessionStorage) g.sessionStorage.removeItem(VERIFIED_KEY); } catch (e) { /* bỏ qua */ }
+  }
+
   function goLogin() {
     if (redirecting || isLoginPage()) return;
     redirecting = true;
+    clearVerified();
     if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
     g.location.replace(LOGIN_PAGE + '?next=' + encodeURIComponent(currentTarget()));
   }
@@ -103,7 +120,21 @@
     stopWatch();
     setInert(false);
     setPendingLock(false);
+    markVerified();
     if (overlay) overlay.hidden = true;
+  }
+
+  /* Dùng khi thiếu js/cloud.js: buộc hiện lớp lỗi kể cả tab đã xác minh trước đó. */
+  function blockWithError(title, note) {
+    revealed = false;
+    clearVerified();
+    try { doc.documentElement.classList.remove('auth-verified'); } catch (e) { /* bỏ qua */ }
+    setPendingLock(true);
+    setInert(true);
+    if (overlay) {
+      overlay.hidden = false;
+      showHelp(title, note);
+    }
   }
 
   function onUser(user) {
@@ -112,9 +143,16 @@
     else goLogin();
   }
 
-  setPendingLock(true);
-  setInert(true);
-  watchBody();
+  if (verifiedEntry) {
+    /* Tab đã xác minh trước đó: vào thẳng, không hiện lại màn hình kiểm tra. */
+    revealed = true;
+    markVerified();
+    if (overlay) overlay.hidden = true;
+  } else {
+    setPendingLock(true);
+    setInert(true);
+    watchBody();
+  }
 
   if (overlay) {
     var retryBtn = overlay.querySelector('.auth-boot-retry');
@@ -124,17 +162,19 @@
         g.location.reload();
       });
     }
-    slowTimer = setTimeout(function () {
-      showHelp(
-        'Chưa xác minh được đăng nhập',
-        'Kết nối tới dịch vụ đăng nhập đang chậm hoặc bị chặn. Hãy kiểm tra mạng rồi bấm Thử lại.'
-      );
-    }, 12000);
+    if (!verifiedEntry) {
+      slowTimer = setTimeout(function () {
+        showHelp(
+          'Chưa xác minh được đăng nhập',
+          'Kết nối tới dịch vụ đăng nhập đang chậm hoặc bị chặn. Hãy kiểm tra mạng rồi bấm Thử lại.'
+        );
+      }, 12000);
+    }
   }
 
   if (!cloud) {
     if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
-    showHelp(
+    blockWithError(
       'Không tải được dịch vụ đăng nhập',
       'Không tải được js/cloud.js. Hãy kiểm tra kết nối mạng rồi bấm Thử lại.'
     );
@@ -157,20 +197,28 @@
     setTimeout(function () { onUser(null); }, 0);
   }
 
-  /* Khi quay lại tab / trang từ bộ nhớ đệm: kiểm tra lại trạng thái. */
+  /* Khi quay lại tab / trang từ bộ nhớ đệm: chỉ kiểm tra lại nếu Firebase đã xác định
+     xong trạng thái đăng nhập (tránh nhầm lúc SDK còn đang khôi phục phiên). */
+  function authResolved() {
+    try {
+      var st = cloud && typeof cloud.status === 'function' ? cloud.status() : null;
+      return !!(st && st.ready);
+    } catch (e) { return false; }
+  }
+
   g.addEventListener('pageshow', function () {
-    if (redirecting) return;
+    if (redirecting || !revealed || !authResolved()) return;
     var u = cloud && typeof cloud.currentUser === 'function' ? cloud.currentUser() : null;
-    if (!u && revealed) {
+    if (!u) {
       revealed = false;
       goLogin();
     }
   });
 
   doc.addEventListener('visibilitychange', function () {
-    if (doc.visibilityState !== 'visible' || redirecting) return;
+    if (doc.visibilityState !== 'visible' || redirecting || !revealed || !authResolved()) return;
     var u = cloud && typeof cloud.currentUser === 'function' ? cloud.currentUser() : null;
-    if (!u && revealed) {
+    if (!u) {
       revealed = false;
       goLogin();
     }
