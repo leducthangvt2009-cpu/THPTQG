@@ -26,7 +26,8 @@
   var PART_SHORT = { 1: 'Phần I', 2: 'Phần II', 3: 'Phần III' };
   var DESCS = {
     mh: 'Đề minh họa HKI, mã 101: 18 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn về DNA – gene – mã di truyền – đột biến – công nghệ gene – Mendel – tương tác gene.',
-    de2: 'Đề cuối HKI, mã 111: 17 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn về di truyền phân tử, điều hòa operon Lac, đột biến, công nghệ gene và các quy luật di truyền.'
+    de2: 'Đề cuối HKI, mã 111: 17 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn về di truyền phân tử, điều hòa operon Lac, đột biến, công nghệ gene và các quy luật di truyền.',
+    mh2: 'Đề minh họa cuối HKI – Đề 2, mã 111: 18 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn, cấu trúc 45 phút; bổ sung câu hỏi về đột biến, công nghệ gene, tương tác gene và di truyền Mendel.'
   };
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };

@@ -1179,7 +1179,8 @@
   var FIXED_LEADERBOARD_CATEGORIES = [
     'ls:hk1:exam', 'ls:hk1:practice',
     'sinh:mh:exam', 'sinh:mh:practice',
-    'sinh:de2:exam', 'sinh:de2:practice'
+    'sinh:de2:exam', 'sinh:de2:practice',
+    'sinh:mh2:exam', 'sinh:mh2:practice'
   ];
 
   function leaderboardCategories() {
@@ -1219,7 +1220,7 @@
       addHoa(exam && exam.meta && exam.meta.id);
     });
     addHistory();
-    ['mh', 'de2'].forEach(addSinh);
+    ['mh', 'de2', 'mh2'].forEach(addSinh);
     return list;
   }
 

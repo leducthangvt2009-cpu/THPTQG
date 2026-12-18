@@ -1,7 +1,7 @@
 /* ==========================================================================
-   TRẮC NGHIỆM SINH HỌC 12 — dữ liệu 2 đề kiểm tra HKI 2026–2027
+   TRẮC NGHIỆM SINH HỌC 12 — dữ liệu 3 đề kiểm tra HKI 2026–2027
    Đủ 3 phần: ABCD (questions), đúng/sai (trueFalse), trả lời ngắn (shortAnswer)
-   của đề minh họa HKI (mh) và đề cuối HKI – Đề 2 (de2).
+   của đề minh họa HKI (mh), đề cuối HKI – Đề 2 (de2) và đề minh họa HKI – Đề 2 (mh2).
    ========================================================================== */
 window.SINH_QUIZ = {
   meta: { year: '2026–2027' },
@@ -602,6 +602,364 @@ window.SINH_QUIZ = {
           answerLabel: '0,42',
           accept: ['0.42', '0,42', '42%', '0.421875', '0,421875', '27/64'],
           explain: 'AaBbCc tự thụ: A–B–C– = (3/4)³ = 27/64 = 0,421875 ≈ 0,42.'
+        }
+      ]
+    },
+    {
+      id: 'mh2',
+      code: 'Mã 111',
+      name: 'Đề minh họa HKI – Đề 2',
+      short: 'Đề MH 2',
+      minutes: 45,
+      source: 'THPT Chuyên Lê Quý Đôn · 2026–2027',
+      questions: [
+        {
+          topic: 'Di truyền phân tử',
+          q: 'Trong quá trình tái bản DNA, nucleotide loại A trên mạch khuôn bắt cặp bổ sung với nucleotide tự do loại nào?',
+          options: ['G', 'C', 'A', 'T'],
+          answer: 3,
+          explain: 'Theo nguyên tắc bổ sung, A trên mạch khuôn bắt cặp với T ở môi trường nội bào (và ngược lại).'
+        },
+        {
+          topic: 'Di truyền phân tử',
+          q: 'Tế bào của nhóm sinh vật nào sau thường không có khả năng cắt intron, nối exon để tạo ra phân tử mRNA hoàn thiện từ mRNA sơ khai?',
+          options: ['Vi khuẩn', 'Nấm', 'Động vật', 'Thực vật'],
+          answer: 0,
+          explain: 'Gene của vi khuẩn không phân mảnh (không có intron) nên mRNA sơ khai không cần cắt intron, nối exon; nấm, động vật và thực vật là sinh vật nhân thực có gene phân mảnh.'
+        },
+        {
+          topic: 'Điều hòa gene',
+          q: 'Trong operon lac ở E. coli, vùng vận hành (O) là vùng DNA có chức năng nào sau đây?',
+          options: [
+            'mã hóa các enzyme tham gia chuyển hóa lactose.',
+            'là vị trí liên kết của protein điều hòa.',
+            'là vị trí RNA polymerase nhận biết để khởi đầu phiên mã.',
+            'mang thông tin mã hóa protein điều hòa.'
+          ],
+          answer: 1,
+          explain: 'Vùng vận hành (O) là vị trí liên kết của protein điều hòa (protein ức chế); vùng khởi động (P) là nơi RNA polymerase nhận biết, còn các gene cấu trúc mã hóa enzyme chuyển hóa lactose.'
+        },
+        {
+          topic: 'Điều hòa gene',
+          q: 'Khi môi trường có lactose, vì sao protein điều hòa của operon lac ở E. coli giảm khả năng liên kết với vùng vận hành?',
+          options: [
+            'Tế bào ngừng tổng hợp protein điều hòa.',
+            'Gene mã hóa protein điều hòa ngừng phiên mã.',
+            'Allolactose liên kết với protein điều hòa, làm thay đổi cấu hình của protein.',
+            'Lactose hoạt hóa phản ứng phân hủy protein điều hòa.'
+          ],
+          answer: 2,
+          explain: 'Lactose được chuyển hóa thành allolactose; allolactose liên kết với protein điều hòa làm thay đổi cấu hình, khiến protein không bám được vào vùng O.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Ở người, một đột biến thay thế một cặp nucleotide trong gene FGFR3 tạo ra allele A gây chứng loạn sản sụn. Chỉ một bản sao của allele A đã đủ để biểu hiện tính trạng. Kí hiệu a là allele bình thường. Một người mắc chứng loạn sản sụn có mẹ bình thường thì theo lí thuyết, người này sẽ có kiểu gene nào?',
+          options: ['Aa.', 'AA.', 'Aa hoặc aa.', 'Aa hoặc AA.'],
+          answer: 0,
+          explain: 'Mẹ bình thường có kiểu gene aa nên chỉ truyền a cho con; người con mắc bệnh phải nhận A từ bố và a từ mẹ → Aa. Kiểu AA không thể vì mẹ không có allele A.'
+        },
+        {
+          topic: 'Công nghệ gene',
+          q: 'Trong các trường hợp sau, sinh vật nào được tạo ra thông qua biến đổi vật chất di truyền bằng công nghệ gene?',
+          options: [
+            'Cừu Dolly – động vật có vú nhân bản vô tính đầu tiên.',
+            'Cây lúa vàng GR2E có khả năng tích lũy β-carotene trong nội nhũ hạt.',
+            'Cây dưa hấu tam bội không hạt.',
+            'Giống lúa lai TH3-3 tạo ra từ phép lai giữa hai dòng lúa T1S-96 và R3.'
+          ],
+          answer: 1,
+          explain: 'Cây lúa vàng GR2E được tạo bằng chuyển gene (công nghệ gene) để tích lũy β-carotene. Cừu Dolly là nhân bản vô tính, dưa hấu tam bội là đa bội hóa, lúa TH3-3 là lai hữu tính.'
+        },
+        {
+          topic: 'Công nghệ gene',
+          image: 'img/sinh/3/image1.png',
+          imageAlt: 'Sơ đồ tạo plasmid tái tổ hợp mang gene insulin người',
+          q: 'Hình dưới đây minh họa quá trình tạo plasmid tái tổ hợp mang trình tự mã hóa insulin người. Phương án nào xác định đúng enzyme A, enzyme B và vai trò của chúng?',
+          options: [
+            'A là enzyme cắt giới hạn, cắt DNA tại vị trí đặc hiệu; B là DNA ligase, nối các đoạn DNA.',
+            'A là helicase, tháo xoắn DNA; B là DNA polymerase, tổng hợp DNA.',
+            'A là DNA polymerase, tổng hợp DNA; B là enzyme cắt giới hạn, cắt DNA tại vị trí đặc hiệu.',
+            'A là DNA ligase, nối các đoạn DNA; B là enzyme cắt giới hạn, cắt DNA tại vị trí đặc hiệu.'
+          ],
+          answer: 0,
+          explain: 'Enzyme A cắt plasmid tại vị trí đặc hiệu (restrictase) tạo đầu dính; enzyme B nối đoạn gene insulin vào plasmid (DNA ligase) để tạo DNA tái tổ hợp.'
+        },
+        {
+          topic: 'Đột biến',
+          q: 'Một đột biến điểm xảy ra trong vùng mã hóa của một gene đã dẫn đến thay đổi duy nhất một amino acid trong chuỗi polypeptide do gene mã hóa, còn các vị trí khác không đổi. Dạng đột biến nào sau đây là phù hợp nhất với mô tả? Trong các phương án, nucleotide đứng trước dấu gạch ngang thuộc mạch khuôn.',
+          options: [
+            'Mất một cặp nucleotide loại A–T.',
+            'Thêm một cặp nucleotide loại G–C.',
+            'Thay cặp T–A bằng cặp A–T.',
+            'Thay cặp T–A bằng cặp G–C.'
+          ],
+          answer: 3,
+          explain: 'Mất hoặc thêm cặp nucleotide gây dịch khung nên làm thay đổi nhiều amino acid. Thay thế không gây dịch khung; thay T–A bằng G–C làm mRNA đổi A thành C, chỉ có thể gây đột biến sai nghĩa (thay 1 amino acid) mà không tạo codon kết thúc sớm. Còn thay T–A bằng A–T làm mRNA đổi A thành U, có thể tạo codon kết thúc sớm nên không đảm bảo chỉ thay đổi một amino acid.'
+        },
+        {
+          topic: 'Công nghệ gene',
+          q: 'Phương án điều trị nào sau đây không phải là biện pháp thuộc liệu pháp gene?',
+          options: [
+            'Bổ sung một bản sao gene có chức năng vào tế bào của người bệnh.',
+            'Chỉnh sửa gene trong tế bào gốc tạo máu để phục hồi chức năng bị suy giảm.',
+            'Biến đổi gene của tế bào miễn dịch để tế bào nhận biết và tấn công tế bào ung thư.',
+            'Chiếu tia X năng lượng cao để tiêu diệt tế bào ung thư.'
+          ],
+          answer: 3,
+          explain: 'Liệu pháp gene dùng kỹ thuật di truyền để bổ sung, chỉnh sửa hoặc thay thế gene. Chiếu tia X là xạ trị, tiêu diệt tế bào ung thư bằng năng lượng, không phải liệu pháp gene.'
+        },
+        {
+          topic: 'Nhiễm sắc thể',
+          q: 'Mỗi chromatid của một nhiễm sắc thể trong nhân tế bào sinh vật nhân thực có cấu tạo chủ yếu từ những thành phần nào?',
+          options: [
+            'Một phân tử DNA mạch kép dạng vòng liên kết với protein histone.',
+            'Một phân tử DNA mạch kép dạng thẳng liên kết chủ yếu với RNA.',
+            'Nhiều phân tử DNA mạch đơn liên kết với protein histone.',
+            'Một phân tử DNA mạch kép dạng thẳng liên kết với protein, chủ yếu là histone.'
+          ],
+          answer: 3,
+          explain: 'Mỗi chromatid chứa một phân tử DNA mạch kép dạng thẳng liên kết với protein, chủ yếu là histone (ngoài ra còn có protein phi histone). DNA dạng vòng là đặc trưng của vi khuẩn hoặc plasmid.'
+        },
+        {
+          topic: 'Nhiễm sắc thể',
+          q: 'Vị trí xác định của một gene trên NST được gọi là gì?',
+          options: ['tâm động.', 'nucleosome.', 'chromatid.', 'locus.'],
+          answer: 3,
+          explain: 'Locus là vị trí xác định của một gene trên nhiễm sắc thể. Tâm động là vị trí co thắt của NST; nucleosome là đơn vị cấu trúc; chromatid là nhiễm sắc tử.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Ở một loài Thú, màu lông do một gene trên nhiễm sắc thể thường quy định. Các allele A₁, A₂, A₃, A₄ lần lượt quy định lông đen, vàng, hồng, trắng. Thứ tự trội hoàn toàn là A₁ > A₂ > A₃ > A₄. Phép lai nào cho đời con có tỉ lệ kiểu hình 2 đen : 1 vàng : 1 hồng?',
+          options: ['A₁A₄ × A₂A₃.', 'A₂A₃ × A₃A₃.', 'A₁A₂ × A₂A₃.', 'A₁A₃ × A₁A₃.'],
+          answer: 0,
+          explain: 'A₁A₄ × A₂A₃ → A₁A₂ (đen), A₁A₃ (đen), A₂A₄ (vàng), A₃A₄ (hồng) → 2 đen : 1 vàng : 1 hồng.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Trước khi thực hiện các phép lai một cặp tính trạng ở đậu Hà Lan, Mendel đã chuẩn bị vật liệu thí nghiệm bằng cách nào?',
+          options: [
+            'Đề xuất giả thuyết về sự phân li của các nhân tố di truyền.',
+            'Cho các cây F1 tự thụ phấn, thu được F2.',
+            'Xác định tỉ lệ kiểu hình ở F2.',
+            'Tạo các dòng thuần chủng về từng tính trạng khảo sát.'
+          ],
+          answer: 3,
+          explain: 'Mendel tạo các dòng đậu Hà Lan thuần chủng về từng tính trạng (hoa tím/trắng, hạt trơn/nhăn...) để làm vật liệu cho các phép lai.'
+        },
+        {
+          topic: 'Tương tác gene',
+          q: 'Khi nghiên cứu màu hạt ở lúa mì, Nilsson-Ehle lai một dòng thuần hạt đỏ đậm với một dòng thuần hạt trắng, thu được F1 có màu hạt trung gian. Cho F1 tự thụ phấn, ở F2 phân biệt được 7 mức màu hạt, từ trắng đến đỏ đậm. Giả sử ở mỗi locus, một allele góp phần làm hạt đỏ hơn, allele kia không góp phần tạo màu đỏ. Mỗi bản sao của allele làm hạt đỏ có mức đóng góp như nhau và các locus phân li độc lập. Theo mô hình này, có bao nhiêu locus chi phối màu hạt trong phép lai?',
+          options: ['2.', '3.', '4.', '7.'],
+          answer: 1,
+          explain: '7 mức màu tương ứng số allele đỏ từ 0 đến 6 → tối đa 6 allele đỏ; mỗi locus lưỡng bội có 2 allele → 6 : 2 = 3 locus.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Để kiểm tra dự đoán cá thể F1 dị hợp tạo hai loại giao tử với tỉ lệ bằng nhau, Mendel cho F1 lai với cá thể đồng hợp lặn. Phép lai này được gọi là gì?',
+          options: ['Lai thuận nghịch.', 'Lai phân tích.', 'Tự thụ phấn.', 'Lai khác dòng.'],
+          answer: 1,
+          explain: 'Lai phân tích là phép lai giữa cá thể cần kiểm tra kiểu gene với cá thể đồng hợp lặn; kết quả kiểu hình đời con phản ánh tỉ lệ giao tử của cá thể đó.'
+        },
+        {
+          topic: 'Tương tác gene',
+          image: 'img/sinh/3/image2.png',
+          imageAlt: 'Sơ đồ chuỗi chuyển hóa A → B → D → sản phẩm P do các enzyme A, B, D xúc tác',
+          q: 'Xét một mô hình giả định ở người. Ba gene trên ba cặp nhiễm sắc thể thường quy định các enzyme tham gia một chuỗi chuyển hóa như hình dưới đây. Ở mỗi locus, một bản sao allele trội đủ để tạo enzyme tương ứng. Các kiểu gene aa, bb và dd không tạo được enzyme có chức năng tương ứng. Chất A được cung cấp ban đầu. Các chất B và D chỉ được tạo ra qua chuỗi phản ứng này. Bệnh A, B hoặc D xuất hiện tương ứng khi chất A, B hoặc D tích lũy do bước chuyển hóa tiếp theo bị chặn. Người chuyển hóa được chất A thành sản phẩm P không mắc các bệnh đang xét. Theo lí thuyết, phát biểu nào sau đây sai?',
+          options: [
+            'Những người mắc bệnh B có tối đa sáu kiểu gene khác nhau.',
+            'Một người mắc bệnh A và một người mắc bệnh D có thể sinh con không mắc bệnh nào đang xét.',
+            'Một người mắc bệnh A và một người mắc bệnh B có thể sinh con mắc đồng thời cả bệnh A và bệnh B.',
+            'Hai người không mắc bệnh có thể sinh con mắc bệnh A và đồng hợp lặn ở cả ba locus.'
+          ],
+          answer: 2,
+          explain: 'Người bệnh A có kiểu gene aa __ __; người bệnh B phải có A_ bb __ (nếu aa thì không tạo được chất B để tích lũy). Con của họ có thể aa bb __: khi đó chất A tích lũy gây bệnh A nhưng không có chất B nên không thể mắc bệnh B → không thể đồng thời mắc cả hai bệnh. Các phát biểu còn lại đúng: bệnh B có 2 × 1 × 3 = 6 kiểu gene; bệnh A (aa B_ D_) × bệnh D (A_ B_ dd) có thể sinh con Aa B_ Dd bình thường; hai người bình thường AaBbDd × AaBbDd có thể sinh con aa bb dd mắc bệnh A.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Thực hiện phép lai AaBbDD × AaBbdd. Biết các gene phân li độc lập, quá trình giảm phân và thụ tinh diễn ra bình thường. Theo lí thuyết, kiểu gene nào sau đây chiếm tỉ lệ lớn nhất trong các cá thể F₁?',
+          options: ['AABbDd.', 'AaBbDd.', 'AaBBDd.', 'AABBDd.'],
+          answer: 1,
+          explain: 'Aa × Aa → 1/2 Aa; Bb × Bb → 1/2 Bb; DD × dd → 1 Dd. AaBbDd = 1/2 × 1/2 × 1 = 1/4, lớn nhất; các kiểu còn lại đều có xác suất 1/8 hoặc nhỏ hơn.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Ở hoa mõm sói, cho cây hoa đỏ lai với cây hoa trắng, thu được F1. Cho F1 tự thụ phấn để tạo F2. Tổ hợp điều kiện nào sau đây là cần thiết để kết quả F2 nghiệm đúng tỉ lệ 1 hoa đỏ : 2 hoa hồng : 1 hoa trắng. (1) Màu hoa do một gene có hai allele quy định, trong đó hoa đỏ trội hoàn toàn so với hoa trắng. (2) Số lượng cá thể của F2 phải đủ lớn và các kiểu gene ở F2 có sức sống như nhau. (3) Quá trình giảm phân diễn ra bình thường, không có đột biến xảy ra. (4) Khả năng thụ tinh của các giao tử khác nhau là tương đương nhau.',
+          options: ['(1), (2) và (3).', '(2), (3) và (4).', '(1), (3) và (4).', '(1), (2) và (4).'],
+          answer: 1,
+          explain: 'Tỉ lệ 1 : 2 : 1 ở F2 là kết quả của trội không hoàn toàn (AA đỏ, Aa hồng, aa trắng), nên (1) sai vì nói trội hoàn toàn. Các điều kiện (2), (3), (4) đảm bảo tỉ lệ lí thuyết được nghiệm đúng.'
+        }
+      ],
+      trueFalse: [
+        {
+          topic: 'Điều hòa gene',
+          q: 'Một nhóm các nhà khoa học đã tiến hành đo lượng mRNA tương đối của ba gene (kí hiệu G1, G2, G3) ở ba loại tế bào được tách từ cùng một người. Kết quả được ghi ở bảng sau (+ : có mRNA, số dấu + càng nhiều thì lượng mRNA càng lớn; – : không phát hiện mRNA). Biết rằng G1 mã hoá chuỗi globin của hemoglobin, G2 mã hoá insulin, G3 mã hoá một enzyme của hô hấp tế bào. Mỗi phát biểu sau là đúng hay sai?',
+          table: {
+            head: ['Gene', 'Hồng cầu chưa trưởng thành', 'Tế bào β của tuyến tuỵ', 'Tế bào cơ'],
+            rows: [
+              ['G1 (globin)', '++++', '–', '–'],
+              ['G2 (insulin)', '–', '++++', '–'],
+              ['G3 (enzyme hô hấp tế bào)', '++', '++', '+++']
+            ]
+          },
+          statements: [
+            {
+              text: 'Các gene khác nhau được biểu hiện không giống nhau cùng một loại tế bào của cơ thể.',
+              answer: true,
+              explain: 'Trong cùng một loại tế bào, lượng mRNA của G1, G2, G3 khác nhau; ví dụ tế bào cơ có G3 cao nhưng không có G1, G2.'
+            },
+            {
+              text: 'Trong tế bào β của tuyến tuỵ, cả ba gene G1, G2, G3 đều được phiên mã.',
+              answer: false,
+              explain: 'Tế bào β chỉ có mRNA của G2 và G3; G1 không được phiên mã (dấu –).'
+            },
+            {
+              text: 'Tế bào hồng cầu chưa trưởng thành không có gene G2, do đó không tìm thấy mRNA của gene này.',
+              answer: false,
+              explain: 'Tế bào vẫn chứa đầy đủ hệ gene (kể cả G2); G2 không được biểu hiện nên không có mRNA, không phải mất gene.'
+            },
+            {
+              text: 'Từ kết quả nghiên cứu, có thể đưa ra nhận xét rằng: tế bào cơ có nhu cầu năng lượng cao hơn hai loại tế bào còn lại.',
+              answer: true,
+              explain: 'Tế bào cơ có lượng mRNA G3 (enzyme hô hấp) cao nhất (+++), phù hợp với nhu cầu năng lượng cao hơn.'
+            }
+          ],
+          explain: 'Bảng cho thấy biểu hiện gene mang tính đặc thù theo loại tế bào; tế bào vẫn giữ đủ hệ gene nhưng chỉ biểu hiện một phần.'
+        },
+        {
+          topic: 'Công nghệ gene',
+          image: 'img/sinh/3/image3.png',
+          imageAlt: 'Sơ đồ tạo ngô Bt chuyển gene cry nhờ Agrobacterium tumefaciens',
+          q: 'Vi khuẩn Bacillus thuringiensis (Bt) có gene cry mã hóa protein Cry có khả năng gây độc với một số loài sâu hại. Vi khuẩn Agrobacterium tumefaciens có khả năng chuyển gene vào nhiễm sắc thể của tế bào thực vật nhờ một loại plasmid đặc biệt. Bằng công nghệ chuyển gene, các nhà khoa học đã tạo ra giống ngô Bt chuyển gene cry có khả năng tự tổng hợp protein này nhằm hạn chế tác hại của sâu bệnh (hình dưới). Mỗi phát biểu sau là đúng hay sai?',
+          statements: [
+            {
+              text: 'Sau khi gene cry gắn thành công vào plasmid, phân tử DNA tái tổ hợp được đưa trở lại vào tế bào vi khuẩn A. tumefaciens.',
+              answer: true,
+              explain: 'Plasmid tái tổ hợp được biến nạp vào A. tumefaciens; vi khuẩn này đóng vai trò thể truyền để chuyển gene cry vào tế bào ngô.'
+            },
+            {
+              text: 'Nếu cây ngô mang gene cry tại một locus trên một trong hai nhiễm sắc thể tương đồng tự thụ phấn, theo lí thuyết, tất cả cây con đều mang gene cry.',
+              answer: false,
+              explain: 'Cây chỉ mang gene cry trên một trong hai NST tương đồng là dị hợp (C/c). Tự thụ phấn cho 1/4 cc không mang gene, nên không phải tất cả cây con đều mang gene cry.'
+            },
+            {
+              text: 'Để tế bào ngô tổng hợp protein Cry, gene cry phải được phiên mã và mRNA tạo thành phải được dịch mã.',
+              answer: true,
+              explain: 'Gene chỉ biểu hiện thành protein qua hai bước phiên mã tạo mRNA và dịch mã tổng hợp protein.'
+            },
+            {
+              text: 'Trồng giống ngô Bt có thể giảm thiệt hại do sâu đục thân, qua đó làm giảm nhu cầu phun thuốc hóa học để phòng trừ nhóm sâu này.',
+              answer: true,
+              explain: 'Cây ngô tự tổng hợp protein Cry gây độc cho sâu đục thân, nên giảm thiệt hại và giảm lượng thuốc trừ sâu hóa học cần dùng.'
+            }
+          ],
+          explain: 'Quy trình chuyển gene nhờ Agrobacterium: tạo plasmid tái tổ hợp → biến nạp vào A. tumefaciens → chuyển gene vào tế bào ngô → nuôi cấy mô tạo cây ngô Bt.'
+        },
+        {
+          topic: 'Tương tác gene',
+          image: 'img/sinh/3/image4.png',
+          imageAlt: 'Sơ đồ chuỗi phản ứng tạo màu hoa: chất I → chất II → chất III nhờ enzyme A và B',
+          q: 'Ở một loài thực vật giả định, con đường sinh hóa tổng hợp các chất có màu sắc khác nhau (I, II, III) bao gồm hai bước, mỗi bước do một enzyme xúc tác. Con đường này được mô tả tóm tắt như sau: Trong đó, allele A quy định enzyme A, allele B quy định enzyme B; allele a, b là những allele lặn mất chức năng. Các chất I, II có màu trắng, chất III có màu đỏ và sự tích lũy các sắc tố này sẽ dẫn đến cánh hoa cũng có màu trắng hoặc đỏ tương ứng. Theo lí thuyết, nếu không có đột biến, mỗi phát biểu sau là đúng hay sai?',
+          statements: [
+            {
+              text: 'Hai gene A/a và B/b tương tác theo kiểu cộng gộp để hình thành màu hoa.',
+              answer: false,
+              explain: 'Cả hai enzyme A và B đều cần thiết để tạo chất III đỏ; đây là tương tác bổ sung, không phải cộng gộp.'
+            },
+            {
+              text: 'Một cây không có khả năng sản xuất chất III thì sẽ có hoa màu trắng.',
+              answer: true,
+              explain: 'Chất I và II đều không màu; chỉ chất III có màu đỏ. Không tạo được III thì hoa không tích lũy sắc tố đỏ → hoa trắng.'
+            },
+            {
+              text: 'Phép lai AaBb × aabb cho đời con có khoảng một nửa cây có hoa đỏ.',
+              answer: false,
+              explain: 'AaBb × aabb → 1/4 AaBb (đỏ), 1/4 Aabb, 1/4 aaBb, 1/4 aabb (trắng) → chỉ 1/4 hoa đỏ.'
+            },
+            {
+              text: 'Cho hai dòng hoa trắng thuần chủng lai với nhau thu được F1 toàn hoa đỏ, nếu F1 tự thụ phấn thì F2 có khoảng 1/16 cây hoa đỏ thuần chủng.',
+              answer: true,
+              explain: 'Hai dòng trắng thuần chủng phải là AAbb × aaBB → F1 AaBb (đỏ). F1 tự thụ → F2 AABB (đỏ thuần chủng) = 1/4 × 1/4 = 1/16.'
+            }
+          ],
+          explain: 'Màu hoa do tương tác bổ sung: A–B– cho hoa đỏ (có chất III); các kiểu còn lại cho hoa trắng.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Ở đậu Hà Lan, allele A quy định hoa tím trội hoàn toàn so với allele a quy định hoa trắng. Mendel cho các cây F1 hoa tím (được tạo ra từ phép lai giữa hai dòng thuần chủng hoa tím và hoa trắng) tự thụ phấn, thu được F2 gồm 705 cây hoa tím và 224 cây hoa trắng. Theo lí thuyết, mỗi phát biểu sau là đúng hay sai?',
+          statements: [
+            {
+              text: 'Cây hoa tím F₁ đã cho hai loại giao tử với tỉ lệ như nhau.',
+              answer: true,
+              explain: 'F1 được tạo từ hai dòng thuần chủng tím (AA) và trắng (aa) nên có kiểu gene Aa; giảm phân cho 1/2 A và 1/2 a.'
+            },
+            {
+              text: 'Tỉ lệ kiểu hình ở F2 xấp xỉ 3 cây hoa tím : 1 cây hoa trắng.',
+              answer: true,
+              explain: '705 : 224 ≈ 3,15 : 1, xấp xỉ tỉ lệ 3 : 1 theo quy luật phân li.'
+            },
+            {
+              text: 'Nếu đem F1 lai ngược lại với cây hoa tím P, đời con sẽ có toàn hoa tím.',
+              answer: true,
+              explain: 'F1 Aa × P tím thuần chủng AA → 1/2 AA : 1/2 Aa, tất cả đều có allele A nên hoa tím.'
+            },
+            {
+              text: 'Trong số các cây hoa tím ở F2, cây thuần chủng chiếm khoảng 1/4.',
+              answer: false,
+              explain: 'Trong số cây hoa tím F2, tỉ lệ kiểu gene là 1/3 AA : 2/3 Aa; cây thuần chủng chiếm 1/3, không phải 1/4.'
+            }
+          ],
+          explain: 'Phép lai Aa × Aa cho F2 3 tím : 1 trắng; cây tím F2 gồm 1/3 AA và 2/3 Aa.'
+        }
+      ],
+      shortAnswer: [
+        {
+          topic: 'Mã di truyền',
+          q: 'Trong bảng mã di truyền phổ biến, có bao nhiêu codon mã hoá amino acid?',
+          answer: '61',
+          accept: ['61'],
+          explain: 'Bảng mã di truyền có 64 codon; trong đó 3 codon kết thúc (UAA, UAG, UGA) không mã hóa amino acid, nên có 64 – 3 = 61 codon mã hóa amino acid.'
+        },
+        {
+          topic: 'Điều hòa gene',
+          q: 'Xét các gene liên quan đến operon lac ở vi khuẩn E. coli được mã hóa như sau: 1 – gene lacI; 2 – gene lacZ; 3 – gene lacY; 4 – gene lacA. Theo lí thuyết, nếu không có đột biến xảy ra, khi môi trường nuôi cấy vi khuẩn có mặt lactose và vắng mặt glucose, gene (những gene) nào sẽ được biểu hiện ở mức độ cao? Nếu cho rằng có nhiều gene, hãy ghi đáp án theo thứ tự mã hóa tăng dần.',
+          answer: '1234',
+          accept: ['1234', '1-2-3-4', '1,2,3,4'],
+          explain: 'Khi có lactose và không có glucose, allolactose bất hoạt protein ức chế do lacI tổng hợp; operon lac được phiên mã, cả lacZ, lacY, lacA đều biểu hiện mạnh. Gene lacI vẫn được phiên mã để duy trì protein điều hòa; theo đáp án của đề, cả 1, 2, 3, 4 đều được biểu hiện, thứ tự tăng dần là 1234.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Ở một giống chuột, lông vàng (Y) trội hoàn toàn so với lông trắng (y); kiểu gene YY gây chết ở giai đoạn phôi. Một phép lai giữa các cặp chuột bố mẹ lông vàng đã tạo ra tổng cộng 100 hợp tử. Giả sử rằng các hợp tử sống sót đều phát triển thành chuột con, theo lí thuyết, đàn chuột con sẽ có bao nhiêu cá thể lông vàng?',
+          answer: '50',
+          accept: ['50'],
+          explain: 'Chuột lông vàng có kiểu gene Yy (YY chết). Yy × Yy → 1/4 YY (chết), 1/2 Yy (vàng), 1/4 yy (trắng). Trong 100 hợp tử, 25 YY chết, còn 75 sống: 50 vàng và 25 trắng. Vậy đàn chuột con có 50 cá thể lông vàng.'
+        },
+        {
+          topic: 'Nhiễm sắc thể',
+          q: 'Một đoạn sợi nhiễm sắc thể ở người chứa 6 nucleosome thì theo lí thuyết, đoạn này sẽ có tổng cộng bao nhiêu phân tử protein histone?',
+          answer: '48',
+          accept: ['48'],
+          explain: 'Mỗi nucleosome chứa 8 phân tử histone (2 bản sao của H2A, H2B, H3, H4). 6 nucleosome × 8 = 48 phân tử histone.'
+        },
+        {
+          topic: 'Công nghệ gene',
+          q: 'Xét bốn bước trong quy trình tạo bò chuyển gene bằng phương pháp vi tiêm:',
+          list: [
+            'Thụ tinh trong ống nghiệm để tạo hợp tử.',
+            'Chuyển phôi vào tử cung của bò nhận phôi.',
+            'Vi tiêm DNA mang gene cần chuyển vào hợp tử.',
+            'Nuôi hợp tử đã vi tiêm cho phát triển thành phôi.'
+          ],
+          answer: '1342',
+          accept: ['1342', '1-3-4-2', '1,3,4,2'],
+          explain: 'Quy trình: (1) thụ tinh trong ống nghiệm tạo hợp tử → (3) vi tiêm DNA mang gene cần chuyển vào hợp tử → (4) nuôi hợp tử phát triển thành phôi → (2) chuyển phôi vào tử cung bò nhận phôi. Vậy thứ tự là 1342.'
+        },
+        {
+          topic: 'Di truyền Mendel',
+          q: 'Cho cây AaBbCc tự thụ phấn. Biết rằng các gene phân li độc lập, các allele A, B, C trội hoàn toàn so với các allele a, b, c tương ứng. Theo lí thuyết, tỉ lệ cây biểu hiện cả ba tính trạng trội ở đời con là bao nhiêu? Kết quả làm tròn 02 chữ số thập phân.',
+          answer: '0.42',
+          answerLabel: '0,42',
+          accept: ['0.42', '0,42', '42%', '0.421875', '0,421875', '27/64'],
+          explain: 'AaBbCc tự thụ: mỗi cặp cho 3/4 kiểu hình trội. Tỉ lệ cả ba tính trạng trội = (3/4)³ = 27/64 = 0,421875 ≈ 0,42.'
         }
       ]
     }
