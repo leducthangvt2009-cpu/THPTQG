@@ -2,7 +2,7 @@
 
 Tài liệu bàn giao cho model AI/người tiếp nhận dự án **Ôn tập THPT (Cờ Tỷ Phú Edition)**.
 
-- Cập nhật lần cuối: **2026-12-18**
+- Cập nhật lần cuối: **2026-12-19**
 - Ngôn ngữ giao diện: Tiếng Việt; nội dung đề Tiếng Anh dùng tiếng Anh.
 - Trạng thái: website tĩnh, chạy trực tiếp trên GitHub Pages, không có bước build; bắt buộc đăng nhập/đăng ký trước khi vào 18 trang học tập công khai.
 

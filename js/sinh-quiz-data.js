@@ -117,8 +117,8 @@ window.SINH_QUIZ = {
           topic: 'Nhiễm sắc thể',
           q: 'Trong mỗi giao tử bình thường của người có bao nhiêu bộ nhiễm sắc thể đơn bội?',
           options: ['1', '2', '23', '46'],
-          answer: 2,
-          explain: 'Người có bộ NST 2n = 46; giao tử bình thường có n = 23 NST.'
+          answer: 0,
+          explain: 'Giao tử bình thường của người mang 1 bộ NST đơn bội (n = 23 NST); tế bào sinh dưỡng có bộ NST lưỡng bội 2n = 46.'
         },
         {
           topic: 'Nhiễm sắc thể',
