@@ -134,6 +134,12 @@
       title: 'Chuyên Lê Quý Đôn · Mã 121',
       desc: 'Đề cuối kì 1 mã 121: ester – lipid, carbohydrate, amine – amino acid – peptide, polymer và điện hóa; kèm đáp án và hướng dẫn giải.',
       duration: 50, source: 'Cuối học kì 1 · Mã 121'
+    },
+    {
+      id: 'mixck', code: 'Đề trộn', section: 'ck', tag: 'BỐC NGẪU NHIÊN', mixed: true,
+      title: 'Đề trộn cuối HKI',
+      desc: 'Mỗi lượt làm bốc ngẫu nhiên 18 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn từ kho 5 đề cuối HKI (Đề 12 – Đề 16), xáo thứ tự câu và đáp án; cấu trúc 10 điểm, 45 phút.',
+      duration: 45, source: 'Bốc ngẫu nhiên từ 5 đề cuối HKI · Đề 12–16'
     }
   ];
 

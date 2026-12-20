@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Luyện tập và thi thử Sinh học 12 HK1 — 83 câu thuộc 3 phần (ABCD, đúng/sai, trả lời ngắn) từ ba đề HKI, chấm điểm tự động, xem lại đáp án và lời giải chi tiết.">
+  <meta name="description" content="Luyện tập và thi thử Sinh học 12 HK1 — 3 đề nguồn (83 câu, 3 phần) và đề trộn bốc ngẫu nhiên 18 ABCD + 4 đúng/sai + 6 trả lời ngắn từ cả 3 đề HKI mỗi lượt, chấm điểm tự động, xem lại đáp án và lời giải chi tiết.">
   <title>Luyện tập &amp; thi thử Sinh học 12 · Ôn tập THPT</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/style.css?v=20261209b">
   <link rel="stylesheet" href="css/background.css?v=20261102c">
   <link rel="stylesheet" href="css/subject-theme.css?v=20261212b">
-  <link rel="stylesheet" href="css/sinh-quiz.css?v=20261216a">
+  <link rel="stylesheet" href="css/sinh-quiz.css?v=20261220a">
   <script>
     (function () {
       try {
@@ -57,7 +57,7 @@
       <div class="page-head-in">
         <a class="crumb" href="sinh.html">← Quay lại Sinh học 12</a>
         <h1>Luyện tập &amp; thi thử Sinh học 12</h1>
-        <p>83 câu thuộc đủ 3 phần của ba đề HKI: trắc nghiệm ABCD, trắc nghiệm đúng – sai và trả lời ngắn. Luyện tập xem lời giải ngay, thi thử có bấm giờ và chấm điểm theo thang 10. Tiến trình được lưu tự động và có bảng xếp hạng riêng từng đề, từng chế độ.</p>
+        <p>Ba đề nguồn HKI (83 câu, đủ 3 phần) kèm <b>Đề trộn</b> bốc ngẫu nhiên 18 ABCD + 4 đúng/sai + 6 trả lời ngắn từ cả 3 đề mỗi lượt, xáo câu và đáp án. Luyện tập xem lời giải ngay, thi thử có bấm giờ; chấm thang 10, lưu tiến trình và có bảng xếp hạng riêng từng đề, từng chế độ.</p>
       </div>
     </section>
 
@@ -66,12 +66,12 @@
 
         <!-- ================= GIỚI THIỆU ================= -->
         <section class="sq-intro" id="sq-intro">
-          <span class="sq-kicker">3 PHẦN · HKI 2026–2027</span>
+          <span class="sq-kicker">3 PHẦN · 3 ĐỀ NGUỒN + 1 ĐỀ TRỘN · HKI 2026–2027</span>
           <h2>Chọn đề để bắt đầu</h2>
-          <p>Mỗi đề gồm đủ 3 phần: trắc nghiệm ABCD, trắc nghiệm đúng – sai (4 ý mỗi câu) và trả lời ngắn. Chế độ <b>Luyện tập</b> hiện đáp án và lời giải ngay; chế độ <b>Thi thử</b> giữ kín đáp án đến khi nộp bài và có đồng hồ đếm ngược. Bài đang làm được lưu tự động; đăng nhập để đồng bộ tiến trình và thi đấu trên bảng xếp hạng.</p>
+          <p>Mỗi đề gồm đủ 3 phần: trắc nghiệm ABCD, trắc nghiệm đúng – sai (4 ý mỗi câu) và trả lời ngắn. Riêng <b>Đề trộn</b> mỗi lượt bốc ngẫu nhiên 28 câu từ kho 3 đề HKI (18 ABCD + 4 đúng/sai + 6 trả lời ngắn) và xáo đáp án, vẫn giữ thang điểm 4,5 + 4,0 + 1,5. Chế độ <b>Luyện tập</b> hiện đáp án và lời giải ngay; chế độ <b>Thi thử</b> giữ kín đáp án đến khi nộp bài và có đồng hồ đếm ngược. Bài đang làm được lưu tự động; đăng nhập để đồng bộ tiến trình và thi đấu trên bảng xếp hạng.</p>
           <ul class="sq-facts">
-            <li><b>3</b><span>đề kiểm tra</span></li>
-            <li><b>83</b><span>câu · 3 phần</span></li>
+            <li><b>3+1</b><span>đề nguồn + đề trộn</span></li>
+            <li><b>83</b><span>câu nguồn · 28 câu trộn</span></li>
             <li><b>45–50</b><span>phút mỗi đề</span></li>
             <li><b>10</b><span>điểm tối đa</span></li>
           </ul>
@@ -79,7 +79,7 @@
           <div class="sq-exam-grid" id="sq-exam-list"></div>
 
           <div class="sq-note">
-            <b>Cấu trúc điểm:</b> Phần I 4,5 điểm · Phần II 4,0 điểm (mỗi câu 1,0 điểm theo số ý đúng) · Phần III 1,5 điểm (mỗi câu 0,25 điểm). Bản đề gốc đầy đủ:
+            <b>Cấu trúc điểm:</b> Phần I 4,5 điểm · Phần II 4,0 điểm (mỗi câu 1,0 điểm theo số ý đúng) · Phần III 1,5 điểm (mỗi câu 0,25 điểm). <b>Đề trộn</b> giữ nguyên cấu trúc này (45 phút) trên 28 câu bốc ngẫu nhiên từ 3 đề HKI. Bản đề gốc đầy đủ:
             <a href="bai-tap/sinh/sinh-12-de-minh-hoa-hki-2026-2027.docx" target="_blank" rel="noopener">đề minh họa DOCX</a>,
             <a href="bai-tap/sinh/sinh-12-cuoi-hki-de-2-2026-2027.docx" target="_blank" rel="noopener">đề cuối HKI DOCX</a>.
             Bản PDF xem tại <a href="sinh-pdf.html">kho PDF Sinh học</a>.
@@ -108,7 +108,7 @@
             <article class="sq-card">
               <header class="sq-q-head">
                 <span id="sq-q-topic">Chủ đề</span>
-                <span class="sq-q-meta"><span class="sq-part" id="sq-q-part">Phần I · ABCD</span><span id="sq-q-count">Câu 1 / 83</span></span>
+                <span class="sq-q-meta"><span class="sq-part" id="sq-q-part">Phần I · ABCD</span><span id="sq-q-count">Câu 1 / 28</span></span>
               </header>
               <h2 class="sq-q-text" id="sq-q-text" tabindex="-1"></h2>
               <figure class="sq-figure" id="sq-figure" hidden>
@@ -121,7 +121,7 @@
               <div class="sq-explain" id="sq-explain" hidden></div>
               <footer class="sq-q-foot">
                 <button type="button" class="sq-nav" id="sq-prev">← Câu trước</button>
-                <span class="sq-foot-count" id="sq-foot-count">Đã hoàn thành 0/83 câu</span>
+                <span class="sq-foot-count" id="sq-foot-count">Đã hoàn thành 0/28 câu</span>
                 <button type="button" class="sq-nav" id="sq-next">Câu sau →</button>
               </footer>
             </article>
@@ -130,7 +130,7 @@
               <section class="sq-side-card">
                 <h3>Tiến độ bài làm</h3>
                 <div class="sq-progress" aria-hidden="true"><span id="sq-progress-bar"></span></div>
-                <p class="sq-progress-text" id="sq-progress-text">0/83 câu đã hoàn thành (0%)</p>
+                <p class="sq-progress-text" id="sq-progress-text">0/28 câu đã hoàn thành (0%)</p>
                 <h3>Danh sách câu</h3>
                 <div class="sq-palette" id="sq-palette"></div>
               </section>
@@ -179,7 +179,7 @@
   <script src="js/auth-gate.js?v=20261218d"></script>
   <script src="js/app.js?v=20261217a"></script>
   <script src="js/sinh-quiz-data.js?v=20261219a"></script>
-  <script src="js/sinh-quiz.js?v=20261218a"></script>
+  <script src="js/sinh-quiz.js?v=20261220a"></script>
   <script src="js/background.js?v=20261102c"></script>
 </body>
 </html>

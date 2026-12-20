@@ -10,6 +10,7 @@
   if (!H || !H.meta) return;
 
   var W = { mcq: 4.5, tf: 4, short: 1.5 };
+  var MIX_DRAW = { mcq: 18, tf: 4, short: 6 };
   var MODE = { thi: 'Thi thử', luyen: 'Luyện tập' };
   var SECTION = {
     mcq: { roman: 'I', title: 'Trắc nghiệm nhiều lựa chọn', noun: 'câu' },
@@ -220,6 +221,121 @@
     return data;
   }
 
+  /* ---------- Đề trộn: bốc ngẫu nhiên từ 5 đề cuối HKI ---------- */
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function mixedPool() {
+    var pool = { mcq: [], tf: [], short: [] };
+    H.meta.forEach(function (m) {
+      if (m.section !== 'ck' || m.mixed) return;
+      var p = H.parts[m.id] || {};
+      ['mcq', 'tf', 'short'].forEach(function (type) {
+        (p[type] || []).forEach(function (q) { pool[type].push(q); });
+      });
+    });
+    return pool;
+  }
+  function validDraw(list, n, take) {
+    if (!Array.isArray(list) || list.length !== take) return false;
+    var seen = {};
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      if (typeof v !== 'number' || v % 1 !== 0 || v < 0 || v >= n || seen[v]) return false;
+      seen[v] = true;
+    }
+    return true;
+  }
+  function canonicalMixedShuffle() {
+    var pool = mixedPool();
+    var draw = { mcq: [], tf: [], short: [] };
+    var opt = {};
+    for (var i = 0; i < MIX_DRAW.mcq; i++) draw.mcq.push(i);
+    for (var j = 0; j < MIX_DRAW.tf; j++) draw.tf.push(j);
+    for (var k = 0; k < MIX_DRAW.short; k++) draw.short.push(k);
+    draw.mcq.forEach(function (pi) { opt[pi] = identityPerm(pool.mcq[pi].options.length); });
+    return { v: 2, mix: true, draw: draw, opt: opt };
+  }
+  function mixedShuffleValid(sh) {
+    if (!sh || typeof sh !== 'object' || sh.v !== 2 || sh.mix !== true) return false;
+    if (!sh.draw || typeof sh.draw !== 'object' || !sh.opt || typeof sh.opt !== 'object') return false;
+    var pool = mixedPool();
+    if (!validDraw(sh.draw.mcq, pool.mcq.length, MIX_DRAW.mcq)) return false;
+    if (!validDraw(sh.draw.tf, pool.tf.length, MIX_DRAW.tf)) return false;
+    if (!validDraw(sh.draw.short, pool.short.length, MIX_DRAW.short)) return false;
+    for (var i = 0; i < sh.draw.mcq.length; i++) {
+      var pi = sh.draw.mcq[i];
+      if (!validPerm(sh.opt[pi], pool.mcq[pi].options.length)) return false;
+    }
+    return true;
+  }
+  function sameIntSet(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    var sa = a.slice().sort(function (x, y) { return x - y; });
+    var sb = b.slice().sort(function (x, y) { return x - y; });
+    for (var i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) return false;
+    return true;
+  }
+  function pickSubsetIndices(n, take, avoidSets) {
+    var base = identityPerm(n);
+    if (take >= n) return base;
+    var avoids = (avoidSets || []).filter(function (a) { return Array.isArray(a) && a.length === take; });
+    function allowed(cand) {
+      for (var i = 0; i < avoids.length; i++) if (sameIntSet(cand, avoids[i])) return false;
+      return true;
+    }
+    for (var t = 0; t < 100; t++) {
+      var arr = base.slice();
+      for (var i = 0; i < n - 1; i++) {
+        var k = i + Math.floor(Math.random() * (n - i));
+        var tmp = arr[i]; arr[i] = arr[k]; arr[k] = tmp;
+      }
+      var cand = arr.slice(0, take);
+      if (allowed(cand)) return cand;
+    }
+    for (var s = 1; s < n; s++) {
+      var win = [];
+      for (var j = 0; j < take; j++) win.push((s + j) % n);
+      if (allowed(win)) return win;
+    }
+    return base.slice(0, take);
+  }
+  function makeNewMixedShuffle(meta) {
+    var pool = mixedPool();
+    var prev = lsGet(shuffleMemoryKey(meta.id)) || {};
+    var prevOk = mixedShuffleValid(prev);
+    var canon = canonicalMixedShuffle();
+    var draw = {};
+    ['mcq', 'tf', 'short'].forEach(function (type) {
+      var avoids = [canon.draw[type]];
+      if (prevOk) avoids.push(prev.draw[type]);
+      draw[type] = pickSubsetIndices(pool[type].length, MIX_DRAW[type], avoids);
+    });
+    var opt = {};
+    draw.mcq.forEach(function (pi) {
+      var n = pool.mcq[pi].options.length;
+      var avoids = [identityPerm(n)];
+      if (prevOk && prev.opt && validPerm(prev.opt[pi], n)) avoids.push(prev.opt[pi].slice());
+      opt[pi] = shuffledPerm(n, avoids);
+    });
+    var sh = { v: 2, mix: true, draw: draw, opt: opt };
+    lsSet(shuffleMemoryKey(meta.id), sh);
+    return sh;
+  }
+  function buildMixedData(meta, sh) {
+    var pool = mixedPool();
+    var mcq = sh.draw.mcq.map(function (pi) {
+      var q = pool.mcq[pi];
+      var perm = validPerm(sh.opt[pi], q.options.length) ? sh.opt[pi] : identityPerm(q.options.length);
+      var nq = {};
+      for (var k in q) if (hasOwn(q, k)) nq[k] = q[k];
+      nq.options = perm.map(function (oi) { return q.options[oi]; });
+      nq.answer = perm.indexOf(q.answer);
+      return nq;
+    });
+    var tf = sh.draw.tf.map(function (pi) { return pool.tf[pi]; });
+    var short = sh.draw.short.map(function (pi) { return pool.short[pi]; });
+    return assembleData(meta, mcq, tf, short);
+  }
+
   function cloudApi() { return g.OntapCloud || null; }
 
   function submitCloudScore() {
@@ -304,11 +420,10 @@
   }
 
   /* ---------- Dữ liệu và trạng thái ---------- */
-  function dataOf(meta) {
-    var p = H.parts[meta.id] || {};
-    var mcq = (p.mcq || []).slice();
-    var tf = (p.tf || []).slice();
-    var short = (p.short || []).slice();
+  function assembleData(meta, mcqList, tfList, shortList) {
+    var mcq = (mcqList || []).slice();
+    var tf = (tfList || []).slice();
+    var short = (shortList || []).slice();
     return {
       meta: meta, mcq: mcq, tf: tf, short: short,
       per: {
@@ -318,6 +433,12 @@
       },
       max: (mcq.length ? W.mcq : 0) + (tf.length ? W.tf : 0) + (short.length ? W.short : 0)
     };
+  }
+
+  function dataOf(meta) {
+    if (meta && meta.mixed) return buildMixedData(meta, canonicalMixedShuffle());
+    var p = H.parts[meta.id] || {};
+    return assembleData(meta, p.mcq || [], p.tf || [], p.short || []);
   }
 
   function emptyAnswers(data) {
@@ -377,14 +498,22 @@
   }
 
   function stateFromSaved(meta, mode, saved, fresh) {
-    var orig = dataOf(meta);
-    var sh;
-    if (!saved || fresh) sh = makeNewShuffle(meta);
-    else if (shuffleValid(orig, saved.shuffle)) sh = saved.shuffle;
-    else sh = canonicalShuffle(orig);
     var s = makeState(meta, mode);
-    s.shuffle = sh;
-    s.data = applyShuffle(meta, sh);
+    var sh;
+    if (meta.mixed) {
+      if (!saved || fresh) sh = makeNewMixedShuffle(meta);
+      else if (mixedShuffleValid(saved.shuffle)) sh = saved.shuffle;
+      else sh = canonicalMixedShuffle();
+      s.shuffle = sh;
+      s.data = buildMixedData(meta, sh);
+    } else {
+      var orig = dataOf(meta);
+      if (!saved || fresh) sh = makeNewShuffle(meta);
+      else if (shuffleValid(orig, saved.shuffle)) sh = saved.shuffle;
+      else sh = canonicalShuffle(orig);
+      s.shuffle = sh;
+      s.data = applyShuffle(meta, sh);
+    }
     return mergeSaved(s, saved);
   }
 
@@ -1081,31 +1210,39 @@
     return Array.isArray(h) ? h : [];
   }
 
-  function totalQuestions() {
-    return H.meta.reduce(function (n, meta) {
+  function sourceMeta() {
+    return H.meta.filter(function (m) { return !m.mixed; });
+  }
+
+  function sourceQuestions() {
+    return sourceMeta().reduce(function (n, meta) {
       var d = dataOf(meta);
       return n + d.mcq.length + d.tf.length + d.short.length;
     }, 0);
   }
 
   function heroHTML() {
-    var main = H.progressList().filter(function (m) { return m.section !== 'ck'; });
-    var bonus = H.meta.filter(function (m) { return !!m.bonus; }).length;
-    var ck = H.meta.filter(function (m) { return m.section === 'ck'; }).length;
-    var durations = H.meta.map(function (m) { return Number(m.duration) || 0; }).filter(Boolean);
+    var sources = sourceMeta();
+    var mixedList = H.meta.filter(function (m) { return !!m.mixed; });
+    var main = H.progressList().filter(function (m) { return !m.mixed && m.section !== 'ck'; });
+    var bonus = sources.filter(function (m) { return !!m.bonus; }).length;
+    var ck = sources.filter(function (m) { return m.section === 'ck'; }).length;
+    var durations = sources.map(function (m) { return Number(m.duration) || 0; }).filter(Boolean);
     var minDuration = durations.length ? Math.min.apply(null, durations) : 45;
     var maxDuration = durations.length ? Math.max.apply(null, durations) : 50;
     var durationText = minDuration === maxDuration ? String(minDuration) : (minDuration + '–' + maxDuration);
     return '<div class="exam-hero"><div><span class="tag">HÓA 12 · ĐỀ TƯƠNG TÁC</span>'
       + '<h2>Luyện đề Hóa 12 như thi thật</h2>'
-      + '<p>' + main.length + ' bộ đề GKI, ' + ck + ' bộ đề cuối HKI và ' + bonus + ' đề chuyên, bám sát cấu trúc giữa và cuối học kì 1: trắc nghiệm, đúng/sai và trả lời ngắn. '
+      + '<p>' + sources.length + ' bộ đề nguồn gồm ' + main.length + ' đề GKI, ' + ck + ' đề cuối HKI và ' + bonus + ' đề chuyên, '
+      + 'cùng <b>+' + mixedList.length + ' đề trộn cuối HKI</b> bốc ngẫu nhiên 18 ABCD + 4 đúng/sai + 6 trả lời ngắn từ 5 đề cuối HKI mỗi lượt. '
       + 'Thi thử có đếm ngược; luyện tập chấm ngay từng câu kèm lời giải. Tiến trình được lưu tự động và đồng bộ khi đăng nhập.</p>'
-      + '<div class="kpis"><span><b>' + main.length + '</b> đề GKI</span><span><b>' + ck + '</b> đề cuối HKI</span><span><b>+' + bonus + '</b> đề chuyên</span>'
+      + '<div class="kpis"><span><b>' + main.length + '</b> đề GKI</span><span><b>' + ck + '</b> đề cuối HKI</span>'
+      + '<span><b>+' + mixedList.length + '</b> đề trộn</span><span><b>+' + bonus + '</b> đề chuyên</span>'
       + '<span>Đáp án đã đối chiếu</span><span>Tự động lưu bài</span></div></div>'
       + '<div class="exam-hero-stats">'
-      + '<div class="exam-hero-stat"><b>' + H.meta.length + '</b><span>Bộ đề</span></div>'
-      + '<div class="exam-hero-stat"><b>' + totalQuestions() + '</b><span>Câu hỏi</span></div>'
-      + '<div class="exam-hero-stat"><b>10</b><span>Thang điểm</span></div>'
+      + '<div class="exam-hero-stat"><b>' + sources.length + '</b><span>Đề nguồn</span></div>'
+      + '<div class="exam-hero-stat"><b>' + sourceQuestions() + '</b><span>Câu hỏi nguồn</span></div>'
+      + '<div class="exam-hero-stat"><b>+' + mixedList.length + '</b><span>Đề trộn 28 câu</span></div>'
       + '<div class="exam-hero-stat"><b>' + durationText + '</b><span>Phút/đề</span></div>'
       + '</div></div>';
   }
@@ -1136,15 +1273,17 @@
 
   function cardHTML(meta) {
     var d = dataOf(meta);
-    var color = COLORS[meta.section] || '#1b4aa5';
+    var color = meta.mixed ? '#c2410c' : (COLORS[meta.section] || '#1b4aa5');
     var best = bestFor(meta.id);
     var inProgress = false;
     ['thi', 'luyen'].forEach(function (mode) { if (loadProgress(meta.id, mode)) inProgress = true; });
     var bestHTML = best ? 'Cao nhất: <b>' + score2(best.total) + '</b>' : 'Chưa làm lần nào';
-    return '<article class="exam-card' + (meta.bonus ? ' bonus' : '') + '" style="--card:' + color + '">'
+    var cls = 'exam-card' + (meta.bonus ? ' bonus' : '') + (meta.mixed ? ' mixed' : '');
+    return '<article class="' + cls + '" style="--card:' + color + '">'
       + '<div class="exam-card-top"><span class="exam-code">' + esc(meta.code) + ' · ' + esc(meta.tag) + '</span>'
-      + '<span class="exam-tag">' + meta.duration + ' phút</span></div>'
-      + '<h3>' + esc(meta.title) + '</h3><p>' + esc(meta.desc) + '</p>'
+      + '<span class="exam-tag">' + (meta.mixed ? '🎲 ' : '') + meta.duration + ' phút</span></div>'
+      + '<h3>' + (meta.mixed ? '🎲 ' : '') + esc(meta.title) + '</h3><p>' + esc(meta.desc) + '</p>'
+      + (meta.mixed ? '<div class="exam-mixed-line">Bốc ngẫu nhiên mỗi lượt: 18 ABCD + 4 đúng/sai + 6 trả lời ngắn · xáo câu & đáp án</div>' : '')
       + '<div class="exam-meta"><span>' + d.mcq.length + ' TN</span><span>' + d.tf.length + ' Đ/S</span>'
       + '<span>' + d.short.length + ' TLN</span><span>' + num(d.max, 2) + ' điểm</span></div>'
       + '<div class="exam-card-foot"><div class="exam-card-stats"><span class="best-score">' + bestHTML + '</span>'
@@ -1160,6 +1299,9 @@
     H.sections.forEach(function (sec) {
       var list = H.meta.filter(function (m) { return m.section === sec.id; });
       if (!list.length) return;
+      if (sec.id === 'ck') {
+        list = list.filter(function (m) { return !!m.mixed; }).concat(list.filter(function (m) { return !m.mixed; }));
+      }
       out += '<h2 class="h2-rule" id="sec-' + esc(sec.id) + '"' + (n ? ' style="margin-top:3rem;"' : '') + '>' + esc(sec.title) + '</h2>'
         + '<p class="section-lead">' + esc(sec.desc) + '</p><div class="exam-grid">'
         + list.map(cardHTML).join('') + '</div>';
@@ -1195,7 +1337,8 @@
       + '<div class="score-rule"><b>4</b><strong>4 câu đúng/sai</strong><span>1 điểm/câu · 0,25 điểm/ý</span></div>'
       + '<div class="score-rule"><b>1,5</b><strong>6 câu trả lời ngắn</strong><span>0,25 điểm/câu</span></div>'
       + '</div><p class="section-lead" style="margin-top:1rem;">Tổng 10 điểm. Điểm đúng/sai tính thẳng 0,25 điểm cho mỗi ý đúng. '
-      + 'Thời gian làm bài theo đề gốc: 45 hoặc 50 phút.</p>';
+      + 'Thời gian làm bài theo đề gốc: 45 hoặc 50 phút. <b>Đề trộn cuối HKI</b> bốc ngẫu nhiên 18 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn '
+      + 'từ 5 đề cuối HKI, giữ nguyên thang điểm 4,5 + 4,0 + 1,5 và thời gian 45 phút.</p>';
   }
 
   function leaderboardSectionHTML() {
@@ -1455,11 +1598,13 @@
   function init() {
     var headNote = qs('#examPageHead p');
     if (headNote) {
-      var mainCount = H.progressList().filter(function (m) { return m.section !== 'ck'; }).length;
-      var bonusCount = H.meta.filter(function (m) { return !!m.bonus; }).length;
-      var ckCount = H.meta.filter(function (m) { return m.section === 'ck'; }).length;
-      headNote.textContent = H.meta.length + ' bộ đề tương tác gồm ' + mainCount + ' đề GKI, ' + ckCount + ' đề cuối HKI và ' + bonusCount
-        + ' đề chuyên. Thi thử có đếm giờ, luyện tập chấm ngay, xem lời giải chi tiết, lưu tiến trình và có bảng xếp hạng riêng từng đề.';
+      var sources = H.meta.filter(function (m) { return !m.mixed; });
+      var mainCount = H.progressList().filter(function (m) { return !m.mixed && m.section !== 'ck'; }).length;
+      var bonusCount = sources.filter(function (m) { return !!m.bonus; }).length;
+      var ckCount = sources.filter(function (m) { return m.section === 'ck'; }).length;
+      var mixedCount = H.meta.filter(function (m) { return !!m.mixed; }).length;
+      headNote.textContent = sources.length + ' bộ đề nguồn (' + mainCount + ' đề GKI, ' + ckCount + ' đề cuối HKI, ' + bonusCount
+        + ' đề chuyên) và +' + mixedCount + ' đề trộn cuối HKI bốc ngẫu nhiên mỗi lượt. Thi thử có đếm giờ, luyện tập chấm ngay, xem lời giải chi tiết, lưu tiến trình và có bảng xếp hạng riêng từng đề.';
     }
 
     document.addEventListener('click', onClick);

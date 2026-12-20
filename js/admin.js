@@ -890,7 +890,7 @@
 
   function staticHoaCount() {
     var h = g.HoaExams;
-    return h && Array.isArray(h.meta) ? h.meta.filter(function (m) { return !m.__dynamic; }).length : 0;
+    return h && Array.isArray(h.meta) ? h.meta.filter(function (m) { return !m.__dynamic && !m.mixed; }).length : 0;
   }
 
   function statCard(iconName, tone, value, label, sub) {
@@ -1178,9 +1178,11 @@
 
   var FIXED_LEADERBOARD_CATEGORIES = [
     'ls:hk1:exam', 'ls:hk1:practice',
+    'hoa:mixck:thi', 'hoa:mixck:luyen',
     'sinh:mh:exam', 'sinh:mh:practice',
     'sinh:de2:exam', 'sinh:de2:practice',
-    'sinh:mh2:exam', 'sinh:mh2:practice'
+    'sinh:mh2:exam', 'sinh:mh2:practice',
+    'sinh:mix:exam', 'sinh:mix:practice'
   ];
 
   function leaderboardCategories() {
@@ -1220,7 +1222,7 @@
       addHoa(exam && exam.meta && exam.meta.id);
     });
     addHistory();
-    ['mh', 'de2', 'mh2'].forEach(addSinh);
+    ['mh', 'de2', 'mh2', 'mix'].forEach(addSinh);
     return list;
   }
 

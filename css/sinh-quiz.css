@@ -167,6 +167,32 @@
   line-height: 1.5;
 }
 .sq-exam-body .btn-row { margin-top: auto; }
+.sq-exam-card.is-mixed {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #ecfdf5 100%);
+  border-left-width: 10px;
+  box-shadow: 8px 8px 0 var(--line);
+}
+.sq-exam-card.is-mixed .sq-exam-band h3 { font-size: clamp(1.25rem, 2.6vw, 1.55rem); }
+.sq-exam-card.is-mixed .sq-exam-body { padding: 1.15rem 1.2rem 1.25rem; }
+.sq-exam-card.is-mixed .sq-exam-body p { max-width: 82ch; color: #78350f; }
+.sq-exam-card.is-mixed .sq-exam-meta span { background: #fff7ed; color: #78350f; }
+.sq-exam-card.is-mixed .sq-exam-meta .sq-best { background: #fff; }
+.sq-exam-card.is-mixed .sq-saved-title { color: #b45309; }
+.sq-mixed-line {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0 0 .75rem;
+  padding: .35rem .65rem;
+  background: #b45309;
+  color: #fff;
+  border: 2px solid var(--line);
+  box-shadow: 3px 3px 0 var(--line);
+  font-size: .74rem;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: .02em;
+}
 .sq-saved {
   margin-top: 1rem;
   padding-top: .75rem;

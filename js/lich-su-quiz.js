@@ -1,8 +1,10 @@
 /* ==========================================================================
-   TRẮC NGHIỆM LỊCH SỬ 12 — thi thử & luyện tập 48 ABCD + 8 đúng/sai
+   TRẮC NGHIỆM LỊCH SỬ 12 — thi thử 24 ABCD + 4 đúng/sai bốc ngẫu nhiên;
+   luyện tập đầy đủ 48 ABCD + 8 đúng/sai.
    Không phụ thuộc renderer Tiếng Anh/Hóa học/Sinh học.
-   - Thi thử: đếm ngược 45 phút, nộp bài mới lộ đáp án.
-   - Luyện tập: chấm và giải thích ngay sau mỗi câu/ý, không giới hạn thời gian.
+   - Thi thử: bốc ngẫu nhiên 24/48 ABCD + 4/8 đúng/sai mỗi lượt, đếm ngược
+     45 phút, nộp bài mới lộ đáp án.
+   - Luyện tập: đủ 48 ABCD + 8 đúng/sai, chấm và giải thích ngay sau mỗi câu/ý.
    - Tự động lưu bài đang làm và đồng bộ tiến trình/điểm lên Firebase.
    ========================================================================== */
 (function () {
@@ -20,7 +22,7 @@
   var LETTERS = ['A', 'B', 'C', 'D'];
   var TF_LABELS = ['a', 'b', 'c', 'd'];
 
-  /* ---------- Danh sách câu hỏi: 48 ABCD rồi 8 đúng/sai ---------- */
+  /* ---------- Ngân hàng 48 ABCD (raw 0–47) rồi 8 đúng/sai (raw 48–55) ---------- */
   var RAW_ITEMS = [];
   (DATA.questions || []).forEach(function (q) {
     RAW_ITEMS.push({ type: 'mcq', part: 1, data: q });
@@ -29,8 +31,23 @@
     RAW_ITEMS.push({ type: 'tf', part: 2, data: q });
   });
 
+  var RAW_MCQ_COUNT = (DATA.questions || []).length;
+  var RAW_TF_COUNT = (DATA.trueFalse || []).length;
   var TOTAL = RAW_ITEMS.length;
+  var EXAM_MCQ = 24;
+  var EXAM_TF = 4;
+  var EXAM_TOTAL = EXAM_MCQ + EXAM_TF;
   var DURATION = DATA.meta && DATA.meta.duration ? DATA.meta.duration : 45 * 60;
+
+  function totalFor(mode) { return mode === 'exam' ? EXAM_TOTAL : TOTAL; }
+  function totalUnitsFor(mode) {
+    if (mode === 'exam') return EXAM_MCQ + EXAM_TF * 4;
+    return RAW_ITEMS.reduce(function (sum, item) { return sum + itemUnitMax(item); }, 0);
+  }
+  function unitPointFor(mode) {
+    var units = totalUnitsFor(mode);
+    return units ? 10 / units : 0;
+  }
 
   function emptyTfAnswer(item) {
     var n = item && item.data && item.data.statements ? item.data.statements.length : 4;
@@ -66,11 +83,6 @@
     return item && item.type === 'mcq' ? item : (item && item.data);
   }
 
-  var TOTAL_UNITS = RAW_ITEMS.reduce(function (sum, item) {
-    return sum + itemUnitMax(item);
-  }, 0);
-  var UNIT_POINT = TOTAL_UNITS ? 10 / TOTAL_UNITS : 0;
-
   function itemUnits(item, ans) {
     if (item.type === 'mcq') return ans === item.answer ? 1 : 0;
     var n = itemUnitMax(item);
@@ -81,7 +93,7 @@
     return c;
   }
 
-  function pointsForUnits(units) { return units * UNIT_POINT; }
+  function pointsForUnits(units, mode) { return units * unitPointFor(mode); }
 
   function normalizeAnswer(item, v) {
     if (item.type === 'mcq') {
@@ -205,6 +217,82 @@
     return true;
   }
 
+  function validQOrder(order, mode) {
+    if (mode === 'exam') {
+      if (!Array.isArray(order) || order.length !== EXAM_TOTAL) return false;
+      var seenM = {}, seenT = {};
+      for (var i = 0; i < EXAM_MCQ; i++) {
+        var mv = order[i];
+        if (typeof mv !== 'number' || mv % 1 !== 0 || mv < 0 || mv >= RAW_MCQ_COUNT || seenM[mv]) return false;
+        seenM[mv] = true;
+      }
+      for (var j = EXAM_MCQ; j < EXAM_TOTAL; j++) {
+        var tv = order[j];
+        if (typeof tv !== 'number' || tv % 1 !== 0 || tv < RAW_MCQ_COUNT || tv >= RAW_MCQ_COUNT + RAW_TF_COUNT || seenT[tv]) return false;
+        seenT[tv] = true;
+      }
+      return true;
+    }
+    if (!Array.isArray(order) || order.length !== TOTAL) return false;
+    var seen = {};
+    for (var a = 0; a < RAW_MCQ_COUNT; a++) {
+      var v1 = order[a];
+      if (typeof v1 !== 'number' || v1 % 1 !== 0 || v1 < 0 || v1 >= RAW_MCQ_COUNT || seen[v1]) return false;
+      seen[v1] = true;
+    }
+    seen = {};
+    for (var b = RAW_MCQ_COUNT; b < TOTAL; b++) {
+      var v2 = order[b];
+      if (typeof v2 !== 'number' || v2 % 1 !== 0 || v2 < RAW_MCQ_COUNT || v2 >= TOTAL || seen[v2]) return false;
+      seen[v2] = true;
+    }
+    return true;
+  }
+
+  function canonicalQOrder(mode) {
+    if (mode === 'exam') {
+      var out = [];
+      for (var i = 0; i < EXAM_MCQ; i++) out.push(i);
+      for (var t = 0; t < EXAM_TF; t++) out.push(RAW_MCQ_COUNT + t);
+      return out;
+    }
+    return identityOrder(TOTAL);
+  }
+
+  function sameSet(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    var sa = a.slice().sort(function (x, y) { return x - y; });
+    var sb = b.slice().sort(function (x, y) { return x - y; });
+    for (var i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) return false;
+    return true;
+  }
+
+  function pickSubset(baseList, take, avoidSets) {
+    var base = baseList.slice();
+    var n = base.length;
+    if (take >= n) return base;
+    var avoids = (avoidSets || []).filter(function (a) { return Array.isArray(a) && a.length === take; });
+    function allowed(cand) {
+      for (var i = 0; i < avoids.length; i++) if (sameSet(cand, avoids[i])) return false;
+      return true;
+    }
+    for (var t = 0; t < 80; t++) {
+      var arr = base.slice();
+      for (var i = 0; i < take; i++) {
+        var k = i + Math.floor(Math.random() * (n - i));
+        var tmp = arr[i]; arr[i] = arr[k]; arr[k] = tmp;
+      }
+      var cand = arr.slice(0, take);
+      if (allowed(cand)) return cand;
+    }
+    for (var s = 1; s < n; s++) {
+      var win = [];
+      for (var j = 0; j < take; j++) win.push(base[(s + j) % n]);
+      if (allowed(win)) return win;
+    }
+    return base.slice(0, take);
+  }
+
   function shuffledValues(baseList, avoids) {
     var base = baseList.slice();
     var n = base.length;
@@ -238,41 +326,58 @@
       for (var i = 0; i < arr.length; i++) if (sameOrder(p, arr[i])) return false;
       return true;
     }
+    function mapBase(p) {
+      return p.map(function (idx) { return base[idx]; });
+    }
     for (var t = 0; t < 60; t++) {
       var p = randomPerm();
-      if (allowed(p, avoidPerms)) return p.map(function (idx) { return base[idx]; });
+      if (allowed(p, avoidPerms)) return mapBase(p);
     }
-    for (var t2 = 0; t2 < 20; t2++) {
-      var q = randomPerm();
-      if (!sameOrder(q, avoidPerms[0])) return q.map(function (idx) { return base[idx]; });
+    for (var i2 = 0; i2 < n - 1; i2++) {
+      var cand = identityOrder(n);
+      var swap = cand[i2]; cand[i2] = cand[i2 + 1]; cand[i2 + 1] = swap;
+      if (allowed(cand, avoidPerms)) return mapBase(cand);
     }
-    return base;
+    for (var shift = 1; shift < n; shift++) {
+      var rot = [];
+      for (var r = 0; r < n; r++) rot.push((r + shift) % n);
+      if (allowed(rot, avoidPerms)) return mapBase(rot);
+    }
+    return mapBase(randomPerm());
   }
 
   function shuffledOrder(n, avoids) {
     return shuffledValues(identityOrder(n), avoids === undefined ? [identityOrder(n)] : avoids);
   }
 
-  function makeAttemptShuffle(prev) {
+  function makeAttemptShuffle(mode, prev) {
+    mode = mode === 'practice' ? 'practice' : 'exam';
     prev = prev && typeof prev === 'object' ? prev : {};
-    var nMcq = (DATA.questions || []).length;
-    var nTf = (DATA.trueFalse || []).length;
-    var mcqBase = identityOrder(nMcq);
+    var mcqBase = identityOrder(RAW_MCQ_COUNT);
     var tfBase = [];
-    for (var t = 0; t < nTf; t++) tfBase.push(nMcq + t);
+    for (var t = 0; t < RAW_TF_COUNT; t++) tfBase.push(RAW_MCQ_COUNT + t);
+    var prevValid = prev.mode === mode && validQOrder(prev.qorder, mode);
+    var qorder;
 
-    var prevQ = validOrder(prev.qorder, TOTAL) ? prev.qorder : null;
-    var prevMcq = prevQ ? prevQ.slice(0, nMcq) : null;
-    var prevTf = prevQ ? prevQ.slice(nMcq) : null;
-    if (prevMcq && !prevMcq.every(function (v) { return v < nMcq; })) prevMcq = null;
-    if (prevTf && !prevTf.every(function (v) { return v >= nMcq; })) prevTf = null;
-    var mcqAvoids = [];
-    if (prevMcq) mcqAvoids.push(prevMcq);
-    mcqAvoids.push(mcqBase);
-    var tfAvoids = [];
-    if (prevTf) tfAvoids.push(prevTf);
-    tfAvoids.push(tfBase);
-    var qorder = shuffledValues(mcqBase, mcqAvoids).concat(shuffledValues(tfBase, tfAvoids));
+    if (mode === 'exam') {
+      var mcqAvoid = [mcqBase.slice(0, EXAM_MCQ)];
+      var tfAvoid = [tfBase.slice(0, EXAM_TF)];
+      if (prevValid) {
+        mcqAvoid.push(prev.qorder.slice(0, EXAM_MCQ));
+        tfAvoid.push(prev.qorder.slice(EXAM_MCQ, EXAM_TOTAL));
+      }
+      qorder = pickSubset(mcqBase, EXAM_MCQ, mcqAvoid).concat(pickSubset(tfBase, EXAM_TF, tfAvoid));
+    } else {
+      var mcqAvoids = [];
+      var tfAvoids = [];
+      if (prevValid) {
+        mcqAvoids.push(prev.qorder.slice(0, RAW_MCQ_COUNT));
+        tfAvoids.push(prev.qorder.slice(RAW_MCQ_COUNT));
+      }
+      mcqAvoids.push(mcqBase);
+      tfAvoids.push(tfBase);
+      qorder = shuffledValues(mcqBase, mcqAvoids).concat(shuffledValues(tfBase, tfAvoids));
+    }
 
     var prevOrders = Array.isArray(prev.orders) ? prev.orders : [];
     var orders = RAW_ITEMS.map(function (item, i) {
@@ -284,13 +389,7 @@
       avoids.push(base);
       return shuffledOrder(n, avoids);
     });
-    return { qorder: qorder, orders: orders };
-  }
-
-  function makeOrders() {
-    return RAW_ITEMS.map(function (item) {
-      return item.type === 'mcq' ? shuffledOrder(item.data.options.length) : null;
-    });
+    return { mode: mode, qorder: qorder, orders: orders };
   }
 
   function normalizeOrders(rawOrders) {
@@ -298,18 +397,18 @@
     return RAW_ITEMS.map(function (item, i) {
       if (item.type === 'mcq') {
         var order = source[i];
-        return validOrder(order, item.data.options.length) ? order.slice() : shuffledOrder(item.data.options.length);
+        return validOrder(order, item.data.options.length) ? order.slice() : identityOrder(item.data.options.length);
       }
       return null;
     });
   }
 
-  function normalizeQOrder(rawOrder) {
-    return validOrder(rawOrder, TOTAL) ? rawOrder.slice() : identityOrder(TOTAL);
+  function normalizeQOrder(rawOrder, mode) {
+    return validQOrder(rawOrder, mode) ? rawOrder.slice() : canonicalQOrder(mode);
   }
 
-  function buildQuestions(orders, qorder) {
-    var qord = validOrder(qorder, TOTAL) ? qorder : identityOrder(TOTAL);
+  function buildQuestions(orders, qorder, mode) {
+    var qord = validQOrder(qorder, mode) ? qorder : canonicalQOrder(mode);
     return qord.map(function (rawIdx) {
       var item = RAW_ITEMS[rawIdx];
       if (item.type === 'tf') {
@@ -317,7 +416,7 @@
       }
       var q = item.data;
       var order = orders && orders[rawIdx];
-      if (!validOrder(order, q.options.length)) order = shuffledOrder(q.options.length);
+      if (!validOrder(order, q.options.length)) order = identityOrder(q.options.length);
       return {
         type: 'mcq',
         part: 1,
@@ -339,7 +438,7 @@
     if (!raw || typeof raw !== 'object') return out;
     MODES.forEach(function (mode) {
       var b = raw[mode];
-      if (b && typeof b === 'object' && b.v === 2 && Number(b.total) === TOTAL &&
+      if (b && typeof b === 'object' && b.v === 2 && Number(b.total) === totalFor(mode) &&
         typeof b.score === 'number') {
         out[mode] = b;
       }
@@ -358,7 +457,7 @@
         score: result.score,
         correct: result.correct,
         partial: result.partial,
-        total: TOTAL,
+        total: totalFor(mode),
         elapsed: result.elapsed,
         ts: Date.now()
       };
@@ -369,9 +468,10 @@
   /* ---------- Tiến trình đang làm ---------- */
   function isValidProgress(p, mode) {
     if (!p || typeof p !== 'object' || p.mode !== mode || p.v !== 2) return false;
-    if (!Array.isArray(p.answers) || p.answers.length !== TOTAL) return false;
-    if (!Array.isArray(p.orders) || p.orders.length !== TOTAL) return false;
-    if (p.qorder !== undefined && p.qorder !== null && !validOrder(p.qorder, TOTAL)) return false;
+    if (!Array.isArray(p.answers) || p.answers.length !== totalFor(mode)) return false;
+    if (p.orders !== undefined && p.orders !== null &&
+      (!Array.isArray(p.orders) || p.orders.length !== TOTAL)) return false;
+    if (p.qorder !== undefined && p.qorder !== null && !validQOrder(p.qorder, mode)) return false;
     return true;
   }
 
@@ -385,8 +485,10 @@
     var done = 0;
     var touched = 0;
     var partial = 0;
-    var view = buildQuestions(normalizeOrders(p && p.orders), normalizeQOrder(p && p.qorder));
-    for (var i = 0; i < TOTAL; i++) {
+    var mode = p && p.mode === 'exam' ? 'exam' : 'practice';
+    var view = buildQuestions(normalizeOrders(p && p.orders), normalizeQOrder(p && p.qorder, mode), mode);
+    var n = totalFor(mode);
+    for (var i = 0; i < n; i++) {
       var item = view[i];
       var ans = normalizeAnswer(item, p && p.answers ? p.answers[i] : null);
       if (itemCompleted(item, ans)) done++;
@@ -483,7 +585,9 @@
     els.progress = $('#lsq-progress');
     els.progressText = $('#lsq-progress-text');
     els.answered = $('#lsq-answered');
+    els.answeredTotal = $('#lsq-answered-total');
     els.palette = $('#lsq-palette');
+    els.paletteNote = $('#lsq-palette-note');
     els.confirm = $('#lsq-confirm');
     els.confirmText = $('#lsq-confirm-text');
     els.confirmYes = $('#lsq-confirm-yes');
@@ -523,7 +627,7 @@
     var best = readBestMap();
     var parts = MODES.filter(function (mode) { return best[mode]; }).map(function (mode) {
       var b = best[mode];
-      return '<b>' + MODE[mode] + ':</b> ' + formatScore(b.score) + '/10 (' + b.correct + '/' + TOTAL + ' câu đúng' +
+      return '<b>' + MODE[mode] + ':</b> ' + formatScore(b.score) + '/10 (' + b.correct + '/' + totalFor(mode) + ' câu đúng' +
         (b.partial ? ' · ' + b.partial + ' câu một phần' : '') + ')';
     });
     if (parts.length) {
@@ -540,7 +644,7 @@
       if (!p) return '';
       var counts = progressCounts(p);
       return '<div class="lsq-saved-row">' +
-        '<span class="lsq-saved-meta"><b>' + MODE[mode] + '</b> · Đã làm xong ' + counts.done + '/' + TOTAL +
+        '<span class="lsq-saved-meta"><b>' + MODE[mode] + '</b> · Đã làm xong ' + counts.done + '/' + totalFor(mode) +
         ' câu' + (counts.partial ? ' · ' + counts.partial + ' câu làm dở' : '') +
         ' · Lưu lúc ' + esc(formatDate(p.updatedAt)) + '</span>' +
         '<span class="lsq-saved-actions">' +
@@ -696,21 +800,22 @@
 
     clearInterval(state.timerId);
     state.mode = mode;
+    var attemptTotal = totalFor(mode);
     if (saved) {
       state.orders = normalizeOrders(saved.orders);
-      state.qorder = normalizeQOrder(saved.qorder);
+      state.qorder = normalizeQOrder(saved.qorder, mode);
     } else {
-      var sh = makeAttemptShuffle(readJSON(LAST_SHUFFLE_KEY, null));
+      var sh = makeAttemptShuffle(mode, readJSON(LAST_SHUFFLE_KEY, null));
       state.orders = sh.orders;
       state.qorder = sh.qorder;
-      writeJSON(LAST_SHUFFLE_KEY, { qorder: sh.qorder, orders: sh.orders });
+      writeJSON(LAST_SHUFFLE_KEY, { v: 1, mode: mode, qorder: sh.qorder, orders: sh.orders });
     }
-    QUESTIONS = buildQuestions(state.orders, state.qorder);
+    QUESTIONS = buildQuestions(state.orders, state.qorder, mode);
     state.answers = QUESTIONS.map(function (item, i) {
       var v = saved && saved.answers ? saved.answers[i] : null;
       return normalizeAnswer(item, v);
     });
-    state.current = Math.max(0, Math.min(TOTAL - 1, saved && typeof saved.current === 'number' ? saved.current : 0));
+    state.current = Math.max(0, Math.min(attemptTotal - 1, saved && typeof saved.current === 'number' ? saved.current : 0));
     state.startedAt = saved && typeof saved.startedAt === 'number' ? saved.startedAt : Date.now();
     state.deadline = mode === 'exam'
       ? (saved && typeof saved.deadline === 'number' ? saved.deadline : Date.now() + DURATION * 1000)
@@ -759,6 +864,12 @@
     }
     if (els.timerKicker) els.timerKicker.textContent = practice ? 'Thời gian đã làm' : 'Thời gian còn lại';
     if (els.submit) els.submit.textContent = practice ? 'Xem kết quả' : 'Nộp bài';
+    if (els.answeredTotal) els.answeredTotal.textContent = totalFor(state.mode);
+    if (els.paletteNote) {
+      els.paletteNote.textContent = practice
+        ? 'Câu 1–48: ABCD · Câu 49–56: Đúng/Sai (mỗi câu 4 ý a–d)'
+        : 'Câu 1–24: ABCD · Câu 25–28: Đúng/Sai (mỗi câu 4 ý a–d)';
+    }
   }
 
   function autoResumeFromUrl() {
@@ -913,7 +1024,7 @@
     if (els.qTopic) {
       els.qTopic.textContent = (item.type === 'tf' ? 'Đúng/Sai · ' : '') + (q.topic || '');
     }
-    if (els.qCount) els.qCount.textContent = 'Câu ' + (state.current + 1) + '/' + TOTAL;
+    if (els.qCount) els.qCount.textContent = 'Câu ' + (state.current + 1) + '/' + QUESTIONS.length;
     if (els.qText) els.qText.textContent = q.question || '';
 
     if (els.stimulus) {
@@ -926,7 +1037,7 @@
     else renderTf(item);
 
     els.prev.disabled = state.current === 0;
-    els.next.disabled = state.current === TOTAL - 1;
+    els.next.disabled = state.current === QUESTIONS.length - 1;
   }
 
   function renderMcq(item) {
@@ -1018,8 +1129,8 @@
       if (revealed && allDone) {
         var correctCount = 0;
         for (var i = 0; i < n; i++) if (ans[i] === q.statements[i].answer) correctCount++;
-        var got = pointsForUnits(correctCount);
-        var max = pointsForUnits(n);
+        var got = pointsForUnits(correctCount, state.mode);
+        var max = pointsForUnits(n, state.mode);
         var allOk = correctCount === n;
         els.explain.hidden = false;
         els.explain.classList.toggle('is-bad', !allOk);
@@ -1078,7 +1189,7 @@
   }
 
   function goTo(index) {
-    if (index < 0 || index >= TOTAL) return;
+    if (index < 0 || index >= QUESTIONS.length) return;
     state.current = index;
     renderQuestion();
     renderPalette();
@@ -1106,17 +1217,19 @@
 
   function updateProgress() {
     var done = countCompleted();
+    var n = totalFor(state.mode);
     if (els.answered) els.answered.textContent = done;
-    if (els.progressText) els.progressText.textContent = done + '/' + TOTAL;
-    if (els.progress) els.progress.style.width = (TOTAL ? done / TOTAL * 100 : 0) + '%';
+    if (els.progressText) els.progressText.textContent = done + '/' + n;
+    if (els.progress) els.progress.style.width = (n ? done / n * 100 : 0) + '%';
     if (els.submit && state.mode === 'exam' && !state.submitted) {
-      els.submit.textContent = done === TOTAL ? 'Nộp bài →' : 'Nộp bài';
+      els.submit.textContent = done === n ? 'Nộp bài →' : 'Nộp bài';
     }
   }
 
   function openConfirm() {
     if (state.submitted) return;
-    var unanswered = TOTAL - countCompleted();
+    var n = totalFor(state.mode);
+    var unanswered = n - countCompleted();
     var partial = countPartial();
     var extra = partial > 0 ? ' (' + partial + ' câu đúng/sai đang làm dở)' : '';
     var text;
@@ -1124,12 +1237,12 @@
       text = unanswered > 0
         ? 'Bạn còn ' + unanswered + ' câu chưa hoàn thành' + extra +
           '. Các câu/ý bỏ trống sẽ không được điểm. Xem kết quả ngay?'
-        : 'Bạn đã hoàn thành đủ ' + TOTAL + ' câu. Xem kết quả và lời giải chi tiết?';
+        : 'Bạn đã hoàn thành đủ ' + n + ' câu. Xem kết quả và lời giải chi tiết?';
     } else {
       text = unanswered > 0
         ? 'Bạn còn ' + unanswered + ' câu chưa hoàn thành' + extra +
           '. Các câu/ý bỏ trống sẽ không được điểm. Nộp bài ngay?'
-        : 'Bạn đã hoàn thành đủ ' + TOTAL + ' câu. Nộp bài để xem kết quả và lời giải chi tiết?';
+        : 'Bạn đã hoàn thành đủ ' + n + ' câu. Nộp bài để xem kết quả và lời giải chi tiết?';
     }
     if (els.confirmText) els.confirmText.textContent = text;
     if (els.confirmYes) els.confirmYes.textContent = state.mode === 'practice' ? 'Xem kết quả' : 'Nộp bài';
@@ -1193,10 +1306,10 @@
       wrong: wrong,
       blank: blank,
       units: units,
-      totalUnits: TOTAL_UNITS,
+      totalUnits: totalUnitsFor(state.mode),
       elapsed: elapsed,
       byTopic: byTopic,
-      score: pointsForUnits(units),
+      score: pointsForUnits(units, state.mode),
       auto: !!auto
     };
 
@@ -1233,7 +1346,7 @@
       percent: r.totalUnits ? Math.round(r.units * 10000 / r.totalUnits) / 100 : 0,
       correct: r.correct,
       partial: r.partial,
-      total: TOTAL,
+      total: totalFor(state.mode),
       timeSec: r.elapsed,
       mode: state.mode,
       modeLabel: MODE[state.mode],
@@ -1263,16 +1376,18 @@
       '<div class="lsq-stat"><b>' + r.blank + '</b><span>bỏ trống</span></div>' +
       '<div class="lsq-stat"><b>' + esc(formatDuration(r.elapsed)) + '</b><span>thời gian làm bài</span></div>';
 
+    var shownTotal = totalFor(state.mode);
     var topicRows = Object.keys(r.byTopic).map(function (name) {
       var t = r.byTopic[name];
       var pct = t.maxUnits ? Math.round(t.units * 100 / t.maxUnits) : 0;
+      var unitPt = unitPointFor(state.mode);
       return '<tr><td>' + esc(name) + '</td><td>' +
-        formatPoint(t.units * UNIT_POINT) + '/' + formatPoint(t.maxUnits * UNIT_POINT) +
+        formatPoint(t.units * unitPt) + '/' + formatPoint(t.maxUnits * unitPt) +
         '</td><td>' + pct + '%</td></tr>';
     }).join('');
 
     var filters = [
-      { key: 'all', label: 'Tất cả', count: TOTAL },
+      { key: 'all', label: 'Tất cả', count: shownTotal },
       { key: 'wrong', label: 'Câu sai', count: r.wrong },
       { key: 'partial', label: 'Đúng một phần', count: r.partial },
       { key: 'blank', label: 'Bỏ trống', count: r.blank },
@@ -1286,7 +1401,7 @@
       '<div class="lsq-result-card">' +
         '<header class="lsq-result-hero">' +
           '<span class="lsq-kicker">KẾT QUẢ · ' + MODE[state.mode].toUpperCase() + '</span>' +
-          '<div class="lsq-score-pair"><strong>' + r.correct + '</strong><span>/ ' + TOTAL + ' câu đúng trọn' +
+          '<div class="lsq-score-pair"><strong>' + r.correct + '</strong><span>/ ' + shownTotal + ' câu đúng trọn' +
             (r.partial > 0 ? ' · ' + r.partial + ' câu đúng một phần' : '') + '</span></div>' +
           '<div class="lsq-rank ' + rank.cls + '">' + rank.label + '</div>' +
           '<p>' + rank.msg + '</p>' +

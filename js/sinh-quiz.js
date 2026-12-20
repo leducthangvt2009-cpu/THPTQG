@@ -29,6 +29,16 @@
     de2: 'Đề cuối HKI, mã 111: 17 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn về di truyền phân tử, điều hòa operon Lac, đột biến, công nghệ gene và các quy luật di truyền.',
     mh2: 'Đề minh họa cuối HKI – Đề 2, mã 111: 18 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn, cấu trúc 45 phút; bổ sung câu hỏi về đột biến, công nghệ gene, tương tác gene và di truyền Mendel.'
   };
+  var MIX_DRAW = { mcq: 18, tf: 4, short: 6 };
+  var MIXED_EXAM = {
+    id: 'mix',
+    code: 'Đề trộn',
+    name: 'Bốc ngẫu nhiên từ 3 đề HKI',
+    short: 'Đề trộn',
+    minutes: 45,
+    mixed: true
+  };
+  DESCS.mix = 'Mỗi lượt bốc ngẫu nhiên 18 câu ABCD, 4 câu đúng/sai và 6 câu trả lời ngắn từ cả 3 đề HKI (mã 101, 111 và đề minh họa cuối HKI – Đề 2), xáo thứ tự câu và đáp án; 45 phút, thang điểm 10.';
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -73,8 +83,11 @@
       ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
 
+  function allExams() { return [MIXED_EXAM].concat(DATA.exams || []); }
+
   function findExam(id) {
-    for (var i = 0; i < DATA.exams.length; i++) if (DATA.exams[i].id === id) return DATA.exams[i];
+    var list = allExams();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
 
@@ -84,9 +97,23 @@
 
   /* ---------- Danh sách câu hỏi 3 phần ---------- */
   var itemCache = {};
+  var mixedPoolCache = null;
+
+  function mixedPool() {
+    if (mixedPoolCache) return mixedPoolCache;
+    var pool = { mcq: [], tf: [], short: [] };
+    (DATA.exams || []).forEach(function (exam) {
+      (exam.questions || []).forEach(function (q) { pool.mcq.push(q); });
+      (exam.trueFalse || []).forEach(function (q) { pool.tf.push(q); });
+      (exam.shortAnswer || []).forEach(function (q) { pool.short.push(q); });
+    });
+    mixedPoolCache = pool;
+    return pool;
+  }
 
   function examItems(exam) {
     if (!exam) return [];
+    if (exam.mixed) return applyExamShuffle(exam, canonicalShuffle(exam));
     if (itemCache[exam.id]) return itemCache[exam.id];
     var list = [];
     (exam.questions || []).forEach(function (q) {
@@ -161,7 +188,72 @@
   function writeLastShuffle(examId, sh) {
     try { localStorage.setItem(lastShuffleKey(examId), JSON.stringify(sh)); } catch (e) { /* bo qua */ }
   }
+  function validDraw(list, n, take) {
+    if (!Array.isArray(list) || list.length !== take) return false;
+    var seen = {};
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      if (typeof v !== 'number' || v % 1 !== 0 || v < 0 || v >= n || seen[v]) return false;
+      seen[v] = true;
+    }
+    return true;
+  }
+  function mixedCanonicalShuffle() {
+    var pool = mixedPool();
+    var draw = { mcq: [], tf: [], short: [] };
+    var opt = {};
+    for (var i = 0; i < MIX_DRAW.mcq; i++) draw.mcq.push(i);
+    for (var j = 0; j < MIX_DRAW.tf; j++) draw.tf.push(j);
+    for (var k = 0; k < MIX_DRAW.short; k++) draw.short.push(k);
+    draw.mcq.forEach(function (pi) { opt[pi] = identityPerm(pool.mcq[pi].options.length); });
+    return { v: 2, mix: true, draw: draw, opt: opt };
+  }
+  function mixedShuffleValid(sh) {
+    if (!sh || typeof sh !== 'object' || sh.v !== 2 || sh.mix !== true) return false;
+    if (!sh.draw || typeof sh.draw !== 'object' || !sh.opt || typeof sh.opt !== 'object') return false;
+    var pool = mixedPool();
+    if (!validDraw(sh.draw.mcq, pool.mcq.length, MIX_DRAW.mcq)) return false;
+    if (!validDraw(sh.draw.tf, pool.tf.length, MIX_DRAW.tf)) return false;
+    if (!validDraw(sh.draw.short, pool.short.length, MIX_DRAW.short)) return false;
+    for (var i = 0; i < sh.draw.mcq.length; i++) {
+      var pi = sh.draw.mcq[i];
+      if (!validPerm(sh.opt[pi], pool.mcq[pi].options.length)) return false;
+    }
+    return true;
+  }
+  function sameIntSet(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    var sa = a.slice().sort(function (x, y) { return x - y; });
+    var sb = b.slice().sort(function (x, y) { return x - y; });
+    for (var i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) return false;
+    return true;
+  }
+  function pickSubsetIndices(n, take, avoidSets) {
+    var base = identityPerm(n);
+    if (take >= n) return base;
+    var avoids = (avoidSets || []).filter(function (a) { return Array.isArray(a) && a.length === take; });
+    function allowed(cand) {
+      for (var i = 0; i < avoids.length; i++) if (sameIntSet(cand, avoids[i])) return false;
+      return true;
+    }
+    for (var t = 0; t < 100; t++) {
+      var arr = base.slice();
+      for (var i = 0; i < n - 1; i++) {
+        var k = i + Math.floor(Math.random() * (n - i));
+        var tmp = arr[i]; arr[i] = arr[k]; arr[k] = tmp;
+      }
+      var cand = arr.slice(0, take);
+      if (allowed(cand)) return cand;
+    }
+    for (var s = 1; s < n; s++) {
+      var win = [];
+      for (var j = 0; j < take; j++) win.push((s + j) % n);
+      if (allowed(win)) return win;
+    }
+    return base.slice(0, take);
+  }
   function canonicalShuffle(exam) {
+    if (exam.mixed) return mixedCanonicalShuffle();
     var opt = {};
     (exam.questions || []).forEach(function (q, i) { opt[i] = identityPerm(q.options.length); });
     return {
@@ -175,6 +267,7 @@
     };
   }
   function shuffleValid(exam, sh) {
+    if (exam.mixed) return mixedShuffleValid(sh);
     if (!sh || typeof sh !== 'object' || !sh.order || typeof sh.order !== 'object') return false;
     var qs = exam.questions || [], tfs = exam.trueFalse || [], shorts = exam.shortAnswer || [];
     if (!validPerm(sh.order.mcq, qs.length) || !validPerm(sh.order.tf, tfs.length) || !validPerm(sh.order.short, shorts.length)) return false;
@@ -185,6 +278,28 @@
     return true;
   }
   function makeNewShuffle(exam) {
+    if (exam.mixed) {
+      var pool = mixedPool();
+      var prevMix = readLastShuffle(exam.id) || {};
+      var prevOk = mixedShuffleValid(prevMix);
+      var canon = mixedCanonicalShuffle();
+      var draw = {};
+      ['mcq', 'tf', 'short'].forEach(function (type) {
+        var avoids = [canon.draw[type]];
+        if (prevOk) avoids.push(prevMix.draw[type]);
+        draw[type] = pickSubsetIndices(pool[type].length, MIX_DRAW[type], avoids);
+      });
+      var optMix = {};
+      draw.mcq.forEach(function (pi) {
+        var n = pool.mcq[pi].options.length;
+        var avoids = [identityPerm(n)];
+        if (prevOk && prevMix.opt && validPerm(prevMix.opt[pi], n)) avoids.push(prevMix.opt[pi].slice());
+        optMix[pi] = shuffledPerm(n, avoids);
+      });
+      var shMix = { v: 2, mix: true, draw: draw, opt: optMix };
+      writeLastShuffle(exam.id, shMix);
+      return shMix;
+    }
     var prev = readLastShuffle(exam.id) || {};
     var sh = { v: 1, order: {}, opt: {} };
     [['mcq', exam.questions || []], ['tf', exam.trueFalse || []], ['short', exam.shortAnswer || []]].forEach(function (pair) {
@@ -207,6 +322,25 @@
   }
   function applyExamShuffle(exam, sh) {
     var view = [];
+    if (exam.mixed) {
+      var pool = mixedPool();
+      sh.draw.mcq.forEach(function (pi) {
+        var q = pool.mcq[pi];
+        var perm = (sh.opt && validPerm(sh.opt[pi], q.options.length)) ? sh.opt[pi] : identityPerm(q.options.length);
+        var nq = {};
+        for (var k in q) if (Object.prototype.hasOwnProperty.call(q, k)) nq[k] = q[k];
+        nq.options = perm.map(function (oi) { return q.options[oi]; });
+        nq.answer = perm.indexOf(q.answer);
+        view.push({ type: 'mcq', part: 1, rawIndex: pi, data: nq });
+      });
+      sh.draw.tf.forEach(function (pi) {
+        view.push({ type: 'tf', part: 2, rawIndex: pi, data: pool.tf[pi] });
+      });
+      sh.draw.short.forEach(function (pi) {
+        view.push({ type: 'short', part: 3, rawIndex: pi, data: pool.short[pi] });
+      });
+      return view;
+    }
     var qs = exam.questions || [], tfs = exam.trueFalse || [], shorts = exam.shortAnswer || [];
     sh.order.mcq.forEach(function (origIdx) {
       var q = qs[origIdx];
@@ -291,7 +425,7 @@
 
   /* ---------- Chấm điểm: P1 4,5 · P2 4,0 · P3 1,5 ---------- */
   function part1Count() {
-    return state.exam && state.exam.questions ? state.exam.questions.length : 0;
+    return items().filter(function (item) { return item.part === 1; }).length;
   }
 
   function itemMax(item) {
@@ -474,7 +608,7 @@
   };
 
   var els = {};
-  var lbExam = DATA.exams[0].id;
+  var lbExam = 'mix';
   var lbMode = 'exam';
 
   function currentElapsed() {
@@ -540,26 +674,32 @@
 
   function renderExamList() {
     var best = readBest();
-    els.list.innerHTML = DATA.exams.map(function (exam) {
+    els.list.innerHTML = allExams().map(function (exam) {
       var list = examItems(exam);
       var n = list.length;
-      var n1 = (exam.questions || []).length;
-      var n2 = (exam.trueFalse || []).length;
-      var n3 = (exam.shortAnswer || []).length;
+      var n1 = 0, n2 = 0, n3 = 0;
+      list.forEach(function (item) {
+        if (item.part === 1) n1++;
+        else if (item.part === 2) n2++;
+        else if (item.part === 3) n3++;
+      });
       var b = best[exam.id] || {};
       var bestBits = [];
       if (b.exam) bestBits.push('Thi thử ' + fmtScore(b.exam.score));
       if (b.practice) bestBits.push('Luyện tập ' + fmtScore(b.practice.score));
       var bestText = bestBits.length ? ('Kỷ lục: ' + bestBits.join(' · ')) : 'Chưa làm trên thiết bị này';
-      var color = exam.id === 'mh' ? '#0f766e' : '#0891b2';
+      var color = exam.mixed ? '#b45309' : (exam.id === 'mh' ? '#0f766e' : '#0891b2');
       var desc = DESCS[exam.id] || 'Bài kiểm tra 3 phần theo cấu trúc đề học kì I.';
+      var kicker = (exam.mixed ? '🎲 ' : '') + exam.code + ' · ' + n + ' CÂU · ' +
+        (exam.mixed ? 'BỐC NGẪU NHIÊN' : '3 PHẦN');
       return ''
-        + '<article class="sq-exam-card">'
+        + '<article class="sq-exam-card' + (exam.mixed ? ' is-mixed' : '') + '">'
         + '<div class="sq-exam-band" style="--band:' + color + '">'
-        + '<small>' + esc(exam.code) + ' · ' + n + ' CÂU · 3 PHẦN</small>'
-        + '<h3>' + esc(exam.name) + '</h3>'
+        + '<small>' + esc(kicker) + '</small>'
+        + '<h3>' + (exam.mixed ? '🎲 ' : '') + esc(exam.name) + '</h3>'
         + '</div>'
         + '<div class="sq-exam-body">'
+        + (exam.mixed ? '<div class="sq-mixed-line">Mỗi lượt: 18 ABCD + 4 đúng/sai + 6 trả lời ngắn · bốc từ 3 đề HKI · xáo câu &amp; đáp án</div>' : '')
         + '<p>' + esc(desc) + '</p>'
         + '<div class="sq-exam-meta"><span>' + n1 + ' ABCD</span><span>' + n2 + ' đúng/sai</span>'
         + '<span>' + n3 + ' trả lời ngắn</span><span>' + exam.minutes + ' phút</span>'
@@ -576,12 +716,12 @@
   function savedHTML(examId) {
     var exam = findExam(examId);
     if (!exam) return '';
-    var examTotal = examItems(exam).length;
-    var examList = examItems(exam);
     var rows = MODES.map(function (mode) {
       var p = loadProgress(examId, mode);
       if (!p) return '';
-      var done = examList.reduce(function (n, item, i) {
+      var view = applyExamShuffle(exam, resolveShuffle(exam, p));
+      var examTotal = view.length;
+      var done = view.reduce(function (n, item, i) {
         return n + (isAnswered(item, p.answers[i]) ? 1 : 0);
       }, 0);
       return '<div class="sq-saved-row">'
@@ -1132,7 +1272,7 @@
     Promise.resolve(c.pullAllProgress()).then(function (map) {
       if (!map) return;
       var changed = false;
-      DATA.exams.forEach(function (exam) {
+      allExams().forEach(function (exam) {
         MODES.forEach(function (mode) {
           var cat = scoreCategory(exam.id, mode);
           var rec = map[cat];
@@ -1358,7 +1498,7 @@
 
   function renderLbPicker() {
     if (!els.lbPicker) return;
-    var examOptions = DATA.exams.map(function (exam) {
+    var examOptions = allExams().map(function (exam) {
       return '<option value="' + esc(exam.id) + '"' + (exam.id === lbExam ? ' selected' : '') + '>'
         + esc(exam.code + ' · ' + exam.name) + '</option>';
     }).join('');
