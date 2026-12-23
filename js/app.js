@@ -889,17 +889,8 @@
       }
       return base;
     }
-    function permFromPrev(prevList, baseList) {
-      if (!Array.isArray(prevList) || prevList.length !== baseList.length) return null;
-      var idx = {};
-      baseList.forEach(function (v, i) { idx[v] = i; });
-      var perm = [];
-      for (var i = 0; i < prevList.length; i++) {
-        var v = prevList[i];
-        if (!Object.prototype.hasOwnProperty.call(idx, v)) return null;
-        perm.push(idx[v]);
-      }
-      return validPerm(perm, baseList.length) ? perm : null;
+    function isGapQuestion(q) {
+      return !q || q.stem === null || q.stem === undefined || String(q.stem).trim() === '';
     }
     function makeNewShuffle(test, qids, canon) {
       var included = {};
@@ -915,11 +906,31 @@
         var baseNs = [];
         b.questions.forEach(function (q) { if (included[q.n]) baseNs.push(q.n); });
         if (!baseNs.length) return;
-        var avoids = [];
-        var prevPerm = permFromPrev(prevBlocks[b.id], baseNs);
-        if (prevPerm) avoids.push(prevPerm);
-        avoids.push(identityPerm(baseNs.length));
-        var ord = shuffledPerm(baseNs.length, avoids).map(function (i) { return baseNs[i]; });
+        var gapSlots = [], regularNs = [];
+        baseNs.forEach(function (n) {
+          var gap = isGapQuestion(canon[n] && canon[n].q);
+          gapSlots.push(gap);
+          if (!gap) regularNs.push(n);
+        });
+        var ord;
+        if (regularNs.length <= 1) {
+          ord = baseNs.slice();
+        } else {
+          var regularPos = {};
+          regularNs.forEach(function (n, i) { regularPos[n] = i; });
+          var avoids = [];
+          if (Array.isArray(prevBlocks[b.id])) {
+            var prevReg = [];
+            prevBlocks[b.id].forEach(function (n) {
+              if (Object.prototype.hasOwnProperty.call(regularPos, n)) prevReg.push(regularPos[n]);
+            });
+            if (validPerm(prevReg, regularNs.length)) avoids.push(prevReg);
+          }
+          avoids.push(identityPerm(regularNs.length));
+          var regOrd = shuffledPerm(regularNs.length, avoids).map(function (i) { return regularNs[i]; });
+          var ri = 0;
+          ord = baseNs.map(function (n, i) { return gapSlots[i] ? n : regOrd[ri++]; });
+        }
         nextBlocks[b.id] = ord;
         order = order.concat(ord);
         ord.forEach(function (n) {
